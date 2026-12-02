@@ -25,3 +25,5 @@ export * from "./workshops/index.js";
 export * from "./contacts/index.js";
 export * from "./events/feature006.js";
 export * from "./events/feature007.js";
+export * from "./qualification/index.js";
+export * from "./events/feature008.js";

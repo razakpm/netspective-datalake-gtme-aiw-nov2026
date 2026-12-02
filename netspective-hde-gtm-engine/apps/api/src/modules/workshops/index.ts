@@ -46,3 +46,11 @@ export {
 } from "./output.js";
 export { EffortService, type EffortEntry, type OfferEffortSummary } from "./effort.js";
 export { WorkshopRetention } from "./retention.js";
+export {
+  workshopForQualification,
+  finalisedFindings,
+  heldWorkshopsForOffer,
+  type FinalisedFindings,
+  type HeldWorkshop,
+  type WorkshopForQualification,
+} from "./qualification-read.js";

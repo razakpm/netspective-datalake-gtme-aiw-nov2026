@@ -65,6 +65,13 @@ export const PERMISSIONS = [
   "workshops.read",
   "workshops.edit",
   "workshops.output.approve",
+  // Feature 008 (qualification and paid scope). Role mapping is a hypothesis (open question #56).
+  "qualification.read",
+  "qualification.edit",
+  "qualification.confirm",
+  "scope.requests.edit",
+  "qualification.rules.manage",
+  "qualification.rules.approve",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -90,6 +97,7 @@ const READERS = [
   "offers.read",
   "claims.read",
   "workshops.read",
+  "qualification.read",
 ] as const;
 
 // Feature 005: the service lead also covers delivery-lead duties (no separate role exists yet).
@@ -112,6 +120,14 @@ const OPERATOR_OFFER_ROUTING = [
   "requests.read",
   "requests.review",
   "waitlist.edit",
+] as const;
+
+// Feature 008: the service lead records and confirms qualification, creates scope requests and proposes rules.
+const SERVICE_LEAD_QUALIFICATION = [
+  "qualification.edit",
+  "qualification.confirm",
+  "scope.requests.edit",
+  "qualification.rules.manage",
 ] as const;
 
 export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Permission[]>> = {
@@ -153,6 +169,7 @@ export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Perm
     "routing.rules.manage",
     "workshops.edit",
     "workshops.output.approve",
+    ...SERVICE_LEAD_QUALIFICATION,
   ],
   campaign_approver: [
     "claims.read",
@@ -182,7 +199,8 @@ export function isRestrictedPermission(key: string): boolean {
     key === "contacts.erase" ||
     key === "signals.review" ||
     key === "hypotheses.review" ||
-    key === "routing.rules.manage"
+    key === "routing.rules.manage" ||
+    key === "qualification.confirm"
   );
 }
 

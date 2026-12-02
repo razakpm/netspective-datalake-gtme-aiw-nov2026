@@ -201,6 +201,14 @@ const EnvSchema = z.object({
   WORKSHOP_RETENTION_MONTHS: int(12, 1, 120),
   WORKSHOP_RETENTION_JOB_ENABLED: flag,
   OUTPUT_MAX_CHARS: int(3500, 500, 20_000),
+
+  // Feature 008 (hypotheses, open question #56): qualification assistant and the scoping-call target.
+  QUALIFICATION_AI: z.enum(["on", "off"]).default("off"),
+  // Falls back to the workshop cap, then INTERPRETATION_COST_CAP, when unset.
+  QUALIFICATION_AI_CAP: amount.optional(),
+  QUALIFICATION_NOTES_MAX: int(8000, 500, 50_000),
+  SCOPING_TARGET_BUSINESS_DAYS: int(5, 1, 30),
+  SCOPING_APPROACHING_DAYS: int(2, 0, 10),
 });
 
 type Env = z.infer<typeof EnvSchema>;
@@ -302,6 +310,14 @@ export interface AppConfig {
     retentionMonths: number;
     retentionJobEnabled: boolean;
     outputMaxChars: number;
+  };
+  /** Feature 008 qualification; every value is a hypothesis. */
+  qualification: {
+    ai: boolean;
+    aiCapMicros: number;
+    notesMax: number;
+    scopingTargetBusinessDays: number;
+    scopingApproachingDays: number;
   };
   /** Feature 007 calendar. The Google credentials are present only with the google provider. */
   calendar: {
@@ -559,6 +575,15 @@ export function loadConfig(source: Record<string, string | undefined> = process.
       retentionMonths: env.WORKSHOP_RETENTION_MONTHS,
       retentionJobEnabled: env.WORKSHOP_RETENTION_JOB_ENABLED === "true",
       outputMaxChars: env.OUTPUT_MAX_CHARS,
+    },
+    qualification: {
+      ai: env.QUALIFICATION_AI === "on",
+      aiCapMicros: toMicros(
+        env.QUALIFICATION_AI_CAP ?? env.WORKSHOP_AI_CAP ?? env.INTERPRETATION_COST_CAP,
+      ),
+      notesMax: env.QUALIFICATION_NOTES_MAX,
+      scopingTargetBusinessDays: env.SCOPING_TARGET_BUSINESS_DAYS,
+      scopingApproachingDays: env.SCOPING_APPROACHING_DAYS,
     },
     calendar: {
       provider: env.CALENDAR_PROVIDER,

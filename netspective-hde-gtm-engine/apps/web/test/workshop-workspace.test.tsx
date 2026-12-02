@@ -162,3 +162,60 @@ describe("the workspace", () => {
     expect(screen.queryByRole("form", { name: "Booking and state" })).toBeNull();
   });
 });
+
+describe("the way into the qualification (feature 008)", () => {
+  const held = () =>
+    fakeWorkshopsApi({ get: vi.fn().mockResolvedValue(workshop({ state: "held" })) });
+  const ALL = ["workshops.read", "qualification.read", "qualification.edit"];
+  const link = (list: unknown[], open = vi.fn()) => ({
+    list: vi.fn().mockResolvedValue({ items: list }),
+    open,
+  });
+  it("links to the qualification that exists", async () => {
+    const q = link([{ id: "q9", workshopId: "w1" }]);
+    render(<WorkshopWorkspace id="w1" permissions={ALL} api={held()} qualification={q as never} />);
+    const a = await screen.findByRole("link", { name: "Go to the qualification" });
+    expect(a.getAttribute("href")).toBe("/qualifications/q9");
+  });
+  it("opens one, with the edit right, for a workshop that has none", async () => {
+    const open = vi.fn().mockResolvedValue({ id: "q10" });
+    render(
+      <WorkshopWorkspace
+        id="w1"
+        permissions={ALL}
+        api={held()}
+        qualification={link([], open) as never}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Open a qualification" }));
+    await waitFor(() => expect(open).toHaveBeenCalledWith("w1"));
+    expect(
+      (await screen.findByRole("link", { name: "Go to the qualification" })).getAttribute("href"),
+    ).toBe("/qualifications/q10");
+  });
+  it("offers no way in without the right, or before the session was held", async () => {
+    const q = link([]);
+    render(
+      <WorkshopWorkspace
+        id="w1"
+        permissions={["workshops.read"]}
+        api={held()}
+        qualification={q as never}
+      />,
+    );
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByRole("region", { name: "Qualification" })).toBeNull();
+    expect(q.list).not.toHaveBeenCalled();
+    cleanup();
+    render(
+      <WorkshopWorkspace
+        id="w1"
+        permissions={ALL}
+        api={fakeWorkshopsApi()}
+        qualification={q as never}
+      />,
+    );
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByRole("region", { name: "Qualification" })).toBeNull();
+  });
+});

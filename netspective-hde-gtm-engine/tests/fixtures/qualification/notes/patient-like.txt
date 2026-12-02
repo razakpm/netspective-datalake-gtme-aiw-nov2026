@@ -1,0 +1,1 @@
+Call notes, synthetic test text only. Patient: Jordan Testcase, MRN: 00123456, admitted for observation. The sender waits weeks at rejection review.

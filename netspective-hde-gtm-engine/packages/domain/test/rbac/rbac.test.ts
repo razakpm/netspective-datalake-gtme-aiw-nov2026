@@ -43,6 +43,7 @@ describe("effective permissions", () => {
         "jobs.read",
         "offers.read",
         "offers.recommend",
+        "qualification.read",
         "requests.read",
         "requests.review",
         "research.read",
@@ -131,6 +132,31 @@ describe("effective permissions", () => {
       "administrator",
     ]);
     expect(holders("workshops.output.approve")).toEqual(["sales_service_lead", "administrator"]);
+  });
+
+  it("keeps qualification permissions with the right roles (feature 008)", () => {
+    expect(isRestrictedPermission("qualification.confirm")).toBe(true);
+    expect(isRestrictedPermission("qualification.rules.approve")).toBe(true);
+    expect(isRestrictedPermission("qualification.edit")).toBe(false);
+    const holders = (p: string) =>
+      ROLE_KEYS.filter((r) => (FOUNDATION_ROLE_PERMISSIONS[r] as readonly string[]).includes(p));
+    expect(holders("qualification.read")).toEqual([
+      "gtm_operator",
+      "research_analyst",
+      "technical_sme_reviewer",
+      "sales_service_lead",
+      "administrator",
+      "read_only_executive",
+    ]);
+    for (const p of [
+      "qualification.edit",
+      "qualification.confirm",
+      "scope.requests.edit",
+      "qualification.rules.manage",
+    ]) {
+      expect(holders(p), p).toEqual(["sales_service_lead", "administrator"]);
+    }
+    expect(holders("qualification.rules.approve")).toEqual(["administrator"]);
   });
 
   it("has no deny rules: adding a role never removes a permission", () => {

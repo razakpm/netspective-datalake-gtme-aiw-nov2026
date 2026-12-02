@@ -32,6 +32,15 @@ describe("permission-gated navigation", () => {
     expect(screen.queryByRole("link", { name: "Claims" })).toBeNull();
   });
 
+  it("shows Qualification only with qualification.read (feature 008)", () => {
+    expect(visibleNavItems(["qualification.read"]).map((i) => i.label)).toEqual(["Qualification"]);
+    expect(visibleNavItems(["workshops.read"]).map((i) => i.label)).toEqual(["Workshops"]);
+    render(<Nav permissions={["qualification.read"]} />);
+    expect(screen.getByRole("link", { name: "Qualification" }).getAttribute("href")).toBe(
+      "/qualifications",
+    );
+  });
+
   it("shows Requests with requests.read and Notices with notices.manage, both on the request page", () => {
     expect(visibleNavItems(["requests.read"]).map((i) => i.label)).toEqual(["Requests"]);
     expect(visibleNavItems(["notices.manage", "notices.approve"]).map((i) => i.label)).toEqual([

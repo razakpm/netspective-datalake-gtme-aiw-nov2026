@@ -786,6 +786,275 @@ DRIVERS["POST /api/v1/notice-versions/:id/approve"] = async (f) => {
   return { url: `/api/v1/notice-versions/${id}/approve`, payload: {} };
 };
 
+// Feature 008 routes (qualification, rules, scope requests). Every right is checked in the services, so a
+// read-only caller gets exactly one denied event. Qualifications are opened with the services; a
+// sales-qualified result is stored directly so the scope request drivers need no long walk.
+const FACTS_DATE = (f: IdentityFixture) => f.clock.now.toISOString().slice(0, 10);
+async function openQualification(
+  f: IdentityFixture,
+  session: "future" | "today" = "future",
+  offer: 1 | 6 = 1,
+) {
+  const actor = workshopActor(f);
+  const made =
+    offer === 1
+      ? makeWorkshop(f)
+      : f.workshops.workshops.convert(actor, seedLinkedIntake(f.db, 6).requestId);
+  await f.workshops.workshops.transition(actor, made.id, {
+    action: "book",
+    lockNo: 1,
+    scheduledAt:
+      session === "today"
+        ? f.clock.now.toISOString()
+        : new Date(f.clock.now.getTime() + ++workshopWeek * 7 * 86_400_000).toISOString(),
+  });
+  const held = await f.workshops.workshops.transition(actor, made.id, {
+    action: "hold",
+    lockNo: 2,
+  });
+  return f.qualification.qualifications.open(actor, { workshopId: held.id });
+}
+const factOf = (f: IdentityFixture, qualificationId: string, dimension: string) =>
+  f.qualification.reader
+    .detail(workshopActor(f), qualificationId)
+    .facts.find((x) => x.dimension === dimension)!;
+const noteFor = (f: IdentityFixture, qualificationId: string, buyerSide = true) =>
+  f.qualification.evidence.add(workshopActor(f), qualificationId, {
+    kind: "note",
+    note: "The buyer lead said on the call that they decide on this",
+    source: "call",
+    statedByLabel: "Buyer lead",
+    buyerSide,
+    occurredOn: FACTS_DATE(f),
+  });
+const asSalesQualified = (f: IdentityFixture, qualificationId: string) => {
+  const rule = f.db.raw
+    .prepare(
+      "SELECT id, version_no FROM sql_rule WHERE status = 'approved' ORDER BY version_no DESC LIMIT 1",
+    )
+    .get() as { id: string; version_no: number };
+  f.db.raw
+    .prepare(
+      "INSERT INTO qualification_evaluation (id, qualification_id, rule_id, rule_version_no, offer_key, sql_met, conditions_json, facts_read_json, trigger, evaluated_by, evaluated_at) VALUES (?,?,?,?,'offer-1',1,'[]','[]','fact_change','seed-lead',?)",
+    )
+    .run(
+      `ev-${qualificationId}`,
+      qualificationId,
+      rule.id,
+      rule.version_no,
+      new Date().toISOString(),
+    );
+};
+const scope = {
+  formats: ["HL7 v2"],
+  sources: ["Source system A"],
+  senders: ["Sender A"],
+  useCase: "Onboard senders faster",
+  environment: "test environment",
+};
+const qualifiedRequest = async (f: IdentityFixture) => {
+  const q = await openQualification(f);
+  asSalesQualified(f, q.id);
+  return f.qualification.scopeRequests.create(workshopActor(f), {
+    qualificationId: q.id,
+    engagementTypeKey: "sender_readiness_sprint",
+    ...scope,
+  });
+};
+const draftFor = async (f: IdentityFixture) => {
+  const q = await openQualification(f);
+  f.workshopRules.push({
+    task: "synthesis",
+    whenTextIncludes: [q.id],
+    repeat: true,
+    respond: {
+      entityIds: { qualificationId: q.id, accountId: q.accountId },
+      verdict: "defer",
+      proposedFacts: [
+        {
+          dimension: "impact",
+          status: "hypothesised",
+          value: { text: "New senders wait weeks" },
+          evidenceIds: [],
+          contradictoryEvidenceIds: [],
+          noteQuotes: ["new senders wait weeks for it"],
+          basis: "Said on the call",
+        },
+      ],
+      confirmedFactIds: [],
+      inferences: [],
+      unknowns: [],
+      confidence: "low",
+      rationale: "Little is confirmed.",
+      reviewStatus: "unreviewed",
+    },
+  });
+  const notes = "On the call the delay is at rejection review and new senders wait weeks for it.";
+  const draft = await f.qualification.assistant.request(workshopActor(f), {
+    qualificationId: q.id,
+    notes,
+  });
+  return { q, draft, notes };
+};
+DRIVERS["POST /api/v1/qualifications"] = async (f) => {
+  const actor = workshopActor(f);
+  const made = makeWorkshop(f);
+  await f.workshops.workshops.transition(actor, made.id, {
+    action: "book",
+    lockNo: 1,
+    scheduledAt: new Date(f.clock.now.getTime() + ++workshopWeek * 7 * 86_400_000).toISOString(),
+  });
+  const held = await f.workshops.workshops.transition(actor, made.id, {
+    action: "hold",
+    lockNo: 2,
+  });
+  return {
+    url: "/api/v1/qualifications",
+    payload: { workshopId: held.id },
+    forbiddenRole: "read_only_executive",
+  };
+};
+DRIVERS["POST /api/v1/qualifications/:id/problem-statements"] = async (f) => ({
+  url: `/api/v1/qualifications/${(await openQualification(f)).id}/problem-statements`,
+  payload: { statement: "Onboarding a new sender takes weeks of back and forth" },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/qualifications/:id/evidence"] = async (f) => ({
+  url: `/api/v1/qualifications/${(await openQualification(f)).id}/evidence`,
+  payload: {
+    kind: "note",
+    note: "The buyer lead said on the call that they decide on this",
+    source: "call",
+    statedByLabel: "Buyer lead",
+    buyerSide: true,
+    occurredOn: FACTS_DATE(f),
+  },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/qualification-evidence/:id/flags"] = async (f) => ({
+  url: `/api/v1/qualification-evidence/${noteFor(f, (await openQualification(f)).id).id}/flags`,
+  payload: { reason: "A later call contradicted this" },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["PUT /api/v1/qualification-facts/:id"] = async (f) => {
+  const q = await openQualification(f);
+  const fact = factOf(f, q.id, "impact");
+  return {
+    url: `/api/v1/qualification-facts/${fact.id}`,
+    payload: {
+      status: "hypothesised",
+      value: { text: "New senders wait weeks" },
+      basis: "Said in the workshop",
+      evidenceIds: [noteFor(f, q.id).id],
+      lockNo: fact.lockNo,
+    },
+    forbiddenRole: "read_only_executive",
+  };
+};
+DRIVERS["PATCH /api/v1/qualification-facts/:id/confirm"] = async (f) => {
+  const q = await openQualification(f, "today");
+  const fact = factOf(f, q.id, "champion");
+  return {
+    url: `/api/v1/qualification-facts/${fact.id}/confirm`,
+    payload: {
+      source: "call",
+      occurredOn: FACTS_DATE(f),
+      evidenceIds: [noteFor(f, q.id).id],
+      value: { name: "Pat Example", role: "Integration lead" },
+      lockNo: fact.lockNo,
+    },
+    forbiddenRole: "read_only_executive",
+  };
+};
+DRIVERS["POST /api/v1/qualifications/:id/outcomes"] = async (f) => ({
+  url: `/api/v1/qualifications/${(await openQualification(f)).id}/outcomes`,
+  payload: { outcome: "not_qualified", reasonKey: "no_clear_owner" },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/qualifications/:id/scoping-calls"] = async (f) => ({
+  url: `/api/v1/qualifications/${(await openQualification(f, "today", 6)).id}/scoping-calls`,
+  payload: { calledOn: FACTS_DATE(f), attendees: "Lead, buyer lead" },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/qualification-assessments"] = async (f) => {
+  const q = await openQualification(f);
+  f.workshopRules.push({
+    task: "synthesis",
+    whenTextIncludes: [q.id],
+    repeat: true,
+    respond: {
+      entityIds: { qualificationId: q.id, accountId: q.accountId },
+      verdict: "defer",
+      proposedFacts: [],
+      confirmedFactIds: [],
+      inferences: [],
+      unknowns: [],
+      confidence: "low",
+      rationale: "Nothing to propose.",
+      reviewStatus: "unreviewed",
+    },
+  });
+  return {
+    url: "/api/v1/qualification-assessments",
+    payload: { qualificationId: q.id },
+    forbiddenRole: "read_only_executive",
+  };
+};
+DRIVERS["POST /api/v1/qualification-assessments/:id/accept"] = async (f) => ({
+  url: `/api/v1/qualification-assessments/${(await draftFor(f)).draft.id}/accept`,
+  payload: { dimensions: ["impact"] },
+  forbiddenRole: "read_only_executive",
+  successEvents: 2,
+});
+DRIVERS["POST /api/v1/qualification-assessments/:id/dismiss"] = async (f) => ({
+  url: `/api/v1/qualification-assessments/${(await draftFor(f)).draft.id}/dismiss`,
+  payload: {},
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/sql-rules"] = async () => ({
+  url: "/api/v1/sql-rules",
+  payload: {
+    content: { offers: { "offer-1": { conditions: ["economic_buyer_named_confirmed"] } } },
+    rationale: "Offer 1 needs only the buyer",
+  },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/sql-rules/:id/approve"] = async (f) => ({
+  url: `/api/v1/sql-rules/${
+    f.qualification.rules.propose(workshopActor(f), {
+      content: { offers: { "offer-1": { conditions: ["economic_buyer_named_confirmed"] } } },
+      rationale: "Offer 1 needs only the buyer",
+    }).id
+  }/approve`,
+  payload: {},
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/scope-requests"] = async (f) => {
+  const q = await openQualification(f);
+  asSalesQualified(f, q.id);
+  return {
+    url: "/api/v1/scope-requests",
+    payload: { qualificationId: q.id, engagementTypeKey: "sender_readiness_sprint", ...scope },
+    forbiddenRole: "read_only_executive",
+  };
+};
+DRIVERS["POST /api/v1/scope-requests/:id/revisions"] = async (f) => {
+  const request = await qualifiedRequest(f);
+  return {
+    url: `/api/v1/scope-requests/${request.id}/revisions`,
+    payload: { ...scope, changeReason: "A second source was added", lockNo: request.lockNo },
+    forbiddenRole: "read_only_executive",
+  };
+};
+DRIVERS["POST /api/v1/scope-requests/:id/withdraw"] = async (f) => {
+  const request = await qualifiedRequest(f);
+  return {
+    url: `/api/v1/scope-requests/${request.id}/withdraw`,
+    payload: { reason: "The buyer changed plans", lockNo: request.lockNo },
+    forbiddenRole: "read_only_executive",
+  };
+};
+
 const EXEMPT: Record<string, string> = {
   // Reads and checks text, stores nothing and so writes no success audit event; a refusal is still audited.
   "POST /api/v1/claims/lint": "stores nothing",

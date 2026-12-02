@@ -125,7 +125,12 @@ function expectNoQualification() {
       name: string;
     }[]
   ).map((r) => r.name);
-  expect(tables.filter((name) => /qualif|opportunit|funding|buyer/i.test(name))).toEqual([]);
+  // Feature 008 owns qualification now; a workshop's own tables still hold none of it.
+  expect(
+    tables.filter(
+      (name) => name.startsWith("workshop") && /qualif|opportunit|funding|buyer/i.test(name),
+    ),
+  ).toEqual([]);
   const findings = JSON.stringify(
     fx.db.raw.prepare("SELECT content_json FROM workshop_finding").all(),
   );

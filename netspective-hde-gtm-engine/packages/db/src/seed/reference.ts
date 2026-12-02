@@ -87,6 +87,16 @@ const PERMISSION_DESCRIPTIONS: Readonly<Record<Permission, string>> = {
     "Convert, book and run workshops, record artifacts, findings, outputs and effort",
   "workshops.output.approve":
     "Approve a workshop's buyer output (service lead or administrator only)",
+  "qualification.read":
+    "View qualifications, facts, rule results, scope requests and scoping-call lists",
+  "qualification.edit":
+    "Open qualifications, record facts and evidence, request assistant drafts and record scoping calls",
+  "qualification.confirm":
+    "Confirm qualification facts and record outcomes (service lead or administrator only)",
+  "scope.requests.edit": "Create, revise and withdraw scope requests for paid engagements",
+  "qualification.rules.manage": "Propose qualification rule set versions",
+  "qualification.rules.approve":
+    "Approve a qualification rule set version proposed by someone else (restricted)",
 };
 
 export function seedReference(tx: Tx): void {

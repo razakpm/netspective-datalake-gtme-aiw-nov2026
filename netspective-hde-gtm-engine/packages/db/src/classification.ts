@@ -371,4 +371,70 @@ export const COLUMN_CLASSIFICATION: ClassificationRegistry = {
     ),
   ),
   workshop_output_share: mergeFields(cc("note"), som("id, output_id, how, shared_by, shared_at")),
+  // Feature 008 (qualification and paid scope). Names and statements are business contact data; notes,
+  // reasons and scope text are confidential commercial; nothing is PHI and nothing holds an amount.
+  qualification: som("id, workshop_id, account_id, contact_id, offer_id, created_by, created_at"),
+  problem_statement: mergeFields(
+    cc("statement"),
+    som("id, qualification_id, revision_no, hypothesis_id, finding_id, recorded_by, recorded_at"),
+  ),
+  qualification_evidence: mergeFields(
+    cc("note"),
+    bc("stated_by_label"),
+    som(
+      "id, qualification_id, kind, evidence_ref_id, source, buyer_side, occurred_on, recorded_by, recorded_at",
+    ),
+  ),
+  qualification_evidence_flag: mergeFields(
+    cc("reason"),
+    som("id, evidence_id, flagged_by, flagged_at"),
+  ),
+  qualification_fact: som(
+    "id, qualification_id, dimension, status, current_version_no, lock_no, updated_at",
+  ),
+  qualification_fact_version: mergeFields(
+    bc("value_json"),
+    cc("basis, change_reason"),
+    som(
+      "id, fact_id, version_no, status, source, occurred_on, via_assessment_id, recorded_by, recorded_at",
+    ),
+  ),
+  qualification_fact_evidence: som("fact_version_id, evidence_id"),
+  sql_rule: mergeFields(
+    cc("content_json, rationale"),
+    som("id, version_no, status, proposed_by, proposed_at, approved_by, approved_at"),
+  ),
+  qualification_evaluation: mergeFields(
+    cc("conditions_json"),
+    som(
+      "id, qualification_id, rule_id, rule_version_no, offer_key, sql_met, facts_read_json, trigger, evaluated_by, evaluated_at",
+    ),
+  ),
+  qualification_assessment: mergeFields(
+    cc("content_json, rationale"),
+    som(
+      "id, qualification_id, evaluation_id, verdict, rule_conflict, injection_flagged, ai_invocation_id, model, prompt_version, schema_version, confidence, review_status, accepted_dimensions_json, reviewed_by, reviewed_at, created_by, created_at",
+    ),
+  ),
+  qualification_outcome: mergeFields(
+    cc("notes, change_reason"),
+    som(
+      "id, qualification_id, outcome, reason_key, revisit_on, evaluation_id, sql_met, recorded_by, recorded_at",
+    ),
+  ),
+  scoping_call: mergeFields(
+    cc("note"),
+    bc("attendees"),
+    som("id, qualification_id, called_on, recorded_by, recorded_at"),
+  ),
+  scope_request: mergeFields(
+    cc("withdraw_reason"),
+    som(
+      "id, qualification_id, workshop_id, account_id, offer_id, engagement_type_key, state, current_revision_no, lock_no, created_by, created_at, withdrawn_by, withdrawn_at",
+    ),
+  ),
+  scope_request_revision: mergeFields(
+    cc("formats_json, sources_json, senders_json, use_case, environment, change_reason"),
+    som("id, scope_request_id, revision_no, evaluation_id, edited_by, edited_at"),
+  ),
 };

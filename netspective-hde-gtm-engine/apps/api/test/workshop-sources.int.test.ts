@@ -102,3 +102,59 @@ describe("evidenceFor", () => {
     expect(evidenceFor(h.db.raw, "nobody")).toEqual([]);
   });
 });
+
+describe("qualification read exports (feature 008, task T019)", () => {
+  it("reads a workshop for qualification, and null for an unknown one", async () => {
+    const { buildWorkshopsHarness } = await import("../test-support/workshops-harness.js");
+    const { workshopForQualification, heldWorkshopsForOffer } =
+      await import("../src/modules/workshops/index.js");
+    const h = buildWorkshopsHarness();
+    const held = await h.heldWorkshop(6);
+    const view = h.db.transaction((tx) => workshopForQualification(tx, held.id));
+    expect(view).toMatchObject({
+      id: held.id,
+      offerId: "offer-6",
+      offerKey: "offer-6",
+      state: "held",
+      accountId: h.account(6).id,
+    });
+    expect(view?.sessionDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(h.db.transaction((tx) => workshopForQualification(tx, "nope"))).toBeNull();
+    const list = h.db.transaction((tx) => heldWorkshopsForOffer(tx, "offer-6"));
+    expect(list.map((w) => w.id)).toEqual([held.id]);
+    expect(h.db.transaction((tx) => heldWorkshopsForOffer(tx, "offer-1"))).toEqual([]);
+  });
+  it("lists only workshops that were held, not requested, cancelled or no-show", async () => {
+    const { buildWorkshopsHarness } = await import("../test-support/workshops-harness.js");
+    const { heldWorkshopsForOffer } = await import("../src/modules/workshops/index.js");
+    const h = buildWorkshopsHarness();
+    const requested = h.workshops.convert(h.operator(), (await h.linkedIntake(1)).requestId);
+    const cancelled = h.workshops.convert(h.operator(), (await h.linkedIntake(1)).requestId);
+    await h.workshops.transition(h.operator(), cancelled.id, {
+      action: "cancel",
+      lockNo: 1,
+      note: "Buyer cancelled",
+    });
+    const held = await h.heldWorkshop(1);
+    const ids = h.db.transaction((tx) => heldWorkshopsForOffer(tx, "offer-1")).map((w) => w.id);
+    expect(ids).toEqual([held.id]);
+    expect(ids).not.toContain(requested.id);
+  });
+  it("returns the latest finalised findings with the draft Input Audit scope", async () => {
+    const { buildWorkshopsHarness } = await import("../test-support/workshops-harness.js");
+    const { finalisedFindings } = await import("../src/modules/workshops/index.js");
+    const { offer6Findings } = await import("../test-support/workshop-findings.js");
+    const h = buildWorkshopsHarness();
+    const held = await h.heldWorkshop(6);
+    expect(h.db.transaction((tx) => finalisedFindings(tx, held.id))).toBeNull();
+    h.findings.save(h.operator(), held.id, { content: offer6Findings() });
+    expect(h.db.transaction((tx) => finalisedFindings(tx, held.id))).toBeNull();
+    h.findings.finalise(h.operator(), held.id, {});
+    const found = h.db.transaction((tx) => finalisedFindings(tx, held.id));
+    expect(found).toMatchObject({ versionNo: 1, kind: "offer_6" });
+    expect(found?.inputAuditScope).toEqual({
+      useCase: offer6Findings().inputAuditScope.useCase,
+      sources: offer6Findings().inputAuditScope.sources,
+    });
+  });
+});

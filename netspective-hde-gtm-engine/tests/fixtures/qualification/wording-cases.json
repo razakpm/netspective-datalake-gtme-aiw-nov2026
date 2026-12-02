@@ -1,0 +1,32 @@
+{
+  "_note": "Synthetic wording cases for feature 008. No real figure, host or credential.",
+  "passing": [
+    "data or AI budget",
+    "state program funds",
+    "grant",
+    "operating budget",
+    "The buyer said the delay is in the sender step"
+  ],
+  "failing": [
+    { "text": "$25,000 for the sprint", "code": "price_stated" },
+    { "text": "pricing to follow", "code": "price_stated" },
+    { "text": "a 10% discount", "code": "price_stated" },
+    { "text": "budget of 200", "code": "price_stated" },
+    { "text": "needs 2 FTE", "code": "staffing_stated" },
+    { "text": "headcount of the team", "code": "staffing_stated" },
+    { "text": "staffed with a lead", "code": "staffing_stated" },
+    { "text": "99.9% SLA", "code": "service_level_stated" },
+    { "text": "uptime commitment", "code": "service_level_stated" },
+    { "text": "a service level for replies", "code": "service_level_stated" },
+    { "text": "includes a warranty", "code": "warranty_stated" },
+    { "text": "we guarantee delivery", "code": "guarantee_stated" }
+  ],
+  "environmentPassing": ["test environment", "non-production, read-only", "Staging"],
+  "environmentFailing": [
+    "https://intake.example.org",
+    "intake.example.org",
+    "10.0.0.12",
+    "password: synthetic-not-real",
+    "QWxhZGRpbjpvcGVuIHNlc2FtZSBzeW50aGV0aWM"
+  ]
+}

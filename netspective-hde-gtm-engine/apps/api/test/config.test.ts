@@ -428,6 +428,47 @@ describe("feature 007 configuration (hypotheses)", () => {
     const c = loadConfig({ ...baseEnv, INTERPRETATION_COST_CAP: "0.10" });
     expect(c.workshops.aiCapMicros).toBe(100_000);
   });
+  it("has the feature 008 qualification defaults, all hypotheses", () => {
+    const c = loadConfig({ ...baseEnv });
+    expect(c.qualification).toEqual({
+      ai: false,
+      aiCapMicros: 200_000,
+      notesMax: 8000,
+      scopingTargetBusinessDays: 5,
+      scopingApproachingDays: 2,
+    });
+  });
+  it("lets the environment override the qualification values and falls back to the workshop cap", () => {
+    const c = loadConfig({
+      ...baseEnv,
+      QUALIFICATION_AI: "on",
+      QUALIFICATION_AI_CAP: "0.05",
+      QUALIFICATION_NOTES_MAX: "2000",
+      SCOPING_TARGET_BUSINESS_DAYS: "3",
+      SCOPING_APPROACHING_DAYS: "0",
+    });
+    expect(c.qualification).toEqual({
+      ai: true,
+      aiCapMicros: 50_000,
+      notesMax: 2000,
+      scopingTargetBusinessDays: 3,
+      scopingApproachingDays: 0,
+    });
+    const w = loadConfig({ ...baseEnv, WORKSHOP_AI_CAP: "0.07" });
+    expect(w.qualification.aiCapMicros).toBe(70_000);
+  });
+  it("rejects malformed qualification values", () => {
+    for (const [name, bad] of [
+      ["QUALIFICATION_AI", "yes"],
+      ["QUALIFICATION_AI_CAP", "free"],
+      ["QUALIFICATION_NOTES_MAX", "10"],
+      ["SCOPING_TARGET_BUSINESS_DAYS", "0"],
+      ["SCOPING_TARGET_BUSINESS_DAYS", "31"],
+      ["SCOPING_APPROACHING_DAYS", "11"],
+    ] as const) {
+      expect(() => loadConfig({ ...baseEnv, [name]: bad })).toThrow(new RegExp(name));
+    }
+  });
   it("rejects out-of-range and malformed values", () => {
     for (const [name, bad] of [
       ["CALENDAR_PROVIDER", "outlook"],
