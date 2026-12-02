@@ -1,0 +1,569 @@
+openapi: 3.1.0
+info:
+  title: GTM Engine API — qualification and paid scope
+  version: 0.1.0
+  description: |
+    Qualification of a held workshop (ten dimensions, each with its own status, source and evidence), the
+    deterministic sales-qualified rules per offer, the drafting assistant, the outcome, the Offer 6
+    scoping-call target, and the scope request for a paid engagement. Requires qualification.read to read,
+    qualification.edit to record, qualification.confirm (restricted) to confirm a fact or record an outcome,
+    scope.requests.edit for scope requests, and qualification.rules.manage / qualification.rules.approve for
+    the rule set. Nothing here sends a message. No operation takes or returns a price, staffing level,
+    service level or warranty.
+servers:
+  - url: /api/v1
+security:
+  - oidcBearer: []
+paths:
+  /qualifications:
+    get:
+      operationId: listQualifications
+      summary: "Qualifications, newest first. Filter by offer, account, sales-qualified result and current outcome."
+      parameters:
+        - { in: query, name: offerId, schema: { type: string } }
+        - { in: query, name: accountId, schema: { type: string } }
+        - { in: query, name: sqlMet, schema: { type: boolean } }
+        - { in: query, name: outcome, schema: { $ref: '#/components/schemas/OutcomeKind' } }
+      responses:
+        '200': { description: "Qualifications.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/QualificationSummary' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: openQualification
+      summary: "Open the qualification of a workshop that is held, findings recorded or closed. One per workshop; all eleven facts start unknown. Nothing is sent."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [workshopId], properties: { workshopId: { type: string } } } } }
+      responses:
+        '201': { description: "Opened.", content: { application/json: { schema: { $ref: '#/components/schemas/Qualification' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /qualifications/{id}:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: getQualification
+      summary: "One qualification: the ten dimensions (the budget owner shown inside the funding path), the latest rule result with each condition, the current outcome and history, and notices."
+      responses:
+        '200': { description: "Qualification.", content: { application/json: { schema: { $ref: '#/components/schemas/Qualification' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /qualifications/{id}/problem-statements:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: addProblemStatement
+      summary: "Record a new revision of the buyer's problem in their own terms, optionally linked to a hypothesis and the workshop findings. It does not confirm the problem fact."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [statement], properties: { statement: { type: string, minLength: 10, maxLength: 500 }, hypothesisId: { type: string }, findingId: { type: string } } } } }
+      responses:
+        '201': { description: "Recorded.", content: { application/json: { schema: { $ref: '#/components/schemas/ProblemStatement' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /qualifications/{id}/evidence:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: addEvidence
+      summary: "Link an existing evidence record of the account, or type a short note (what was said, by whom, when, and whether a person at the buyer organisation said it). A note is never edited."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/EvidenceRequest' } } }
+      responses:
+        '201': { description: "Recorded.", content: { application/json: { schema: { $ref: '#/components/schemas/Evidence' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /qualification-evidence/{id}/flags:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: flagEvidence
+      summary: "Flag evidence as contradicted. Facts that rely on it show needs review; no status changes."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, minLength: 3, maxLength: 300 } } } } }
+      responses:
+        '201': { description: "Flagged: the evidence, now shown as flagged.", content: { application/json: { schema: { $ref: '#/components/schemas/Evidence' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /qualification-facts/{id}:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    put:
+      operationId: recordFact
+      summary: "Record a fact as hypothesised, unknown or (funding path only) none, with a value, source, date, basis and evidence. Cannot record confirmed. Changing the value of a confirmed fact returns it to hypothesised. A person is named by typing; nothing is inferred from a title."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/RecordFactRequest' } } }
+      responses:
+        '200': { description: "Recorded.", content: { application/json: { schema: { $ref: '#/components/schemas/Fact' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /qualification-facts/{id}/confirm:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    patch:
+      operationId: confirmFact
+      summary: "Confirm a fact. Needs qualification.confirm (restricted), a source, a date and at least one evidence link; for the economic buyer, owner, budget owner, funding path and problem at least one link must be a statement by someone at the buyer organisation. A person confirms; an assistant draft cannot."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ConfirmFactRequest' } } }
+      responses:
+        '200': { description: "Confirmed.", content: { application/json: { schema: { $ref: '#/components/schemas/Fact' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /qualification-assessments:
+    post:
+      operationId: requestAssessment
+      summary: "Ask the qualification assistant for a draft from the workshop's finalised findings, the evidence and optional pasted notes (not stored). The draft can only propose hypothesised or unknown values; an output that tries to confirm is rejected whole. 503 when the assistant is off, over its cost cap or unavailable; nothing changes."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [qualificationId], properties: { qualificationId: { type: string }, notes: { type: string, minLength: 20, maxLength: 8000 } } } } }
+      responses:
+        '201': { description: "Draft.", content: { application/json: { schema: { $ref: '#/components/schemas/Assessment' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /qualifications/{id}/assessments:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: listAssessments
+      summary: "Drafts for a qualification, newest first, each with its review status and whether it is out of date."
+      responses:
+        '200': { description: "Drafts.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/Assessment' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /qualification-assessments/{id}/accept:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: acceptAssessment
+      summary: "Apply chosen proposed values as hypothesised or unknown, attributed to the draft and to the person accepting. Never confirms. Refused when the draft is out of date or already reviewed."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [dimensions], properties: { dimensions: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Dimension' } } } } } }
+      responses:
+        '200': { description: "Accepted.", content: { application/json: { schema: { $ref: '#/components/schemas/Qualification' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /qualification-assessments/{id}/dismiss:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: dismissAssessment
+      summary: "Dismiss a draft. It stays on record as dismissed."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200': { description: "Dismissed.", content: { application/json: { schema: { $ref: '#/components/schemas/Assessment' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /qualifications/{id}/outcomes:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: recordOutcome
+      summary: "Record qualified, not qualified or defer. Qualified is refused unless the latest rule result is sales-qualified. Not qualified and defer need a reason from the fixed list; other needs notes. Later entries need a change reason. Needs qualification.confirm."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/OutcomeRequest' } } }
+      responses:
+        '201': { description: "Recorded.", content: { application/json: { schema: { $ref: '#/components/schemas/Outcome' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /qualifications/{id}/scoping-calls:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: recordScopingCall
+      summary: "Record that a scoping call took place (date, attendees by label, short note). It clears the Offer 6 due item."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [calledOn, attendees], properties: { calledOn: { type: string, format: date }, attendees: { type: string, minLength: 2, maxLength: 200 }, note: { type: string, maxLength: 300 } } } } }
+      responses:
+        '201': { description: "Recorded.", content: { application/json: { schema: { type: object, required: [id, calledOn], properties: { id: { type: string }, calledOn: { type: string, format: date } } } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /scoping-calls/due:
+    get:
+      operationId: listDueScopingCalls
+      summary: "Offer 6 workshops, held or later, with no scoping call and no outcome: due date, business days overdue and whether approaching. Includes workshops with no qualification yet. Offer 1 never appears. Nothing is sent."
+      responses:
+        '200': { description: "Due items, nearest due first.", content: { application/json: { schema: { type: object, required: [items, targetBusinessDays], properties: { targetBusinessDays: { type: integer, description: "A hypothesis, configurable." }, approachingDays: { type: integer, description: "The business days before the due date from which an item shows as approaching; a hypothesis, configurable." }, items: { type: array, items: { $ref: '#/components/schemas/DueItem' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+  /sql-answer:
+    get:
+      operationId: sqlAnswerForOffer
+      summary: "What the rules say about an offer when asked without a qualification. For Offer 5 and for any offer with no rule: never sales-qualified, with the reason."
+      parameters:
+        - { in: query, name: offerId, required: true, schema: { type: string } }
+      responses:
+        '200': { description: "Answer.", content: { application/json: { schema: { $ref: '#/components/schemas/SqlAnswer' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /sql-rules:
+    get:
+      operationId: listSqlRules
+      summary: "Rule set versions, newest first, with rationale, who proposed and who approved."
+      responses:
+        '200': { description: "Versions.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/SqlRule' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: proposeSqlRules
+      summary: "Propose a new rule set version with a rationale. It takes effect only when someone else approves it. Offer 5 entries and unknown conditions are refused."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [content, rationale], properties: { content: { $ref: '#/components/schemas/RuleContent' }, rationale: { type: string, minLength: 10, maxLength: 500 } } } } }
+      responses:
+        '201': { description: "Proposed.", content: { application/json: { schema: { $ref: '#/components/schemas/SqlRule' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /sql-rules/{id}/approve:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: approveSqlRules
+      summary: "Approve a proposed version. Refused for the person who proposed it."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200': { description: "Approved.", content: { application/json: { schema: { $ref: '#/components/schemas/SqlRule' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /scope-requests:
+    get:
+      operationId: listScopeRequests
+      summary: "Scope requests, newest first. Filter by qualification and state."
+      parameters:
+        - { in: query, name: qualificationId, schema: { type: string } }
+        - { in: query, name: state, schema: { type: string, enum: [requested, withdrawn] } }
+      responses:
+        '200': { description: "Scope requests.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/ScopeRequest' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createScopeRequest
+      summary: "Create a scope request for a Sender Readiness Sprint (Offer 1) or an Input Audit (Offer 6), only while the qualification is sales-qualified and its latest outcome is not not-qualified or defer. Nothing is sent. No price, staffing, service level or warranty is accepted."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CreateScopeRequest' } } }
+      responses:
+        '201': { description: "Created.", content: { application/json: { schema: { $ref: '#/components/schemas/ScopeRequest' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /scope-requests/{id}:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: getScopeRequest
+      summary: "One scope request with its revisions and whether the qualification still supports it."
+      responses:
+        '200': { description: "Scope request.", content: { application/json: { schema: { $ref: '#/components/schemas/ScopeRequest' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /scope-requests/{id}/revisions:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: reviseScopeRequest
+      summary: "Add a revision with a reason. Refused when the qualification no longer supports the request."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ReviseScopeRequest' } } }
+      responses:
+        '201': { description: "Revised.", content: { application/json: { schema: { $ref: '#/components/schemas/ScopeRequest' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /scope-requests/{id}/withdraw:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: withdrawScopeRequest
+      summary: "Withdraw an open scope request with a reason. Final."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [reason, lockNo], properties: { reason: { type: string, minLength: 3, maxLength: 300 }, lockNo: { type: integer, minimum: 1 } } } } }
+      responses:
+        '200': { description: "Withdrawn.", content: { application/json: { schema: { $ref: '#/components/schemas/ScopeRequest' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    oidcBearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    IdempotencyKey: { in: header, name: Idempotency-Key, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+    Id: { in: path, name: id, required: true, schema: { type: string } }
+  responses:
+    Problem:
+      description: "Problem details with stable codes (workshop_not_ready, qualification_exists, unknown_workshop, unknown_qualification, unknown_fact, unknown_evidence, unknown_assessment, unknown_rule, unknown_scope_request, use_confirm, source_required, evidence_required, buyer_statement_required, name_required, basis_required, value_required, date_invalid, stale_version, not_sales_qualified, outcome_blocks, engagement_type_mismatch, engagement_type_inactive, scope_request_open, reason_required, notes_required, change_reason_required, sources_limit, use_case_limit, environment_not_accepted, price_stated, staffing_stated, service_level_stated, warranty_stated, guarantee_stated, phi_guard, assessment_rejected, assessment_out_of_date, assessment_reviewed, ai_unavailable, rule_unknown_condition, rule_offer_never, own_proposal, already_approved, not_supported, withdrawn, forbidden)."
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string }, codes: { type: array, items: { type: string } }, shortfalls: { type: array, items: { type: string } } }
+    Dimension: { type: string, enum: [problem, impact, owner, champion, economic_buyer, urgency, funding_path, scope, evidence_available, next_step] }
+    FactStatus: { type: string, enum: [confirmed, hypothesised, unknown, none], description: "none applies to the funding path only." }
+    Source: { type: string, enum: [workshop, call, email] }
+    OutcomeKind: { type: string, enum: [qualified, not_qualified, defer] }
+    ReasonKey: { type: string, enum: [pain_not_material, no_clear_owner, no_funding_path, timing_not_established, procurement_friction, existing_solution_adequate, outside_icp, delivery_capability_mismatch, no_response, other] }
+    Person:
+      type: object
+      additionalProperties: false
+      required: [name, role]
+      properties: { name: { type: string, minLength: 2, maxLength: 120 }, role: { type: string, minLength: 2, maxLength: 120 }, contactId: { type: string }, inferredRole: { type: string, minLength: 2, maxLength: 120, description: "A guess at the stakeholder's role, shown apart from the confirmed role. No rule reads it and it never upgrades a status." } }
+    FactValue:
+      description: "Typed by dimension: a person (owner, champion, economic_buyer, budget_owner), a funding category (funding_path), a problem statement id (problem), or text (the rest). Absent for unknown."
+      oneOf:
+        - { $ref: '#/components/schemas/Person' }
+        - { type: object, additionalProperties: false, required: [text], properties: { text: { type: string, minLength: 3, maxLength: 500 } } }
+        - { type: object, additionalProperties: false, required: [category], properties: { category: { type: string, enum: [state_program_funds, data_ai_budget, grant, operating_budget, other] } } }
+        - { type: object, additionalProperties: false, required: [problemStatementId], properties: { problemStatementId: { type: string } } }
+    RecordFactRequest:
+      type: object
+      additionalProperties: false
+      required: [status, lockNo]
+      properties:
+        status: { type: string, enum: [hypothesised, unknown, none] }
+        value: { $ref: '#/components/schemas/FactValue' }
+        basis: { type: string, minLength: 3, maxLength: 300, description: "Required for hypothesised." }
+        source: { $ref: '#/components/schemas/Source' }
+        occurredOn: { type: string, format: date }
+        evidenceIds: { type: array, maxItems: 10, items: { type: string }, description: "At least one is required for hypothesised and none; optional for unknown." }
+        changeReason: { type: string, minLength: 3, maxLength: 300 }
+        lockNo: { type: integer, minimum: 1 }
+    ConfirmFactRequest:
+      type: object
+      additionalProperties: false
+      required: [lockNo]
+      description: "The source, the date and at least one piece of evidence are required for a confirmation; a missing one is refused with source_required, date_invalid or evidence_required (422) so the refusal is audited."
+      properties:
+        source: { $ref: '#/components/schemas/Source' }
+        occurredOn: { type: string, format: date }
+        evidenceIds: { type: array, maxItems: 10, items: { type: string } }
+        value: { $ref: '#/components/schemas/FactValue' }
+        changeReason: { type: string, minLength: 3, maxLength: 300 }
+        lockNo: { type: integer, minimum: 1 }
+    EvidenceRequest:
+      type: object
+      additionalProperties: false
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [record, note] }
+        evidenceRefId: { type: string, description: "Required for record: an evidence record of the same account." }
+        note: { type: string, minLength: 10, maxLength: 500 }
+        source: { $ref: '#/components/schemas/Source' }
+        statedByLabel: { type: string, minLength: 2, maxLength: 120 }
+        buyerSide: { type: boolean, description: "The recorder attests that a person at the buyer organisation made the statement." }
+        occurredOn: { type: string, format: date }
+    Evidence:
+      type: object
+      required: [id, kind, recordedAt, buyerStatement]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [record, note] }
+        evidenceRefId: { type: [string, 'null'] }
+        note: { type: [string, 'null'] }
+        source: { type: [string, 'null'], enum: [workshop, call, email, null] }
+        statedByLabel: { type: [string, 'null'] }
+        occurredOn: { type: [string, 'null'], format: date }
+        buyerStatement: { type: boolean, description: "True for a record of status buyer_confirmed or a note attested as buyer side." }
+        flagged: { type: boolean }
+        recordedAt: { type: string, format: date-time }
+    ProblemStatement:
+      type: object
+      required: [id, revisionNo, statement, recordedAt]
+      properties: { id: { type: string }, revisionNo: { type: integer }, statement: { type: string }, hypothesisId: { type: [string, 'null'] }, findingId: { type: [string, 'null'] }, recordedAt: { type: string, format: date-time } }
+    FactVersion:
+      type: object
+      required: [versionNo, status, recordedBy, recordedAt]
+      properties: { versionNo: { type: integer }, status: { $ref: '#/components/schemas/FactStatus' }, value: { $ref: '#/components/schemas/FactValue' }, source: { type: [string, 'null'] }, occurredOn: { type: [string, 'null'], format: date }, basis: { type: [string, 'null'] }, changeReason: { type: [string, 'null'] }, viaAssessmentId: { type: [string, 'null'] }, evidenceIds: { type: array, items: { type: string } }, recordedBy: { type: string }, recordedAt: { type: string, format: date-time } }
+    Fact:
+      type: object
+      required: [id, dimension, status, lockNo, needsReview]
+      properties:
+        id: { type: string }
+        dimension: { type: string, enum: [problem, impact, owner, champion, economic_buyer, urgency, funding_path, scope, evidence_available, next_step, budget_owner] }
+        status: { $ref: '#/components/schemas/FactStatus' }
+        value: { $ref: '#/components/schemas/FactValue' }
+        source: { type: [string, 'null'] }
+        occurredOn: { type: [string, 'null'], format: date }
+        basis: { type: [string, 'null'] }
+        lockNo: { type: integer, minimum: 1 }
+        needsReview: { type: boolean }
+        suppressedPerson: { type: boolean, description: "The named contact is suppressed or has withdrawn consent. Flag only." }
+        evidence: { type: array, items: { $ref: '#/components/schemas/Evidence' } }
+        history: { type: array, items: { $ref: '#/components/schemas/FactVersion' } }
+    Condition:
+      type: object
+      required: [key, met, why]
+      properties: { key: { type: string, enum: [economic_buyer_named_confirmed, funding_confirmed_in_session, pilot_owner_named_confirmed, budget_owner_named_confirmed] }, met: { type: boolean }, why: { type: string, enum: [met, missing, unconfirmed, not_from_buyer, not_in_session, none_recorded] }, wouldMeet: { type: [string, 'null'] } }
+    Evaluation:
+      type: object
+      required: [id, ruleVersionNo, sqlMet, never, conditions, evaluatedAt]
+      properties: { id: { type: string }, ruleVersionNo: { type: integer }, sqlMet: { type: boolean }, never: { type: boolean, description: "Offer 5 or an offer with no rule." }, neverReason: { type: [string, 'null'] }, conditions: { type: array, items: { $ref: '#/components/schemas/Condition' } }, evaluatedAt: { type: string, format: date-time } }
+    SqlAnswer:
+      type: object
+      required: [offerId, sqlMet, never]
+      properties: { offerId: { type: string }, offerKey: { type: string }, sqlMet: { type: boolean }, never: { type: boolean }, reason: { type: string }, conditions: { type: array, items: { type: string } } }
+    Outcome:
+      type: object
+      required: [id, outcome, sqlMet, recordedBy, recordedAt]
+      properties: { id: { type: string }, outcome: { $ref: '#/components/schemas/OutcomeKind' }, reasonKey: { oneOf: [ { $ref: '#/components/schemas/ReasonKey' }, { type: 'null' } ] }, notes: { type: [string, 'null'] }, revisitOn: { type: [string, 'null'], format: date }, changeReason: { type: [string, 'null'] }, sqlMet: { type: boolean }, recordedBy: { type: string }, recordedAt: { type: string, format: date-time } }
+    OutcomeRequest:
+      type: object
+      additionalProperties: false
+      required: [outcome]
+      properties:
+        outcome: { $ref: '#/components/schemas/OutcomeKind' }
+        reasonKey: { $ref: '#/components/schemas/ReasonKey' }
+        notes: { type: string, minLength: 3, maxLength: 500 }
+        revisitOn: { type: string, format: date, description: "Only with defer; in the future. Triggers no message." }
+        changeReason: { type: string, minLength: 3, maxLength: 300, description: "Required from the second entry on." }
+    QualificationSummary:
+      type: object
+      required: [id, workshopId, accountId, offerId, sqlMet, createdAt]
+      properties: { id: { type: string }, workshopId: { type: string }, accountId: { type: string }, accountName: { type: string }, offerId: { type: string }, offerKey: { type: string }, sqlMet: { type: boolean }, never: { type: boolean }, outcome: { oneOf: [ { $ref: '#/components/schemas/OutcomeKind' }, { type: 'null' } ] }, createdAt: { type: string, format: date-time } }
+    Qualification:
+      allOf:
+        - { $ref: '#/components/schemas/QualificationSummary' }
+        - type: object
+          required: [contactId, facts, evaluation, outcomes]
+          properties:
+            contactId: { type: string }
+            facts: { type: array, items: { $ref: '#/components/schemas/Fact' } }
+            evidence: { type: array, items: { $ref: '#/components/schemas/Evidence' }, description: "Every piece of evidence on this qualification, linked to a fact or not." }
+            fundingPath:
+              type: object
+              description: "Read model: the funding path fact, its budget owner fact and funding signals shown as context only. Holds no amount."
+              properties: { status: { $ref: '#/components/schemas/FactStatus' }, category: { type: [string, 'null'] }, budgetOwner: { $ref: '#/components/schemas/Fact' }, signalContext: { type: array, items: { type: object, properties: { signalId: { type: string }, summary: { type: string } } } } }
+            problemStatements: { type: array, items: { $ref: '#/components/schemas/ProblemStatement' } }
+            evaluation: { $ref: '#/components/schemas/Evaluation' }
+            outcomes: { type: array, items: { $ref: '#/components/schemas/Outcome' } }
+            earlierQualificationIds: { type: array, items: { type: string }, description: "Earlier qualifications of the same account and offer, for read-only reference." }
+            suggestedScope:
+              type: object
+              description: "Offer 6 only: the workshop's draft Input Audit scope, to start a scope request from."
+              required: [useCase, sources]
+              properties: { useCase: { type: string }, sources: { type: array, items: { type: string } } }
+            notices: { type: array, items: { type: string, enum: [account_suppressed, contact_suppressed, consent_withdrawn, fact_needs_review, rule_version_changed] } }
+    Assessment:
+      type: object
+      required: [id, qualificationId, verdict, confidence, rationale, reviewStatus, ruleConflict, outOfDate, items, createdAt]
+      properties:
+        id: { type: string }
+        qualificationId: { type: string }
+        verdict: { $ref: '#/components/schemas/OutcomeKind' }
+        confidence: { type: string, enum: [low, medium, high] }
+        rationale: { type: string, maxLength: 300 }
+        reviewStatus: { type: string, enum: [unreviewed, accepted, dismissed] }
+        ruleConflict: { type: boolean, description: "The draft says qualified while the rules say not sales-qualified. The rule result stands." }
+        injectionFlagged: { type: boolean }
+        outOfDate: { type: boolean }
+        model: { type: [string, 'null'] }
+        promptVersion: { type: [string, 'null'] }
+        schemaVersion: { type: [string, 'null'] }
+        items:
+          type: array
+          items: { type: object, required: [dimension, status, contradictoryEvidenceIds], properties: { dimension: { $ref: '#/components/schemas/Dimension' }, status: { type: string, enum: [hypothesised, unknown] }, value: { $ref: '#/components/schemas/FactValue' }, basis: { type: string }, noteQuotes: { type: array, items: { type: string } }, evidenceIds: { type: array, items: { type: string } }, contradictoryEvidenceIds: { type: array, items: { type: string } } } }
+        confirmedFactIds: { type: array, items: { type: string } }
+        inferences: { type: array, items: { type: object, required: [statement, evidenceIds, contradictoryEvidenceIds], properties: { statement: { type: string }, evidenceIds: { type: array, items: { type: string } }, contradictoryEvidenceIds: { type: array, items: { type: string } }, basis: { type: string } } } }
+        unknowns: { type: array, items: { type: string } }
+        dropped: { type: integer }
+        createdAt: { type: string, format: date-time }
+    DueItem:
+      type: object
+      required: [workshopId, accountId, sessionDate, dueOn, overdueBusinessDays, approaching]
+      properties: { workshopId: { type: string }, accountId: { type: string }, accountName: { type: string }, qualificationId: { type: [string, 'null'] }, sessionDate: { type: string, format: date }, dueOn: { type: string, format: date }, overdueBusinessDays: { type: integer, minimum: 0 }, approaching: { type: boolean } }
+    RuleContent:
+      type: object
+      additionalProperties: false
+      required: [offers]
+      properties:
+        offers:
+          type: object
+          description: "Keyed by offer key. Offer 5 may not appear."
+          additionalProperties: { type: object, additionalProperties: false, required: [conditions], properties: { conditions: { type: array, minItems: 1, items: { type: string, enum: [economic_buyer_named_confirmed, funding_confirmed_in_session, pilot_owner_named_confirmed, budget_owner_named_confirmed] } } } }
+    SqlRule:
+      type: object
+      required: [id, versionNo, content, rationale, status, proposedBy, proposedAt]
+      properties: { id: { type: string }, versionNo: { type: integer }, content: { $ref: '#/components/schemas/RuleContent' }, rationale: { type: string }, status: { type: string, enum: [proposed, approved] }, proposedBy: { type: string }, proposedAt: { type: string, format: date-time }, approvedBy: { type: [string, 'null'] }, approvedAt: { type: [string, 'null'], format: date-time } }
+    ScopeContent:
+      type: object
+      description: "A field outside this list, for instance a price, staffing, service level or warranty, is refused with unknown_field (422); no such field exists."
+      required: [formats, sources, senders, useCase, environment]
+      properties:
+        formats: { type: array, maxItems: 12, items: { type: string, minLength: 2, maxLength: 80 } }
+        sources: { type: array, maxItems: 8, items: { type: string, minLength: 2, maxLength: 120 }, description: "Input Audit: one or two." }
+        senders: { type: array, maxItems: 20, items: { type: string, minLength: 2, maxLength: 120 } }
+        useCase: { type: string, minLength: 3, maxLength: 300, description: "Input Audit: one use case." }
+        environment: { type: string, minLength: 2, maxLength: 120, description: "Named or typed only; no address, host or credential." }
+    CreateScopeRequest:
+      allOf:
+        - { $ref: '#/components/schemas/ScopeContent' }
+        - type: object
+          required: [qualificationId, engagementTypeKey]
+          properties: { qualificationId: { type: string }, engagementTypeKey: { type: string, enum: [sender_readiness_sprint, input_audit] } }
+    ReviseScopeRequest:
+      allOf:
+        - { $ref: '#/components/schemas/ScopeContent' }
+        - type: object
+          required: [changeReason, lockNo]
+          properties: { changeReason: { type: string, minLength: 3, maxLength: 300 }, lockNo: { type: integer, minimum: 1 } }
+    ScopeRevision:
+      allOf:
+        - { $ref: '#/components/schemas/ScopeContent' }
+        - type: object
+          required: [revisionNo, editedBy, editedAt]
+          properties: { revisionNo: { type: integer }, changeReason: { type: [string, 'null'] }, editedBy: { type: string }, editedAt: { type: string, format: date-time } }
+    ScopeRequest:
+      type: object
+      required: [id, qualificationId, engagementTypeKey, state, supported, currentRevisionNo, lockNo, revisions, createdAt]
+      properties:
+        id: { type: string }
+        qualificationId: { type: string }
+        workshopId: { type: string }
+        accountId: { type: string }
+        offerId: { type: string }
+        engagementTypeKey: { type: string, enum: [sender_readiness_sprint, input_audit] }
+        state: { type: string, enum: [requested, withdrawn] }
+        supported: { type: boolean, description: "The qualification is still sales-qualified and its outcome does not block. When false the request cannot be revised." }
+        notice: { type: [string, 'null'], enum: [no_longer_supported, null] }
+        currentRevisionNo: { type: integer }
+        lockNo: { type: integer, minimum: 1 }
+        withdrawReason: { type: [string, 'null'] }
+        revisions: { type: array, items: { $ref: '#/components/schemas/ScopeRevision' } }
+        createdAt: { type: string, format: date-time }

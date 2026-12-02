@@ -9,6 +9,7 @@ import {
   ProblemInterpretationSchema,
   SignalExtractionSchema,
 } from "./research.js";
+import { QualificationAssessmentSchema } from "./qualification.js";
 import { WorkshopBriefSchema, WorkshopFindingsDraftSchema } from "./workshop.js";
 
 // Schema registry (feature 004, research R-04): schemas by id and version, JSON Schema export, and the
@@ -56,6 +57,11 @@ export const SCHEMA_REGISTRY: Readonly<Record<string, SchemaEntry>> = {
     version: "1.0.0",
     schema: WorkshopFindingsDraftSchema,
   },
+  "qualification-assessment": {
+    id: "qualification-assessment",
+    version: "1.0.0",
+    schema: QualificationAssessmentSchema,
+  },
 };
 
 export function exportJsonSchemas(): Record<string, unknown> {
@@ -74,7 +80,8 @@ export interface PromptDefinition {
     | "problem-interpret"
     | "offer-explain"
     | "workshop-brief"
-    | "workshop-findings";
+    | "workshop-findings"
+    | "qualification-assessment";
   version: string;
   task: "extraction" | "synthesis" | "interpretation";
   outputSchemaId: string;
@@ -116,6 +123,12 @@ export const PROMPTS: readonly PromptDefinition[] = [
     version: "1.0.0",
     task: "synthesis",
     outputSchemaId: "workshop-findings-draft",
+  },
+  {
+    name: "qualification-assessment",
+    version: "1.0.0",
+    task: "synthesis",
+    outputSchemaId: "qualification-assessment",
   },
 ];
 

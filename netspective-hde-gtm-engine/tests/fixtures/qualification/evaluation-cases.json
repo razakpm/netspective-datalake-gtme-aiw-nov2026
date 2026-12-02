@@ -1,0 +1,50 @@
+{
+  "_note": "Synthetic facts for the two named organisations. No real person or organisation.",
+  "metro-health-partners": {
+    "offer": "offer-1",
+    "sqlMet": false,
+    "facts": {
+      "problem": {
+        "status": "confirmed",
+        "value": { "problemStatementId": "p1" },
+        "source": "workshop",
+        "versionNo": 2,
+        "buyerStatement": true
+      },
+      "funding_path": {
+        "status": "confirmed",
+        "value": { "category": "grant" },
+        "source": "call",
+        "versionNo": 2,
+        "buyerStatement": true
+      }
+    }
+  },
+  "coastal-hie": {
+    "offer": "offer-1",
+    "sqlMet": true,
+    "facts": {
+      "problem": {
+        "status": "confirmed",
+        "value": { "problemStatementId": "p1" },
+        "source": "workshop",
+        "versionNo": 2,
+        "buyerStatement": true
+      },
+      "economic_buyer": {
+        "status": "confirmed",
+        "value": { "name": "Pat Example", "role": "Chief data officer" },
+        "source": "call",
+        "versionNo": 2,
+        "buyerStatement": true
+      },
+      "funding_path": {
+        "status": "confirmed",
+        "value": { "category": "state_program_funds" },
+        "source": "workshop",
+        "versionNo": 2,
+        "buyerStatement": true
+      }
+    }
+  }
+}

@@ -36,6 +36,9 @@ import { registerEngagementRoutes, registerPublicRoutes } from "./modules/engage
 import { buildResearchStack, type ResearchStack } from "./research-stack.js";
 import { registerWorkshopRoutes } from "./modules/workshops/index.js";
 import { buildWorkshopsStack, type WorkshopsStack } from "./workshops-stack.js";
+import { buildQualificationStack, type QualificationStack } from "./qualification-stack.js";
+import { registerQualificationRoutes } from "./modules/qualification/index.js";
+import { registerOpportunityRoutes } from "./modules/opportunities/index.js";
 
 // Composition root: builds the database, services and routes from configuration. The persistence is
 // SQLite for the first version (ADR-015); the Postgres adapter replaces `SqliteDatabase` here.
@@ -54,6 +57,7 @@ export interface Services {
   routing: RoutingStack;
   engagement: EngagementStack;
   workshops: WorkshopsStack;
+  qualification: QualificationStack;
   /** One per process, so operator alerts are rate limited across every path. */
   phiNotifier: PhiNotifier;
 }
@@ -122,6 +126,12 @@ export function buildServices(config: AppConfig, db: SqliteDatabase): Services {
       gateway: research.gateway,
       accountRemaining: research.accountRemaining,
       hypotheses: research.hypotheses,
+    }),
+    qualification: buildQualificationStack({
+      db,
+      config,
+      gateway: research.gateway,
+      accountRemaining: research.accountRemaining,
     }),
   };
 }
@@ -229,6 +239,23 @@ export async function buildHttpApp(config: AppConfig, logger: Logger, services: 
         outputs: services.workshops.outputs,
         effort: services.workshops.effort,
         artifactMaxBytes: services.workshops.artifactMaxBytes,
+        authz,
+      });
+      registerQualificationRoutes(app, {
+        db: services.db,
+        qualifications: services.qualification.qualifications,
+        evidence: services.qualification.evidence,
+        facts: services.qualification.facts,
+        reader: services.qualification.reader,
+        outcomes: services.qualification.outcomes,
+        scoping: services.qualification.scoping,
+        rules: services.qualification.rules,
+        assistant: config.qualification.ai ? services.qualification.assistant : undefined,
+        authz,
+      });
+      registerOpportunityRoutes(app, {
+        db: services.db,
+        scopeRequests: services.qualification.scopeRequests,
         authz,
       });
       registerRecommendationRoutes(app, {

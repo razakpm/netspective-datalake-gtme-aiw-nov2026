@@ -310,3 +310,45 @@ describe("converting a request to a workshop (feature 007)", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("already has an open");
   });
 });
+
+describe("a download and qualification (feature 008)", () => {
+  it("shows that a download is never sales-qualified, with the reason the rules give", async () => {
+    const qualification = {
+      sqlAnswer: vi.fn().mockResolvedValue({
+        offerId: "offer-5",
+        never: true,
+        reason:
+          "A download of the CCDA-to-FHIR register is first-party engagement, not qualification.",
+      }),
+    };
+    render(
+      <RequestsView
+        permissions={["requests.read", "qualification.read"]}
+        userId="u1"
+        api={apiWith([summary()], detail())}
+        qualification={qualification}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /Register download/ }));
+    const d = await screen.findByRole("article", { name: "Request detail" });
+    expect(
+      await within(d).findByText(/Never sales-qualified: A download of the CCDA-to-FHIR register/),
+    ).toBeTruthy();
+    expect(qualification.sqlAnswer).toHaveBeenCalledWith("offer-5");
+  });
+  it("asks nothing of the rules without the qualification read right", async () => {
+    const qualification = { sqlAnswer: vi.fn() };
+    render(
+      <RequestsView
+        permissions={READ}
+        userId="u1"
+        api={apiWith([summary()], detail())}
+        qualification={qualification}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /Register download/ }));
+    await screen.findByRole("article", { name: "Request detail" });
+    expect(qualification.sqlAnswer).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Never sales-qualified/)).toBeNull();
+  });
+});

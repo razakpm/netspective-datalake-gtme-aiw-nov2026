@@ -71,3 +71,4 @@ export {
   CloseInputSchema,
   type WaitlistView,
 } from "./waitlist.js";
+export { paidEngagementType, type PaidEngagementTypeFacts } from "./paid-type-read.js";

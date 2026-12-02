@@ -3,9 +3,11 @@ import {
   PROMPTS,
   SCHEMA_REGISTRY,
   type OfferRecommendationInput,
+  type QualificationModelInput,
   type WorkshopModelInput,
   promptText,
   exportJsonSchemas,
+  QualificationModelInputSchema,
   WorkshopModelInputSchema,
   type PromptDefinition,
 } from "@gtm/ai-contracts";
@@ -49,6 +51,8 @@ export interface ModelInput {
   workshop?: WorkshopModelInput | undefined;
   /** Feature 007: the operator's pasted session notes (untrusted), for the notes-assist only. */
   notes?: string | undefined;
+  /** Feature 008: qualification identifiers, the facts as data, the findings and the evidence records. */
+  qualification?: QualificationModelInput | undefined;
   /** Our own configuration values: allowed keys. Placed in the instruction channel, never in data. */
   reference: {
     signalTypeKeys: string[];
@@ -67,15 +71,20 @@ const ALLOWED_KEYS = new Set([
   "recommendation",
   "workshop",
   "notes",
+  "qualification",
 ]);
 
 /** Build the model input; a field outside the allow-list is refused (research R-06, spec FR-020). */
 export function buildModelInput(
-  input: Omit<ModelInput, "statement" | "recommendation" | "workshop" | "notes"> & {
+  input: Omit<
+    ModelInput,
+    "statement" | "recommendation" | "workshop" | "notes" | "qualification"
+  > & {
     statement?: string;
     recommendation?: OfferRecommendationInput;
     workshop?: WorkshopModelInput;
     notes?: string;
+    qualification?: QualificationModelInput;
   },
 ): ModelInput {
   for (const key of Object.keys(input)) {
@@ -89,6 +98,13 @@ export function buildModelInput(
   const workshop =
     input.workshop === undefined ? undefined : WorkshopModelInputSchema.safeParse(input.workshop);
   if (workshop && !workshop.success) throw new Error('model input field "workshop" is not allowed');
+  // Likewise the qualification block: only identifiers, the eleven facts, the findings and evidence.
+  const qualification =
+    input.qualification === undefined
+      ? undefined
+      : QualificationModelInputSchema.safeParse(input.qualification);
+  if (qualification && !qualification.success)
+    throw new Error('model input field "qualification" is not allowed');
   return {
     account: input.account,
     sources: input.sources,
@@ -97,6 +113,7 @@ export function buildModelInput(
     recommendation: input.recommendation,
     workshop: workshop?.data,
     notes: input.notes,
+    qualification: qualification?.data,
     reference: input.reference,
   };
 }
@@ -209,6 +226,30 @@ export class LlmGateway {
           text: NEUTRALISE(answer.text),
         }),
       );
+      // The block id is the evidence id, so the model can cite it.
+      for (const e of evidence) {
+        out.push({
+          id: e.id,
+          label: `evidence (${e.status}, ${e.topic})`,
+          text: NEUTRALISE(e.text),
+        });
+      }
+    }
+    if (input.qualification) {
+      const { facts, findings, evidence, ...ids } = input.qualification;
+      out.push({
+        id: "qualification",
+        label: "qualification",
+        text: NEUTRALISE(JSON.stringify(ids)),
+      });
+      for (const f of facts) {
+        out.push({
+          id: `fact-${f.dimension}`,
+          label: `recorded fact (${f.status}, ${f.dimension})`,
+          text: NEUTRALISE(f.text ?? "(no value)"),
+        });
+      }
+      if (findings) out.push({ id: "findings", label: "findings", text: NEUTRALISE(findings) });
       // The block id is the evidence id, so the model can cite it.
       for (const e of evidence) {
         out.push({

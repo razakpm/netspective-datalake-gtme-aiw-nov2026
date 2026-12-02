@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { PhiWarning } from "../../../components/phi-warning.js";
+import { browserQualificationApi, type QualificationApi } from "../../../lib/qualification-api.js";
 import {
   browserWorkshopsApi,
   OFFER_TEXT,
@@ -223,14 +224,71 @@ function Participants({
   );
 }
 
+/** The way into the qualification of a held workshop (feature 008): open it, or go to the one that exists. */
+function QualificationLink({
+  workshopId,
+  permissions,
+  api,
+}: {
+  workshopId: string;
+  permissions: readonly string[];
+  api: Pick<QualificationApi, "list" | "open">;
+}) {
+  const [existing, setExisting] = useState<string | null | undefined>(undefined);
+  const { error, busy, run } = useWork();
+  useEffect(() => {
+    let current = true;
+    api
+      .list({})
+      .then(
+        (r) => current && setExisting(r.items.find((q) => q.workshopId === workshopId)?.id ?? null),
+      )
+      .catch(() => current && setExisting(null));
+    return () => {
+      current = false;
+    };
+  }, [api, workshopId]);
+  if (existing === undefined) return null;
+  return (
+    <section aria-label="Qualification">
+      <h2>Qualification</h2>
+      {existing ? (
+        <p>
+          <a href={`/qualifications/${encodeURIComponent(existing)}`}>Go to the qualification</a>
+        </p>
+      ) : permissions.includes("qualification.edit") ? (
+        <>
+          {error ? <p role="alert">{error}</p> : null}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              run(async () => {
+                const q = await api.open(workshopId);
+                setExisting(q.id);
+              })
+            }
+          >
+            Open a qualification
+          </button>
+        </>
+      ) : (
+        <p>No qualification has been opened for this workshop.</p>
+      )}
+    </section>
+  );
+}
+
 export function WorkshopWorkspace({
   id,
   permissions,
   api = browserWorkshopsApi,
+  qualification = browserQualificationApi,
 }: {
   id: string;
   permissions: readonly string[];
   api?: WorkshopsApi;
+  qualification?: Pick<QualificationApi, "list" | "open">;
 }) {
   const [workshop, setWorkshop] = useState<Workshop | null>(null);
   /** Bumped when the findings change, so the page panel reads them again. */
@@ -272,6 +330,10 @@ export function WorkshopWorkspace({
           {NOTICE_TEXT[notice] ?? notice}
         </p>
       ))}
+
+      {findingsOpen && can("qualification.read") ? (
+        <QualificationLink workshopId={workshop.id} permissions={permissions} api={qualification} />
+      ) : null}
 
       <section aria-label="Capacity">
         <h2>Capacity</h2>

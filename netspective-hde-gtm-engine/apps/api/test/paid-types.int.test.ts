@@ -193,3 +193,21 @@ describe("deliverables outside the source", () => {
     expect(h.count("outbox_event")).toBe(0);
   });
 });
+
+describe("paidEngagementType read export (feature 008, task T020)", () => {
+  it("reads a type with its status, and null for an unknown one", async () => {
+    const { paidEngagementType } = await import("../src/modules/offers/index.js");
+    const h = buildCatalogueHarness();
+    const read = (key: string) => h.db.transaction((tx) => paidEngagementType(tx, key));
+    expect(read("sender_readiness_sprint")).toEqual({
+      key: "sender_readiness_sprint",
+      name: "Sender Readiness Sprint",
+      status: "active",
+      active: true,
+    });
+    expect(read("input_audit")).toMatchObject({ active: true });
+    expect(read("resilience_review")).toMatchObject({ status: "inactive", active: false });
+    expect(read("nothing")).toBeNull();
+    expect(Object.keys(read("input_audit")!)).not.toContain("price");
+  });
+});

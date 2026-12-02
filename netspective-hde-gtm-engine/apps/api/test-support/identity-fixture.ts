@@ -36,6 +36,9 @@ import { LlmGateway } from "../src/modules/providers/index.js";
 import { buildResearchStack, type ResearchStack } from "../src/research-stack.js";
 import { registerWorkshopRoutes } from "../src/modules/workshops/index.js";
 import { buildWorkshopsStack, type WorkshopsStack } from "../src/workshops-stack.js";
+import { buildQualificationStack, type QualificationStack } from "../src/qualification-stack.js";
+import { registerQualificationRoutes } from "../src/modules/qualification/index.js";
+import { registerOpportunityRoutes } from "../src/modules/opportunities/index.js";
 import { loadPages, loadScenario } from "./research-harness.js";
 import { FakeIssuer } from "./fake-oidc/issuer.js";
 
@@ -74,6 +77,7 @@ export interface IdentityFixture extends TestServer {
   routing: RoutingStack;
   engagement: EngagementStack;
   workshops: WorkshopsStack;
+  qualification: QualificationStack;
   calendar: FakeCalendar;
   /** Push scripted answers for the workshop model calls here. */
   workshopRules: FakeRule[];
@@ -163,6 +167,14 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
   const engagement = buildEngagementStack({ db, config, routing, files });
   const calendar = new FakeCalendar();
   const workshopRules: FakeRule[] = [];
+  const workshopGateway = new LlmGateway({
+    db,
+    provider: new FakeLLM(workshopRules),
+    models: config.llm.models,
+    rates: config.llm.rates,
+    maxRetries: 0,
+    now: () => clock.now,
+  });
   const workshops = buildWorkshopsStack({
     db,
     config,
@@ -171,16 +183,16 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
     files,
     quarantine,
     notifier,
-    gateway: new LlmGateway({
-      db,
-      provider: new FakeLLM(workshopRules),
-      models: config.llm.models,
-      rates: config.llm.rates,
-      maxRetries: 0,
-      now: () => clock.now,
-    }),
+    gateway: workshopGateway,
     accountRemaining: research.accountRemaining,
     hypotheses: research.hypotheses,
+    ai: true,
+  });
+  const qualification = buildQualificationStack({
+    db,
+    config,
+    gateway: workshopGateway,
+    accountRemaining: research.accountRemaining,
     ai: true,
   });
   const server = await buildTestServer({
@@ -270,6 +282,25 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
         authz,
         now: () => clock.now,
       });
+      registerQualificationRoutes(app, {
+        db,
+        qualifications: qualification.qualifications,
+        evidence: qualification.evidence,
+        facts: qualification.facts,
+        reader: qualification.reader,
+        outcomes: qualification.outcomes,
+        scoping: qualification.scoping,
+        rules: qualification.rules,
+        assistant: qualification.assistant,
+        authz,
+        now: () => clock.now,
+      });
+      registerOpportunityRoutes(app, {
+        db,
+        scopeRequests: qualification.scopeRequests,
+        authz,
+        now: () => clock.now,
+      });
       registerRecommendationRoutes(app, {
         db,
         recommendations: routing.recommendations,
@@ -312,6 +343,7 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
     routing,
     engagement,
     workshops,
+    qualification,
     calendar,
     workshopRules,
     files,

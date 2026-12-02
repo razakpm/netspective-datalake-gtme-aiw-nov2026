@@ -12,6 +12,7 @@ import {
   type RequestSummary,
 } from "../../lib/requests-api.js";
 import { browserWorkshopsApi, type WorkshopsApi } from "../../lib/workshops-api.js";
+import { browserQualificationApi, type QualificationApi } from "../../lib/qualification-api.js";
 
 // Request inbox (feature 006, tasks T067 and T069; spec FR-030, FR-017): register downloads, working session
 // requests and intake submissions with their review state and flags, and the versions of the privacy notice
@@ -44,11 +45,13 @@ export function RequestsView({
   userId,
   api = browserRequestsApi,
   workshops = browserWorkshopsApi,
+  qualification = browserQualificationApi,
 }: {
   permissions: readonly string[];
   userId: string;
   api?: RequestsApi;
   workshops?: Pick<WorkshopsApi, "convert">;
+  qualification?: Pick<QualificationApi, "sqlAnswer">;
 }) {
   const can = (p: string) => permissions.includes(p);
   const [items, setItems] = useState<RequestSummary[] | null>(null);
@@ -58,6 +61,21 @@ export function RequestsView({
   const [kind, setKind] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [reason, setReason] = useState("");
+  /** What the rules say about a download: it is never sales-qualified (feature 008). */
+  const [neverQualified, setNeverQualified] = useState<string | null>(null);
+  const downloadOffer = detail?.download ? detail.offerId : null;
+  useEffect(() => {
+    setNeverQualified(null);
+    if (!downloadOffer || !permissions.includes("qualification.read")) return;
+    let current = true;
+    qualification
+      .sqlAnswer(downloadOffer)
+      .then((a) => current && a.never && setNeverQualified(a.reason))
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, [downloadOffer, qualification, permissions]);
   const [accountId, setAccountId] = useState("");
   const [businessEmail, setBusinessEmail] = useState("");
   const [noticeText, setNoticeText] = useState("");
@@ -180,6 +198,7 @@ export function RequestsView({
                   . This is first-party engagement, not buying intent.
                 </p>
               ) : null}
+              {neverQualified ? <p>Never sales-qualified: {neverQualified}</p> : null}
               {detail.decisions ? (
                 <ol aria-label="Open decisions">
                   {detail.decisions.map((d) => (

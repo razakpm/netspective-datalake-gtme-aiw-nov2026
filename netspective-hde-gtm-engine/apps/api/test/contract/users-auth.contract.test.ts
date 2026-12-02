@@ -178,6 +178,7 @@ describe("authentication", () => {
         "jobs.read",
         "offers.read",
         "offers.recommend",
+        "qualification.read",
         "requests.read",
         "requests.review",
         "research.read",
