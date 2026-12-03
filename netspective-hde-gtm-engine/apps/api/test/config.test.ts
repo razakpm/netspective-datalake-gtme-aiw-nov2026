@@ -527,3 +527,122 @@ describe("feature 007 configuration (hypotheses)", () => {
     expect(variables(unset)).toEqual(["PDF_RENDERER"]);
   });
 });
+
+describe("feature 009 configuration (hypotheses)", () => {
+  const variables = (env: Record<string, string>): string[] => {
+    try {
+      loadConfig(env);
+      return [];
+    } catch (error) {
+      return (error as ConfigError).problems.map((p) => p.variable);
+    }
+  };
+  it("has the documented defaults: the fake provider and sending off", () => {
+    const c = loadConfig({ ...baseEnv });
+    expect(c.email).toMatchObject({
+      provider: "fake",
+      sendEnabled: false,
+      ses: undefined,
+      rate: { perSecond: 2, perHour: 200, perDomainPerHour: 20 },
+      maxAttempts: 5,
+    });
+    expect(c.email.unsubscribeKey.length).toBeGreaterThanOrEqual(32);
+    expect(c.content).toEqual({ ai: false, aiCapMicros: 200_000, maxRecipients: 500 });
+  });
+  it("lets the environment override each value and falls back to the workshop cap", () => {
+    const c = loadConfig({
+      ...baseEnv,
+      EMAIL_PROVIDER: "mailpit",
+      MAILPIT_URL: "http://localhost:8025",
+      EMAIL_SEND_ENABLED: "true",
+      EMAIL_RATE_PER_SECOND: "1",
+      EMAIL_RATE_PER_HOUR: "50",
+      EMAIL_RATE_PER_DOMAIN_PER_HOUR: "5",
+      EMAIL_MAX_ATTEMPTS: "3",
+      CONTENT_AI: "on",
+      WORKSHOP_AI_CAP: "0.07",
+      CAMPAIGN_MAX_RECIPIENTS: "100",
+      PUBLIC_BASE_URL: "https://gtm.example.org",
+    });
+    expect(c.email).toMatchObject({
+      provider: "mailpit",
+      sendEnabled: true,
+      mailpitUrl: "http://localhost:8025",
+      publicBaseUrl: "https://gtm.example.org",
+      rate: { perSecond: 1, perHour: 50, perDomainPerHour: 5 },
+      maxAttempts: 3,
+    });
+    expect(c.content).toEqual({ ai: true, aiCapMicros: 70_000, maxRecipients: 100 });
+  });
+  it("needs region and keys for ses and never prints a secret", () => {
+    expect(variables({ ...baseEnv, EMAIL_PROVIDER: "ses" }).sort()).toEqual([
+      "AWS_ACCESS_KEY_ID",
+      "AWS_REGION",
+      "AWS_SECRET_ACCESS_KEY",
+    ]);
+    const secret = "synthetic-secret-access-key-not-real";
+    const c = loadConfig({
+      ...baseEnv,
+      EMAIL_PROVIDER: "ses",
+      AWS_REGION: "us-east-1",
+      AWS_ACCESS_KEY_ID: "AKIASYNTHETICNOTREAL",
+      AWS_SECRET_ACCESS_KEY: secret,
+    });
+    expect(c.email.ses?.region).toBe("us-east-1");
+    try {
+      loadConfig({ ...baseEnv, EMAIL_PROVIDER: "ses", AWS_SECRET_ACCESS_KEY: secret });
+    } catch (error) {
+      expect(JSON.stringify((error as ConfigError).problems)).not.toContain(secret);
+    }
+  });
+  it("needs a Mailpit address with mailpit, and refuses malformed values", () => {
+    expect(variables({ ...baseEnv, EMAIL_PROVIDER: "mailpit" })).toEqual(["MAILPIT_URL"]);
+    for (const [name, bad] of [
+      ["EMAIL_PROVIDER", "smtp"],
+      ["EMAIL_RATE_PER_SECOND", "0"],
+      ["EMAIL_MAX_ATTEMPTS", "51"],
+      ["CONTENT_AI", "yes"],
+      ["CAMPAIGN_MAX_RECIPIENTS", "5001"],
+      ["UNSUBSCRIBE_SIGNING_KEY", "short"],
+      ["AWS_REGION", "nowhere"],
+    ] as const) {
+      expect(variables({ ...baseEnv, [name]: bad })).toContain(name);
+    }
+  });
+  it("in production refuses the fake or Mailpit when sending is on, and needs the key and base URL", () => {
+    const production = {
+      DATABASE_URL: "postgres://gtm:x@db.example.org:5432/gtm?sslmode=verify-full",
+      NODE_ENV: "production",
+      OIDC_ISSUER_URL: "https://login.example.org",
+      OIDC_AUDIENCE: "gtm-engine",
+      QUARANTINE_ENCRYPTION_KEY: "x".repeat(32),
+      SUPPRESSION_HASH_KEY: "y".repeat(32),
+      DOWNLOAD_SIGNING_KEY: "d".repeat(32),
+      FORM_TOKEN_KEY: "f".repeat(32),
+      LLM_PROVIDER: "anthropic",
+      ANTHROPIC_API_KEY: "k".repeat(16),
+      PDF_RENDERER: "playwright",
+    };
+    expect(variables(production)).toEqual([]);
+    expect(variables({ ...production, EMAIL_SEND_ENABLED: "true" }).sort()).toEqual([
+      "EMAIL_PROVIDER",
+      "PUBLIC_BASE_URL",
+      "UNSUBSCRIBE_SIGNING_KEY",
+    ]);
+    expect(
+      variables({
+        ...production,
+        EMAIL_SEND_ENABLED: "true",
+        EMAIL_PROVIDER: "ses",
+        AWS_REGION: "us-east-1",
+        AWS_ACCESS_KEY_ID: "AKIASYNTHETICNOTREAL",
+        AWS_SECRET_ACCESS_KEY: "synthetic-secret-access-key-not-real",
+        UNSUBSCRIBE_SIGNING_KEY: "u".repeat(32),
+        PUBLIC_BASE_URL: "https://gtm.example.org",
+      }),
+    ).toEqual([]);
+    expect(
+      variables({ ...production, EMAIL_PROVIDER: "mailpit", MAILPIT_URL: "http://localhost:8025" }),
+    ).toEqual(["EMAIL_PROVIDER"]);
+  });
+});

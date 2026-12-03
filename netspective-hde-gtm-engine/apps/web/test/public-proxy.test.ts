@@ -66,6 +66,26 @@ describe("public proxy", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("forwards the unsubscribe page and its form-encoded confirmation (feature 009)", async () => {
+    await GET(new Request("http://web.test/x"), ctx("unsubscribe/abc.def"));
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      "http://api.example.test/api/v1/public/unsubscribe/abc.def",
+    );
+    await POST(
+      new Request("http://web.test/x", { method: "POST", body: "" }),
+      ctx("unsubscribe/abc.def"),
+    );
+    const init = fetchMock.mock.calls[1]?.[1] as {
+      method: string;
+      headers: Record<string, string>;
+    };
+    expect(init.method).toBe("POST");
+    expect(init.headers["content-type"]).toBe("application/x-www-form-urlencoded");
+    expect((await GET(new Request("http://web.test/x"), ctx("unsubscribe/../users"))).status).toBe(
+      404,
+    );
+  });
+
   it("refuses the wrong method for a path", async () => {
     expect(
       (

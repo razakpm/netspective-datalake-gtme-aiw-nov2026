@@ -73,6 +73,18 @@ export function claimView(tx: Tx, claim: ClaimRecord, now: string): ClaimView {
   };
 }
 
+/** Approved claims whose evidence is still valid, with their ids (feature 009 content drafting). */
+export function usableClaimRecords(tx: Tx, now: string): ClaimRecord[] {
+  return listClaims(tx, { status: "approved" }).filter((c) =>
+    hasValidEvidence(listEvidence(tx, c.id).map(stateOf), now),
+  );
+}
+
+/** Whether one claim is usable now: approved with valid evidence (feature 009). */
+export function claimUsable(tx: Tx, claim: ClaimRecord, now: string): boolean {
+  return effectiveStatus(claim, listEvidence(tx, claim.id), now) === "approved";
+}
+
 /** Approved claims whose evidence is still valid: the only claims that can cover text. */
 export function usableClaims(tx: Tx, now: string): CoverClaim[] {
   return listClaims(tx, { status: "approved" })

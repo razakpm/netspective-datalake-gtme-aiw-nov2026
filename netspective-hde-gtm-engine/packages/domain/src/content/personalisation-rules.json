@@ -1,0 +1,38 @@
+{
+  "version": "personalisation-rules-1",
+  "status": "hypothesis",
+  "note": "Patterns for feature 009 personalisation checks (research R-05). Hypotheses, refined by the corpus in tests/fixtures/content/personalisation-lines.json. Matched case-insensitively against one sentence at a time.",
+  "secondPerson": "\\b(you|your|yours|you've|you're|you'd)\\b",
+  "tracked": {
+    "observer": "\\b(noticed|saw|seen|see|spotted|tracked|watched|monitored|records show|looks like|we can see|we could see|i see)\\b",
+    "action": "\\b(visit|visits|visited|visiting|opened|clicked|viewed|read|reading|downloaded|browsed|browsing|looked at|engaged|came back|were on|been on)\\b",
+    "direct": [
+      "\\b(tracked|monitored|watched|spotted|noticed|saw) (that )?(you|your)\\b",
+      "\\b(since|after|following) (you|your)\\b[^.?!]*\\b(visit|visits|visited|opened|clicked|viewed|read|downloaded|browsed|browsing|engaged)\\b",
+      "\\b(since|after|following) (browsing|visiting|reading|downloading|viewing|opening|clicking)\\b",
+      "\\byour (recent )?(visit|visits|activity|browsing|engagement|clicks|downloads)\\b",
+      "\\byou (visited|opened|clicked|viewed|read|downloaded|browsed|spent)\\b"
+    ]
+  },
+  "privateInference": {
+    "claimers": "\\b(we know|we heard|we understand|we can tell|it seems|you must be|clearly|obviously|probably)\\b",
+    "topics": "\\b(budget|budgets|struggling|struggle|failing|failed|failure|behind|unhappy|pressure|short-staffed|understaffed|embarrassing|over budget|in trouble|intent|ready to buy)\\b",
+    "always": [
+      "\\b(lead score|intent score|icp fit|fit score|buying intent|ready to buy)\\b",
+      "\\byou (probably|must) have (a )?budget\\b",
+      "\\byour (team|organisation|organization|exchange|project|pilot|board) (is|are) (struggling|failing|behind|unhappy|short-staffed|in trouble)\\b",
+      "\\b(we know|we heard|we understand|we can tell|we gather)\\b[^.?!]*\\b(you|your)\\b"
+    ]
+  },
+  "hypothesisAsStatement": {
+    "subject": "^(your)\\b",
+    "verb": "\\b(is|are|has|have|cannot|can't|isn't|aren't|was|were)\\b",
+    "problem": "\\b(stall|stalls|stalled|stuck|fail|fails|failing|failed|problem|problems|rejected|not ready|keep up|unclear|broken|behind)\\b"
+  },
+  "suggestions": {
+    "tracked_behaviour": "Say why the topic matters to people in their role, without mentioning anything they did on a website or in an email.",
+    "private_inference": "Say only what is public or what they told us; ask a question instead of assuming.",
+    "hypothesis_as_statement": "Ask it as a question, for example: \"Is sender onboarding slowing at the rejection review step?\"",
+    "personalisation_no_input": "Base the line on their role, a public fact with its source, or what they told us."
+  }
+}

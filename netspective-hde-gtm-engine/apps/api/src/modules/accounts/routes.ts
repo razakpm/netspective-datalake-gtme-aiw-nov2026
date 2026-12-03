@@ -51,6 +51,11 @@ const UpdateBody = z
   .object({
     name: z.string().min(1).max(200).optional(),
     geography: z.string().max(200).optional(),
+    country: z
+      .string()
+      .regex(/^[A-Z]{2}$/)
+      .nullable()
+      .optional(),
     notes: z.string().max(2000).optional(),
     orgType: OrgTypeSchema.optional(),
     staffedBedCount: z.number().int().min(0).nullable().optional(),

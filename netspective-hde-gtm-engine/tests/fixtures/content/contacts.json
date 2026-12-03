@@ -1,0 +1,122 @@
+{
+  "note": "Synthetic contacts for feature 009. Addresses use example.org or .example hosts only.",
+  "contacts": [
+    {
+      "key": "alex",
+      "org": "northvale",
+      "email": "alex.interop@northvale-hie.example",
+      "role": "Director of Interoperability",
+      "buyerRole": "economic_buyer",
+      "state": "eligible",
+      "expect": []
+    },
+    {
+      "key": "taylor",
+      "org": "northvale",
+      "email": "taylor.onboarding@northvale-hie.example",
+      "role": "Integration Lead",
+      "buyerRole": "integration_lead",
+      "state": "eligible",
+      "expect": []
+    },
+    {
+      "key": "pat",
+      "org": "northvale",
+      "email": "pat.unsubscribed@example.org",
+      "role": "Data Operations Manager",
+      "state": "unsubscribed",
+      "expect": ["unsubscribed"]
+    },
+    {
+      "key": "sky",
+      "org": "northvale",
+      "email": "sky.suppressed@northvale-hie.example",
+      "role": "Integration Analyst",
+      "state": "suppressed",
+      "expect": ["contact_suppressed"]
+    },
+    {
+      "key": "remy",
+      "org": "northvale",
+      "email": "remy.refused@northvale-hie.example",
+      "role": "Interface Engineer",
+      "state": "refused",
+      "expect": ["permission_refused"]
+    },
+    {
+      "key": "casey",
+      "org": "riverbend",
+      "email": "casey.datalead@riverbend-health.example",
+      "role": "Chief Data Officer",
+      "buyerRole": "economic_buyer",
+      "state": "consented",
+      "expect": []
+    },
+    {
+      "key": "sam",
+      "org": "riverbend",
+      "email": "sam.pilot@riverbend-health.example",
+      "role": "AI Program Manager",
+      "buyerRole": "champion",
+      "state": "eligible",
+      "expect": []
+    },
+    {
+      "key": "jo",
+      "org": "riverbend",
+      "email": "jo.personal@mail.example",
+      "role": "Data Engineer",
+      "state": "personal_email",
+      "expect": ["personal_email"]
+    },
+    {
+      "key": "erin",
+      "org": "riverbend",
+      "email": "erin.erased@riverbend-health.example",
+      "role": "Analyst",
+      "state": "erased",
+      "expect": ["contact_erased"]
+    },
+    {
+      "key": "blair",
+      "org": "riverbend",
+      "email": "blair.bounced@riverbend-health.example",
+      "role": "Integration Lead",
+      "state": "hard_bounce",
+      "expect": ["hard_bounce"]
+    },
+    {
+      "key": "kit",
+      "org": "riverbend",
+      "email": "kit.complained@riverbend-health.example",
+      "role": "Integration Lead",
+      "state": "complaint",
+      "expect": ["complaint"]
+    },
+    {
+      "key": "lee",
+      "org": "lakeshore",
+      "email": "lee.interface@lakeshore-hie.example",
+      "role": "Integration Lead",
+      "buyerRole": "integration_lead",
+      "state": "eligible",
+      "expect": []
+    },
+    {
+      "key": "dana",
+      "org": "harbor",
+      "email": "dana.data@harbor-health.example",
+      "role": "Data Engineering Lead",
+      "state": "eligible",
+      "expect": ["jurisdiction_not_covered"]
+    },
+    {
+      "key": "max",
+      "org": "helixbio",
+      "email": "max.lab@helixbio.example",
+      "role": "Head of Data",
+      "state": "eligible",
+      "expect": ["account_excluded"]
+    }
+  ]
+}

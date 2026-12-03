@@ -38,6 +38,12 @@ import { registerWorkshopRoutes } from "../src/modules/workshops/index.js";
 import { buildWorkshopsStack, type WorkshopsStack } from "../src/workshops-stack.js";
 import { buildQualificationStack, type QualificationStack } from "../src/qualification-stack.js";
 import { registerQualificationRoutes } from "../src/modules/qualification/index.js";
+import { buildContentStack, type ContentStack } from "../src/content-stack.js";
+import { registerContentRoutes } from "../src/modules/content/index.js";
+import { buildCampaignsStack, type CampaignsStack } from "../src/campaigns-stack.js";
+import { registerCampaignRoutes } from "../src/modules/campaigns/index.js";
+import { ConsentLookup } from "../src/modules/engagement/index.js";
+import { FakeEmail } from "@gtm/providers";
 import { registerOpportunityRoutes } from "../src/modules/opportunities/index.js";
 import { loadPages, loadScenario } from "./research-harness.js";
 import { FakeIssuer } from "./fake-oidc/issuer.js";
@@ -78,6 +84,10 @@ export interface IdentityFixture extends TestServer {
   engagement: EngagementStack;
   workshops: WorkshopsStack;
   qualification: QualificationStack;
+  content: ContentStack;
+  campaigns: CampaignsStack;
+  /** The fake email provider every test sends through. */
+  email: FakeEmail;
   calendar: FakeCalendar;
   /** Push scripted answers for the workshop model calls here. */
   workshopRules: FakeRule[];
@@ -195,6 +205,24 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
     accountRemaining: research.accountRemaining,
     ai: true,
   });
+  const content = buildContentStack({
+    db,
+    config,
+    gateway: workshopGateway,
+    accountRemaining: research.accountRemaining,
+    ai: true,
+  });
+  const email = new FakeEmail(() => clock.now);
+  const campaigns = buildCampaignsStack({
+    db,
+    config,
+    content,
+    jobs,
+    consent: new ConsentLookup(db),
+    provider: email,
+    sendingOn: () => true,
+    now: () => clock.now,
+  });
   const server = await buildTestServer({
     phiGuardSink: createPhiGuardSink(db, notifier),
     ...(options.quarantineEntryPoints
@@ -301,6 +329,25 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
         authz,
         now: () => clock.now,
       });
+      await registerCampaignRoutes(app, {
+        db,
+        campaigns: campaigns.campaigns,
+        messages: campaigns.messages,
+        send: campaigns.send,
+        settings: campaigns.settings,
+        unsubscribe: campaigns.unsubscribe,
+        publicLimitPerMinute: options.postLimitPerMinute ?? 30,
+        authz,
+        now: () => clock.now,
+      });
+      registerContentRoutes(app, {
+        db,
+        opportunities: content.opportunities,
+        assets: content.assets,
+        assistant: content.assistant,
+        authz,
+        now: () => clock.now,
+      });
       registerRecommendationRoutes(app, {
         db,
         recommendations: routing.recommendations,
@@ -344,6 +391,9 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
     engagement,
     workshops,
     qualification,
+    content,
+    campaigns,
+    email,
     calendar,
     workshopRules,
     files,

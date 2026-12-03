@@ -1,0 +1,151 @@
+{
+  "note": "Synthetic personalisation corpus (feature 009, research R-07). May only grow.",
+  "failing": [
+    {
+      "text": "We noticed you visited our pricing page last week.",
+      "code": "tracked_behaviour"
+    },
+    {
+      "text": "We saw you visited our site yesterday.",
+      "code": "tracked_behaviour"
+    },
+    {
+      "text": "I noticed you've been reading about sender onboarding.",
+      "code": "tracked_behaviour"
+    },
+    {
+      "text": "Since you opened our last email, here is more.",
+      "code": "tracked_behaviour"
+    },
+    {
+      "text": "You clicked the link in our previous note.",
+      "code": "tracked_behaviour"
+    },
+    {
+      "text": "Following your visit to our website, I wanted to reach out.",
+      "code": "tracked_behaviour"
+    },
+    {
+      "text": "Our records show you downloaded the checklist twice.",
+      "code": "tracked_behaviour"
+    },
+    {
+      "text": "We tracked your interest in the readiness guide.",
+      "code": "tracked_behaviour"
+    },
+    {
+      "text": "You spent a while on our case studies page.",
+      "code": "tracked_behaviour"
+    },
+    {
+      "text": "After browsing our resources, you may want this.",
+      "code": "tracked_behaviour"
+    },
+    {
+      "text": "We spotted that you viewed the webinar recording.",
+      "code": "tracked_behaviour"
+    },
+    {
+      "text": "Looks like you came back to our site three times.",
+      "code": "tracked_behaviour"
+    },
+    {
+      "text": "You read our article on rejection reviews this morning.",
+      "code": "tracked_behaviour"
+    },
+    {
+      "text": "We could see you were on our pricing page.",
+      "code": "tracked_behaviour"
+    },
+    {
+      "text": "Given your recent visits to our site, a call may help.",
+      "code": "tracked_behaviour"
+    },
+    {
+      "text": "We know your team is struggling with its budget.",
+      "code": "private_inference"
+    },
+    {
+      "text": "It seems your pilot has failed.",
+      "code": "private_inference"
+    },
+    {
+      "text": "Your exchange is clearly behind on its onboarding targets.",
+      "code": "private_inference"
+    },
+    {
+      "text": "We understand your board is unhappy with the data programme.",
+      "code": "private_inference"
+    },
+    {
+      "text": "You must be under pressure after the leadership change.",
+      "code": "private_inference"
+    },
+    {
+      "text": "Your team is obviously short-staffed.",
+      "code": "private_inference"
+    },
+    {
+      "text": "We heard your vendor contract is ending badly.",
+      "code": "private_inference"
+    },
+    {
+      "text": "Your project is probably over budget by now.",
+      "code": "private_inference"
+    },
+    {
+      "text": "We can tell your rejection rates are embarrassing.",
+      "code": "private_inference"
+    },
+    {
+      "text": "Your organisation is failing its senders.",
+      "code": "hypothesis_as_statement"
+    },
+    {
+      "text": "Your onboarding is stalled at rejection review.",
+      "code": "hypothesis_as_statement"
+    },
+    {
+      "text": "Your AI pilot has stalled because of your data.",
+      "code": "hypothesis_as_statement"
+    },
+    {
+      "text": "Northvale HIE has an onboarding problem.",
+      "code": "hypothesis_as_statement"
+    },
+    {
+      "text": "Your senders are rejected because your guide is unclear.",
+      "code": "hypothesis_as_statement"
+    },
+    {
+      "text": "Your team cannot keep up with implementation guide changes.",
+      "code": "hypothesis_as_statement"
+    },
+    {
+      "text": "Your data is not ready for AI.",
+      "code": "hypothesis_as_statement"
+    },
+    {
+      "text": "Riverbend Health's pilot is stuck.",
+      "code": "hypothesis_as_statement"
+    }
+  ],
+  "passing": [
+    "Many exchanges find sender onboarding slows at the rejection review step.",
+    "If implementation guide changes create rework for your senders, this may be useful.",
+    "Teams in a similar position often ask how to shorten sender onboarding.",
+    "You published an updated implementation guide for claims attachments this month.",
+    "Your exchange announced a new sender programme in November.",
+    "As Director of Interoperability, you may be weighing how to onboard new senders.",
+    "Organisations running AI pilots often find the input data needs preparation first.",
+    "This note is about sender readiness, a topic integration leads raise with us.",
+    "If this is not a priority for you right now, no reply is needed.",
+    "We wrote a short checklist on preparing senders for a guide change.",
+    "Your team may already be looking at this; if so, ignore this note.",
+    "The public notice about your new implementation guide prompted this note.",
+    "Integration leads at exchanges tell us rejection review takes the longest.",
+    "Would a 45-minute working session on sender readiness be useful?",
+    "Some health systems pause AI pilots until their data is prepared.",
+    "We may be wrong about whether this applies to your exchange."
+  ]
+}

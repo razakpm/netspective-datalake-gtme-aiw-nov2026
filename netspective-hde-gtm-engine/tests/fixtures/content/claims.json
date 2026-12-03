@@ -1,0 +1,55 @@
+{
+  "note": "Synthetic claims for feature 009. Statuses follow feature 005; evidence dates are relative to 2026-12-03.",
+  "claims": [
+    {
+      "key": "onboarding-review",
+      "text": "Sender onboarding often stalls at the rejection review step.",
+      "class": "general",
+      "status": "approved",
+      "evidence": "valid"
+    },
+    {
+      "key": "ig-change",
+      "text": "Implementation guide changes create rework for every connected sender.",
+      "class": "general",
+      "status": "approved",
+      "evidence": "valid"
+    },
+    {
+      "key": "pilot-data",
+      "text": "Stalled AI pilots usually trace back to unprepared input data.",
+      "class": "general",
+      "status": "approved",
+      "evidence": "valid"
+    },
+    {
+      "key": "soc2-approved",
+      "text": "Our hosting provider holds a SOC 2 attestation.",
+      "class": "certification",
+      "status": "approved",
+      "evidence": "valid"
+    },
+    {
+      "key": "withdrawn",
+      "text": "Most exchanges onboard senders in under a week.",
+      "class": "general",
+      "status": "withdrawn",
+      "evidence": "valid"
+    },
+    {
+      "key": "expired",
+      "text": "Rejection rates fall after a single readiness review.",
+      "class": "general",
+      "status": "approved",
+      "evidence": "expired"
+    },
+    {
+      "key": "case-study",
+      "text": "A regional exchange cut onboarding time by a third.",
+      "class": "customer_identity",
+      "status": "approved",
+      "evidence": "valid",
+      "internalOnly": true
+    }
+  ]
+}

@@ -174,6 +174,8 @@ describe("registry and JSON Schema export", () => {
     expect(Object.keys(SCHEMA_REGISTRY).sort()).toEqual([
       "account-hypothesis-proposals",
       "account-research-summary",
+      "claim-review",
+      "content-draft",
       "offer-recommendation-explain",
       "problem-interpretation",
       "qualification-assessment",

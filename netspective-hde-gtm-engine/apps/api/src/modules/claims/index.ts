@@ -14,12 +14,14 @@ export {
   effectiveStatus,
   sha256,
   usableClaims,
+  usableClaimRecords,
+  claimUsable,
   type CheckedMatch,
   type CheckResult,
   type CoverReport,
   type ClaimView,
 } from "./queries.js";
-export { currentPhraseList, getClaim, listEvidence } from "./repository.js";
+export { currentPhraseList, getClaim, listEvidence, type ClaimRecord } from "./repository.js";
 export {
   ClaimReviewService,
   ReviewInputSchema,

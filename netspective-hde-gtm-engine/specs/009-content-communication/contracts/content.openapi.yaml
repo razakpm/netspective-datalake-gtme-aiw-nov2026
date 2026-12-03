@@ -1,0 +1,643 @@
+openapi: 3.1.0
+info:
+  title: GTM Engine API — content and communication
+  version: 0.1.0
+  description: |
+    Content opportunities, claim-reviewed content, campaigns with a stored reason for every recipient,
+    deterministic eligibility at build time and at send time, human approval, one email provider interface,
+    unsubscribe and the sender settings. Requires content.read / content.edit / content.approve (restricted),
+    campaigns.read / campaigns.edit / campaigns.approve (restricted) / campaigns.send and
+    email.settings.manage / email.settings.approve (restricted). The two unsubscribe operations are public.
+    No operation takes or returns a price, an amount or a secret, and no message is sent without an approval
+    record where one is needed. Receiving provider events (webhooks) belongs to feature 010.
+servers:
+  - url: /api/v1
+security:
+  - oidcBearer: []
+paths:
+  /content-opportunities:
+    get:
+      operationId: listContentOpportunities
+      summary: "Content opportunities, newest first. Filter by status, ICP and offer."
+      parameters: [ { in: query, name: status, schema: { type: string } }, { in: query, name: icpKey, schema: { type: string } }, { in: query, name: offerId, schema: { type: string } } ]
+      responses:
+        '200': { description: "Opportunities.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/ContentOpportunity' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createContentOpportunity
+      summary: "Create an opportunity from a validated, current hypothesis or from a cluster of at least three approved, current signals. Refused for an excluded or on-hold ICP, an inactive offer or exhausted capacity. Nothing is sent."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CreateContentOpportunity' } } }
+      responses:
+        '201': { description: "Created.", content: { application/json: { schema: { $ref: '#/components/schemas/ContentOpportunity' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /content-opportunities/{id}:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: getContentOpportunity
+      summary: "One opportunity with its sources, history and whether a source has since gone stale."
+      responses:
+        '200': { description: "Opportunity.", content: { application/json: { schema: { $ref: '#/components/schemas/ContentOpportunity' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /content-opportunities/{id}/transition:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: transitionContentOpportunity
+      summary: "Move the status (idea, drafting, in review, approved, retired). A reason is needed to retire; retired is final."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/TransitionRequest' } } }
+      responses:
+        '200': { description: "Moved.", content: { application/json: { schema: { $ref: '#/components/schemas/ContentOpportunity' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /content-opportunities/{id}/assets:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: createContentAsset
+      summary: "Start a content asset by hand: three parts of statements. Every fact statement must carry an approved claim. The checks run and are returned; nothing is approved."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SaveContentVersion' } } }
+      responses:
+        '201': { description: "Created.", content: { application/json: { schema: { $ref: '#/components/schemas/ContentAsset' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /content-opportunities/{id}/drafts:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: requestContentDraft
+      summary: "Ask the content assistant for a draft version from the opportunity and the usable claims. Advisory only: it needs review, cannot approve and cannot send. 503 when the assistant is off, over its cost cap or unavailable; nothing changes."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, properties: { assetId: { type: string } } } } }
+      responses:
+        '201': { description: "Draft.", content: { application/json: { schema: { $ref: '#/components/schemas/ContentAsset' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /content-assets/{id}:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: getContentAsset
+      summary: "An asset with its versions, the current checks and claim highlights, and the claims each version relies on."
+      responses:
+        '200': { description: "Asset.", content: { application/json: { schema: { $ref: '#/components/schemas/ContentAsset' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: saveContentVersion
+      summary: "Save a new version with a reason. The checks run again; the earlier versions stay. A stale lock is refused."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SaveContentVersion' } } }
+      responses:
+        '200': { description: "Saved.", content: { application/json: { schema: { $ref: '#/components/schemas/ContentAsset' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /content-checks:
+    post:
+      operationId: checkContent
+      summary: "Run the content checks (claims, support, structure, personalisation, boundary) over text or statements without storing anything."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CheckRequest' } } }
+      responses:
+        '200': { description: "Findings.", content: { application/json: { schema: { $ref: '#/components/schemas/CheckResult' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /content-versions/{id}/review:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: reviewContentVersion
+      summary: "Approve or reject a content version. Approving needs the approve right, a different person from the author, and no blocking finding; a restricted claim needs an approved claim with valid evidence."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ReviewRequest' } } }
+      responses:
+        '201': { description: "Reviewed.", content: { application/json: { schema: { $ref: '#/components/schemas/ContentReview' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /campaigns:
+    get:
+      operationId: listCampaigns
+      summary: "Campaigns, newest first. Filter by state and kind."
+      parameters: [ { in: query, name: state, schema: { type: string } }, { in: query, name: kind, schema: { type: string } } ]
+      responses:
+        '200': { description: "Campaigns.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/Campaign' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createCampaign
+      summary: "Build a campaign for an ICP and one offer from an approved content version. Records its kind and whether approval is needed. Refused when capacity is exhausted or the content is not approved."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CreateCampaign' } } }
+      responses:
+        '201': { description: "Created.", content: { application/json: { schema: { $ref: '#/components/schemas/Campaign' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /campaigns/{id}:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: getCampaign
+      summary: "One campaign with its recipients (each with the three reasons and the eligibility result), the excluded list with the rule that excluded each, and its messages."
+      responses:
+        '200': { description: "Campaign.", content: { application/json: { schema: { $ref: '#/components/schemas/Campaign' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /campaigns/{id}/recipients:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: addCampaignRecipients
+      summary: "Add contacts. Each is evaluated for eligibility and given a stored reason (why this person, offer, now); a contact with no evidence for the offer is refused, and an ineligible one is added as excluded with the rule. Messages are rendered and checked."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/AddRecipients' } } }
+      responses:
+        '200': { description: "Added.", content: { application/json: { schema: { $ref: '#/components/schemas/Campaign' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /campaigns/{id}/recipients/{recipientId}/remove:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: removeCampaignRecipient
+      summary: "Remove a recipient before approval. A removal voids any approval that covered the list."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' }, { $ref: '#/components/parameters/RecipientId' } ]
+      responses:
+        '200': { description: "Removed.", content: { application/json: { schema: { $ref: '#/components/schemas/Campaign' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /campaigns/{id}/evaluate:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: reevaluateEligibility
+      summary: "Evaluate eligibility again now for every recipient and store the result. Never overrides a reason."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200': { description: "Evaluated.", content: { application/json: { schema: { $ref: '#/components/schemas/Campaign' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /campaigns/{id}/submit:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: submitCampaignForApproval
+      summary: "Submit for approval, or approve straight away when no message needs it. Refused while any message has a blocking finding or the sender identity is not verified."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200': { description: "Submitted.", content: { application/json: { schema: { $ref: '#/components/schemas/Campaign' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /campaigns/{id}/approvals:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: decideCampaignApproval
+      summary: "Approve or reject. The approver holds the restricted right and is not the author; the record names the exact content version, the claims relied on, the messages covered and why approval was needed. A rejection needs a reason."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ApprovalDecision' } } }
+      responses:
+        '201': { description: "Decided.", content: { application/json: { schema: { $ref: '#/components/schemas/Approval' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /campaigns/{id}/send:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: queueCampaignSend
+      summary: "Queue the approved messages for sending. A message with no approval record where one is needed is refused. The send job checks eligibility and approval again before each message."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200': { description: "Queued.", content: { application/json: { schema: { $ref: '#/components/schemas/Campaign' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /campaigns/{id}/cancel:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: cancelCampaign
+      summary: "Cancel a campaign that has not finished; queued messages are skipped. A reason is needed."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, minLength: 3, maxLength: 300 } } } } }
+      responses:
+        '200': { description: "Cancelled.", content: { application/json: { schema: { $ref: '#/components/schemas/Campaign' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /campaigns/{id}/messages:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: listMessages
+      summary: "The messages of a campaign with state, findings, approval cover and delivery status."
+      responses:
+        '200': { description: "Messages.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/Message' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /messages/{id}:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: getMessage
+      summary: "One message: subject, HTML and text as they will be sent, headers (names only for the unsubscribe pair), personal statements with their inputs, findings, approval and delivery events."
+      responses:
+        '200': { description: "Message.", content: { application/json: { schema: { $ref: '#/components/schemas/Message' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /messages/{id}/personalisation:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    put:
+      operationId: editMessagePersonalisation
+      summary: "Edit the personal statements of one message. This creates a new message version, which no earlier approval covers."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/EditPersonalisation' } } }
+      responses:
+        '200': { description: "New version.", content: { application/json: { schema: { $ref: '#/components/schemas/Message' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /email/status:
+    get:
+      operationId: getEmailStatus
+      summary: "Whether sending is on, which provider is configured, whether the sender identity is verified, the rate limits and the active compliance policy. No secret is returned."
+      responses:
+        '200': { description: "Status.", content: { application/json: { schema: { $ref: '#/components/schemas/EmailStatus' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+  /email/sender-identity:
+    get:
+      operationId: getSenderIdentity
+      summary: "The active sender identity and its latest verification."
+      responses:
+        '200': { description: "Identity.", content: { application/json: { schema: { $ref: '#/components/schemas/SenderIdentity' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: saveSenderIdentity
+      summary: "Save a new version of the one organisation-wide sender identity (from-name, sending subdomain, monitored reply-to, postal address). It starts unverified and voids approvals made against the old version."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SaveSenderIdentity' } } }
+      responses:
+        '200': { description: "Saved.", content: { application/json: { schema: { $ref: '#/components/schemas/SenderIdentity' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /email/sender-identity/verify:
+    post:
+      operationId: verifySenderDomain
+      summary: "Ask the provider whether the sending subdomain is verified for sending and signing, and store the result."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200': { description: "Checked.", content: { application/json: { schema: { $ref: '#/components/schemas/SenderIdentity' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /email/compliance-policies:
+    get:
+      operationId: listCompliancePolicies
+      summary: "Policy versions, newest first."
+      responses:
+        '200': { description: "Policies.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/CompliancePolicy' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: proposeCompliancePolicy
+      summary: "Propose a version naming the covered jurisdictions and the rules, with a rationale."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ProposePolicy' } } }
+      responses:
+        '201': { description: "Proposed.", content: { application/json: { schema: { $ref: '#/components/schemas/CompliancePolicy' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /email/compliance-policies/{id}/approve:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: approveCompliancePolicy
+      summary: "Approve a proposal. The approver holds the restricted right and is not the proposer."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200': { description: "Approved.", content: { application/json: { schema: { $ref: '#/components/schemas/CompliancePolicy' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /public/unsubscribe/{token}:
+    get:
+      operationId: describeUnsubscribe
+      security: []
+      summary: "What the unsubscribe page shows: the sender organisation name and a generic text. A bad token gets the same answer as a valid one, so nothing about an address is revealed. Public; no sign-in."
+      parameters: [ { in: path, name: token, required: true, schema: { type: string } } ]
+      responses:
+        '200': { description: "Page content.", content: { application/json: { schema: { $ref: '#/components/schemas/UnsubscribePage' } } } }
+    post:
+      operationId: performUnsubscribe
+      security: []
+      summary: "Unsubscribe (also the target of the one-click List-Unsubscribe-Post). Suppresses the address for all commercial email at once and is safe to repeat. Public; no sign-in; rate limited."
+      parameters: [ { in: path, name: token, required: true, schema: { type: string } } ]
+      responses:
+        '200': { description: "Done.", content: { application/json: { schema: { $ref: '#/components/schemas/UnsubscribePage' } } } }
+components:
+  securitySchemes:
+    oidcBearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    IdempotencyKey: { in: header, name: Idempotency-Key, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+    Id: { in: path, name: id, required: true, schema: { type: string } }
+    RecipientId: { in: path, name: recipientId, required: true, schema: { type: string } }
+  responses:
+    Problem:
+      description: "Problem details with stable codes (opportunity_source_invalid, icp_not_active, offer_unavailable, fact_unsupported, restricted_claim_uncovered, tracked_behaviour, private_inference, approval_required, approver_is_author, not_approved, stale_version, sender_not_verified, sending_off, jurisdiction_not_covered, ai_unavailable, phi_guard and others)."
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string }, codes: { type: array, items: { type: string } }, findings: { type: array, items: { $ref: '#/components/schemas/Finding' } } }
+    Statement:
+      type: object
+      additionalProperties: false
+      required: [id, kind, text]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [substantive, fact, framing, question, cta] }
+        text: { type: string, minLength: 1, maxLength: 600 }
+        claimId: { type: string, description: "Required for a fact. The text must equal the approved claim's text." }
+        claimVersionNo: { type: integer, minimum: 1 }
+        inputs: { type: array, maxItems: 5, items: { type: object, additionalProperties: false, required: [kind, ref], properties: { kind: { type: string, enum: [role, public_fact, recipient_provided] }, ref: { type: string } } }, description: "Required on a persona or account statement: the allowed input each personal line used." }
+    Parts:
+      type: object
+      additionalProperties: false
+      required: [core, persona, account]
+      properties:
+        core: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/Statement' } }
+        persona: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/Statement' } }
+        account: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/Statement' } }
+    Finding:
+      type: object
+      required: [code, severity]
+      properties:
+        code: { type: string }
+        severity: { type: string, enum: [blocking, advice] }
+        statementId: { type: [string, 'null'] }
+        message: { type: string }
+        suggestion: { type: [string, 'null'], description: "The default is removal for a restricted claim; a neutral alternative for personalisation." }
+    CheckResult:
+      type: object
+      required: [findings, blocking, phraseListVersion]
+      properties: { findings: { type: array, items: { $ref: '#/components/schemas/Finding' } }, blocking: { type: boolean }, phraseListVersion: { type: integer } }
+    CheckRequest:
+      type: object
+      additionalProperties: false
+      required: [parts]
+      properties: { parts: { $ref: '#/components/schemas/Parts' }, offerId: { type: string } }
+    CreateContentOpportunity:
+      type: object
+      additionalProperties: false
+      required: [icpKey, personaKey, offerId, substantivePoint, sources]
+      properties:
+        icpKey: { type: string }
+        personaKey: { type: string }
+        offerId: { type: string }
+        substantivePoint: { type: string, minLength: 10, maxLength: 500 }
+        themeKey: { type: string }
+        sources: { type: array, minItems: 1, maxItems: 40, items: { type: object, additionalProperties: false, required: [kind, refId, role], properties: { kind: { type: string, enum: [hypothesis, signal, evidence] }, refId: { type: string }, role: { type: string, enum: [supporting, contradicting] } } } }
+    TransitionRequest:
+      type: object
+      additionalProperties: false
+      required: [to, lockNo]
+      properties: { to: { type: string, enum: [idea, drafting, in_review, approved, retired] }, reason: { type: string, minLength: 3, maxLength: 300 }, lockNo: { type: integer, minimum: 1 } }
+    ContentOpportunity:
+      type: object
+      required: [id, icpKey, personaKey, offerId, substantivePoint, status, sources, flags, lockNo, createdAt]
+      properties:
+        id: { type: string }
+        icpKey: { type: string }
+        personaKey: { type: string }
+        offerId: { type: string }
+        substantivePoint: { type: string }
+        themeKey: { type: [string, 'null'] }
+        status: { type: string, enum: [idea, drafting, in_review, approved, retired] }
+        sources: { type: array, items: { type: object, required: [kind, refId, role], properties: { kind: { type: string }, refId: { type: string }, role: { type: string } } } }
+        flags: { type: array, items: { type: string, enum: [source_stale, source_rejected, offer_unavailable, icp_not_active] }, description: "Computed when read, never stored." }
+        history: { type: array, items: { type: object, properties: { fromStatus: { type: [string, 'null'] }, toStatus: { type: string }, reason: { type: [string, 'null'] }, changedBy: { type: string }, changedAt: { type: string, format: date-time } } } }
+        lockNo: { type: integer, minimum: 1 }
+        createdAt: { type: string, format: date-time }
+    SaveContentVersion:
+      type: object
+      additionalProperties: false
+      required: [parts]
+      properties: { title: { type: string, minLength: 3, maxLength: 120 }, parts: { $ref: '#/components/schemas/Parts' }, changeReason: { type: string, minLength: 3, maxLength: 300 }, lockNo: { type: integer, minimum: 1 } }
+    ContentVersion:
+      type: object
+      required: [versionNo, parts, textHash, source, findings, reviewStatus, createdAt]
+      properties:
+        id: { type: string }
+        versionNo: { type: integer, minimum: 1 }
+        parts: { $ref: '#/components/schemas/Parts' }
+        textHash: { type: string }
+        source: { type: string, enum: [human, assistant] }
+        model: { type: [string, 'null'] }
+        promptVersion: { type: [string, 'null'] }
+        changeReason: { type: [string, 'null'] }
+        findings: { type: array, items: { $ref: '#/components/schemas/Finding' }, description: "Re-run when read, against the claims as they are now." }
+        reviewStatus: { type: string, enum: [needs_review, approved, rejected, approval_lapsed], description: "approval_lapsed: a claim it relies on is no longer usable." }
+        reliesOnClaims: { type: array, items: { type: object, required: [claimId, usable], properties: { claimId: { type: string }, usable: { type: boolean } } } }
+        createdBy: { type: string }
+        createdAt: { type: string, format: date-time }
+    ContentAsset:
+      type: object
+      required: [id, opportunityId, title, currentVersionNo, versions, lockNo]
+      properties: { id: { type: string }, opportunityId: { type: string }, title: { type: string }, currentVersionNo: { type: integer }, versions: { type: array, items: { $ref: '#/components/schemas/ContentVersion' } }, lockNo: { type: integer, minimum: 1 } }
+    ReviewRequest:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties: { decision: { type: string, enum: [approved, rejected] }, reason: { type: string, minLength: 3, maxLength: 300 } }
+    ContentReview:
+      type: object
+      required: [id, versionId, decision, findings, reviewerId, reviewedAt]
+      properties: { id: { type: string }, versionId: { type: string }, decision: { type: string, enum: [approved, rejected] }, findings: { type: array, items: { $ref: '#/components/schemas/Finding' } }, reason: { type: [string, 'null'] }, reviewerId: { type: string }, reviewedAt: { type: string, format: date-time } }
+    CreateCampaign:
+      type: object
+      additionalProperties: false
+      required: [name, icpKey, offerId, assetId, contentVersionNo]
+      properties: { name: { type: string, minLength: 3, maxLength: 120 }, icpKey: { type: string }, offerId: { type: string }, assetId: { type: string }, contentVersionNo: { type: integer, minimum: 1 }, hypothesisId: { type: string } }
+    AddRecipients:
+      type: object
+      additionalProperties: false
+      required: [contacts, lockNo]
+      properties: { contacts: { type: array, minItems: 1, maxItems: 100, items: { type: object, additionalProperties: false, required: [contactId, accountId], properties: { contactId: { type: string }, accountId: { type: string } } } }, lockNo: { type: integer, minimum: 1 } }
+    RationalePart:
+      type: object
+      required: [text, evidenceRefs, contradictingRefs]
+      properties: { text: { type: string }, evidenceRefs: { type: array, items: { type: string } }, contradictingRefs: { type: array, items: { type: string } } }
+    Eligibility:
+      type: object
+      required: [eligible, reasons, ruleVersion, checks]
+      properties:
+        eligible: { type: boolean }
+        reasons: { type: array, items: { type: string, enum: [account_suppressed, contact_suppressed, unsubscribed, permission_refused, account_excluded, fit_not_priority, personal_email, contact_erased, hard_bounce, complaint, jurisdiction_not_covered] } }
+        ruleVersion: { type: string }
+        checks: { type: array, items: { type: object, required: [rule, result], properties: { rule: { type: string }, result: { type: string, enum: [pass, fail] }, recordedOn: { type: [string, 'null'] } } } }
+    Recipient:
+      type: object
+      required: [id, accountId, contactId, state, rationale, eligibility]
+      properties:
+        id: { type: string }
+        accountId: { type: string }
+        contactId: { type: string }
+        displayName: { type: [string, 'null'] }
+        state: { type: string, enum: [included, excluded, skipped, sent, failed, unconfirmed] }
+        rationale: { type: object, required: [person, offer, now, wouldChange], properties: { person: { $ref: '#/components/schemas/RationalePart' }, offer: { $ref: '#/components/schemas/RationalePart' }, now: { $ref: '#/components/schemas/RationalePart' }, wouldChange: { $ref: '#/components/schemas/RationalePart', description: "What would remove the recipient or change the offer (constitution XII)." } } }
+        usesUncertainHypothesis: { type: boolean }
+        eligibility: { $ref: '#/components/schemas/Eligibility' }
+        lastSendCheck: { oneOf: [ { $ref: '#/components/schemas/Eligibility' }, { type: 'null' } ] }
+    Campaign:
+      type: object
+      required: [id, name, icpKey, offerId, assetId, contentVersionNo, kind, approvalReasons, state, recipients, lockNo, createdAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        icpKey: { type: string }
+        offerId: { type: string }
+        assetId: { type: string }
+        contentVersionNo: { type: integer }
+        hypothesisId: { type: [string, 'null'] }
+        kind: { type: string, enum: [first_time, repeat] }
+        approvalReasons: { type: array, items: { type: string, enum: [first_time_campaign, high_value_personalised, case_study_evidence, uncertain_hypothesis] } }
+        state: { type: string, enum: [draft, awaiting_approval, approved, sending, completed, cancelled] }
+        recipients: { type: array, items: { $ref: '#/components/schemas/Recipient' } }
+        approval: { oneOf: [ { $ref: '#/components/schemas/Approval' }, { type: 'null' } ] }
+        notices: { type: array, items: { type: string, enum: [sending_off, sender_not_verified, approval_voided, claim_lapsed, capacity_exhausted] } }
+        lockNo: { type: integer, minimum: 1 }
+        createdBy: { type: string }
+        createdAt: { type: string, format: date-time }
+    Message:
+      type: object
+      required: [id, campaignRecipientId, messageVersion, state, subject, html, text, personal, findings, approvalReasons, covered]
+      properties:
+        id: { type: string }
+        campaignRecipientId: { type: string }
+        messageVersion: { type: integer, minimum: 1 }
+        state: { type: string, enum: [draft, blocked, awaiting_approval, approved, queued, sending, sent, skipped, failed, unconfirmed, superseded] }
+        subject: { type: string }
+        html: { type: string }
+        text: { type: string }
+        personal: { type: array, items: { $ref: '#/components/schemas/Statement' } }
+        headerNames: { type: array, items: { type: string } }
+        findings: { type: array, items: { $ref: '#/components/schemas/Finding' } }
+        approvalReasons: { type: array, items: { type: string } }
+        covered: { type: boolean, description: "An approval record covers this exact version, or none is needed." }
+        skipCode: { type: [string, 'null'] }
+        providerMessageId: { type: [string, 'null'] }
+        deliveryEvents: { type: array, items: { type: object, required: [kind, occurredAt], properties: { kind: { type: string }, code: { type: [string, 'null'] }, occurredAt: { type: string, format: date-time } } } }
+    EditPersonalisation:
+      type: object
+      additionalProperties: false
+      required: [personal]
+      properties: { personal: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/Statement' } }, changeReason: { type: string, minLength: 3, maxLength: 300 } }
+    ApprovalDecision:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties: { decision: { type: string, enum: [approve, reject] }, reason: { type: string, minLength: 3, maxLength: 300 } }
+    Approval:
+      type: object
+      required: [id, campaignId, decision, approverId, authorId, reasons, ruleVersion, claims, messageIds, decidedAt]
+      properties:
+        id: { type: string }
+        campaignId: { type: string }
+        decision: { type: string, enum: [approve, reject] }
+        approverId: { type: string }
+        authorId: { type: string }
+        reasons: { type: array, items: { type: string } }
+        ruleVersion: { type: string }
+        contentVersionNo: { type: integer }
+        claims: { type: array, items: { type: string } }
+        messageIds: { type: array, items: { type: string } }
+        reason: { type: [string, 'null'] }
+        decidedAt: { type: string, format: date-time }
+    EmailStatus:
+      type: object
+      required: [sendingOn, provider, senderVerified, limits]
+      properties:
+        sendingOn: { type: boolean }
+        provider: { type: string, enum: [fake, mailpit, ses] }
+        senderVerified: { type: boolean }
+        policyVersionNo: { type: integer }
+        coveredJurisdictions: { type: array, items: { type: string } }
+        limits: { type: object, required: [perSecond, perHour, perDomainPerHour], properties: { perSecond: { type: integer }, perHour: { type: integer }, perDomainPerHour: { type: integer } }, description: "Hypotheses, configurable." }
+    SaveSenderIdentity:
+      type: object
+      additionalProperties: false
+      required: [fromName, sendingSubdomain, replyTo, postalAddress]
+      properties: { fromName: { type: string, minLength: 2, maxLength: 120 }, sendingSubdomain: { type: string, minLength: 4, maxLength: 120 }, replyTo: { type: string, format: email }, postalAddress: { type: string, minLength: 10, maxLength: 300 } }
+    SenderIdentity:
+      type: object
+      required: [id, versionNo, fromName, sendingSubdomain, replyTo, postalAddress, verified]
+      properties: { id: { type: string }, versionNo: { type: integer }, fromName: { type: string }, sendingSubdomain: { type: string }, replyTo: { type: string }, postalAddress: { type: string }, verified: { type: boolean }, dkimVerified: { type: boolean }, checkedAt: { type: [string, 'null'], format: date-time } }
+    ProposePolicy:
+      type: object
+      additionalProperties: false
+      required: [coveredJurisdictions, rules, rationale]
+      properties: { coveredJurisdictions: { type: array, minItems: 1, maxItems: 20, items: { type: string, pattern: '^[A-Z]{2}$' } }, rules: { type: object }, rationale: { type: string, minLength: 10, maxLength: 500 } }
+    CompliancePolicy:
+      type: object
+      required: [id, versionNo, coveredJurisdictions, rationale, status, proposedBy, proposedAt]
+      properties: { id: { type: string }, versionNo: { type: integer }, coveredJurisdictions: { type: array, items: { type: string } }, rules: { type: object }, rationale: { type: string }, status: { type: string, enum: [proposed, approved] }, proposedBy: { type: string }, proposedAt: { type: string, format: date-time }, approvedBy: { type: [string, 'null'] }, approvedAt: { type: [string, 'null'], format: date-time } }
+    UnsubscribePage:
+      type: object
+      required: [organisation, message]
+      properties: { organisation: { type: string }, message: { type: string, description: "Generic: reveals nothing about an address or whether the token matched." } }

@@ -4,10 +4,12 @@ import {
   SCHEMA_REGISTRY,
   type OfferRecommendationInput,
   type QualificationModelInput,
+  type ContentModelInput,
   type WorkshopModelInput,
   promptText,
   exportJsonSchemas,
   QualificationModelInputSchema,
+  ContentModelInputSchema,
   WorkshopModelInputSchema,
   type PromptDefinition,
 } from "@gtm/ai-contracts";
@@ -53,6 +55,8 @@ export interface ModelInput {
   notes?: string | undefined;
   /** Feature 008: qualification identifiers, the facts as data, the findings and the evidence records. */
   qualification?: QualificationModelInput | undefined;
+  /** Feature 009: opportunity ids, persona role, the usable claims as id and text, and evidence texts. */
+  content?: ContentModelInput | undefined;
   /** Our own configuration values: allowed keys. Placed in the instruction channel, never in data. */
   reference: {
     signalTypeKeys: string[];
@@ -72,19 +76,21 @@ const ALLOWED_KEYS = new Set([
   "workshop",
   "notes",
   "qualification",
+  "content",
 ]);
 
 /** Build the model input; a field outside the allow-list is refused (research R-06, spec FR-020). */
 export function buildModelInput(
   input: Omit<
     ModelInput,
-    "statement" | "recommendation" | "workshop" | "notes" | "qualification"
+    "statement" | "recommendation" | "workshop" | "notes" | "qualification" | "content"
   > & {
     statement?: string;
     recommendation?: OfferRecommendationInput;
     workshop?: WorkshopModelInput;
     notes?: string;
     qualification?: QualificationModelInput;
+    content?: ContentModelInput;
   },
 ): ModelInput {
   for (const key of Object.keys(input)) {
@@ -105,6 +111,10 @@ export function buildModelInput(
       : QualificationModelInputSchema.safeParse(input.qualification);
   if (qualification && !qualification.success)
     throw new Error('model input field "qualification" is not allowed');
+  // The content block: identifiers, the persona role, the usable claims and evidence texts; no contact.
+  const content =
+    input.content === undefined ? undefined : ContentModelInputSchema.safeParse(input.content);
+  if (content && !content.success) throw new Error('model input field "content" is not allowed');
   return {
     account: input.account,
     sources: input.sources,
@@ -114,6 +124,7 @@ export function buildModelInput(
     workshop: workshop?.data,
     notes: input.notes,
     qualification: qualification?.data,
+    content: content?.data,
     reference: input.reference,
   };
 }
@@ -258,6 +269,19 @@ export class LlmGateway {
           text: NEUTRALISE(e.text),
         });
       }
+    }
+    if (input.content) {
+      const { claims, evidence, substantivePoint, ...ids } = input.content;
+      out.push({ id: "opportunity", label: "opportunity", text: NEUTRALISE(JSON.stringify(ids)) });
+      out.push({
+        id: "substantive-point",
+        label: "substantive point",
+        text: NEUTRALISE(substantivePoint),
+      });
+      // The block id is the claim or evidence id, so the model can cite it.
+      for (const c of claims)
+        out.push({ id: c.id, label: "usable claim", text: NEUTRALISE(c.text) });
+      for (const e of evidence) out.push({ id: e.id, label: "evidence", text: NEUTRALISE(e.text) });
     }
     if (input.notes)
       out.push({ id: "notes", label: "operator notes", text: NEUTRALISE(input.notes) });

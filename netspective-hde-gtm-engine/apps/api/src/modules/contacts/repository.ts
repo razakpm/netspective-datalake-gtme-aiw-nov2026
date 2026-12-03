@@ -205,3 +205,9 @@ export function buyerRoleOf(tx: Tx, accountId: string, contactId: string): strin
     { role_confirmed: string | null; role_inferred: string | null } | undefined;
   return r?.role_confirmed ?? r?.role_inferred ?? null;
 }
+
+/** Whether an address uses a personal (consumer) domain from the configured list (feature 009). */
+export function isPersonalAddress(tx: Tx, email: string): boolean {
+  const domain = email.split("@")[1]?.toLowerCase() ?? "";
+  return activeConfigValues(tx, "personal_domain").includes(domain);
+}

@@ -1,6 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildIdentityFixture } from "../../../api/test-support/identity-fixture.js";
+import { seedCampaign } from "../../../api/test-support/content-http-flow.js";
+import { IcpService } from "../../../api/src/modules/icp/index.js";
 
 // The API for the browser test (feature 006, task T071): the same in-memory API the integration tests use,
 // with the fake providers, a synthetic register file, one approved notice version and the synthetic
@@ -56,6 +58,35 @@ writeFileSync(join(dir, "operator-token.txt"), operator.token);
 // Feature 007: the service lead approves a workshop's buyer output. The calendar and PDF are the fakes.
 const lead = await fx.makeUser("lead@example.org", ["sales_service_lead"]);
 writeFileSync(join(dir, "lead-token.txt"), lead.token);
+
+// Feature 009 (task T080): a draft campaign for Northvale on approved content with one recommended,
+// eligible recipient; an approver token; and a send loop over the fake email provider (nothing leaves).
+fx.db.raw.prepare("UPDATE account SET country = 'US' WHERE id = 'acc-northvale'").run();
+fx.db.transaction((tx) =>
+  new IcpService(fx.db).assess(tx, "acc-northvale", {
+    actorId: "system",
+    actorType: "system",
+    correlationId: "e2e",
+    now: () => new Date(),
+  }),
+);
+const { campaign } = await seedCampaign(fx);
+const campaignApprover = await fx.makeUser("approver@example.org", ["campaign_approver"]);
+writeFileSync(join(dir, "approver-token.txt"), campaignApprover.token);
+writeFileSync(join(dir, "content.json"), JSON.stringify({ campaignId: campaign.id }));
+setInterval(() => {
+  void (async () => {
+    fx.campaigns.send.release();
+    for (
+      let job = fx.jobs.claimNext(["email.send"]);
+      job;
+      job = fx.jobs.claimNext(["email.send"])
+    ) {
+      await fx.campaigns.send.send((job.payload as { messageId: string }).messageId);
+      fx.jobs.complete(job.id);
+    }
+  })();
+}, 500);
 
 await fx.app.listen({ port: PORT, host: "127.0.0.1" });
 console.log(`e2e API listening on ${PORT}`);

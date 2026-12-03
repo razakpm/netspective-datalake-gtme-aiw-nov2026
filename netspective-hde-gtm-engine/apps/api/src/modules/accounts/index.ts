@@ -21,3 +21,4 @@ export {
   type Classification,
 } from "./repository.js";
 export type { ReviewItemRow } from "./review.js";
+export { accountFacts, type AccountFacts } from "./content-read.js";

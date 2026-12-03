@@ -1,0 +1,143 @@
+{
+  "note": "Scripted fake-model outputs for the content assistant (feature 009). $CLAIM:<key> stands for the id of that claim in claims.json; $OPP for the opportunity id; $EV for an evidence id.",
+  "outputs": {
+    "valid": {
+      "entityIds": { "opportunityId": "$OPP" },
+      "core": [
+        {
+          "ref": "c1",
+          "kind": "substantive",
+          "text": "Sender onboarding often slows at the rejection review step."
+        },
+        {
+          "ref": "c2",
+          "kind": "fact",
+          "text": "Sender onboarding often stalls at the rejection review step.",
+          "claimId": "$CLAIM:onboarding-review"
+        },
+        { "ref": "c3", "kind": "cta", "text": "Would a working session on sender readiness help?" }
+      ],
+      "persona": [
+        {
+          "ref": "p1",
+          "kind": "framing",
+          "text": "Integration leads often own the rejection review.",
+          "inputs": [{ "kind": "role", "ref": "integration_lead" }]
+        }
+      ],
+      "account": [
+        {
+          "ref": "a1",
+          "kind": "question",
+          "text": "Has the new implementation guide added rework for your senders?",
+          "inputs": [{ "kind": "public_fact", "ref": "$EV" }]
+        }
+      ],
+      "inferences": [
+        { "statementRef": "a1", "evidenceIds": ["$EV"], "contradictingEvidenceIds": [] }
+      ],
+      "unknowns": ["Whether rejection review is the slowest step here."],
+      "confidence": "medium",
+      "rationale": "Built from the opportunity's substantive point and one usable claim.",
+      "reviewStatus": "unreviewed"
+    },
+    "invented-claim": {
+      "entityIds": { "opportunityId": "$OPP" },
+      "core": [
+        {
+          "ref": "c1",
+          "kind": "substantive",
+          "text": "Sender onboarding often slows at the rejection review step."
+        },
+        {
+          "ref": "c2",
+          "kind": "fact",
+          "text": "Exchanges onboard senders twice as fast with us.",
+          "claimId": "claim-does-not-exist"
+        },
+        { "ref": "c3", "kind": "cta", "text": "Would a working session on sender readiness help?" }
+      ],
+      "persona": [],
+      "account": [],
+      "inferences": [],
+      "unknowns": [],
+      "confidence": "low",
+      "rationale": "Draft.",
+      "reviewStatus": "unreviewed"
+    },
+    "restricted-as-approved": {
+      "entityIds": { "opportunityId": "$OPP" },
+      "core": [
+        {
+          "ref": "c1",
+          "kind": "substantive",
+          "text": "Sender onboarding often slows at the rejection review step."
+        },
+        { "ref": "c2", "kind": "framing", "text": "We back every engagement with an SLA." },
+        { "ref": "c3", "kind": "cta", "text": "Would a working session on sender readiness help?" }
+      ],
+      "persona": [],
+      "account": [],
+      "inferences": [],
+      "unknowns": [],
+      "confidence": "low",
+      "rationale": "Draft.",
+      "reviewStatus": "unreviewed"
+    },
+    "tracking-line": {
+      "entityIds": { "opportunityId": "$OPP" },
+      "core": [
+        {
+          "ref": "c1",
+          "kind": "substantive",
+          "text": "Sender onboarding often slows at the rejection review step."
+        },
+        { "ref": "c3", "kind": "cta", "text": "Would a working session on sender readiness help?" }
+      ],
+      "persona": [],
+      "account": [
+        {
+          "ref": "a1",
+          "kind": "framing",
+          "text": "We noticed you visited our pricing page last week.",
+          "inputs": [{ "kind": "role", "ref": "integration_lead" }]
+        }
+      ],
+      "inferences": [],
+      "unknowns": [],
+      "confidence": "low",
+      "rationale": "Draft.",
+      "reviewStatus": "unreviewed"
+    },
+    "patient-like": {
+      "entityIds": { "opportunityId": "$OPP" },
+      "core": [
+        {
+          "ref": "c1",
+          "kind": "substantive",
+          "text": "Patient: Jordan Testcase, MRN: 00123456, admitted for observation."
+        },
+        { "ref": "c2", "kind": "cta", "text": "Would a working session help?" }
+      ],
+      "persona": [],
+      "account": [],
+      "inferences": [],
+      "unknowns": [],
+      "confidence": "low",
+      "rationale": "Draft.",
+      "reviewStatus": "unreviewed"
+    },
+    "invalid-shape": { "draft": "Here is your email", "approved": true },
+    "claim-review": {
+      "entityIds": { "assetId": "as1", "versionNo": 1 },
+      "advice": [
+        {
+          "statementRef": "c2",
+          "action": "remove",
+          "note": "This statement reads as a service-level promise; no supplied claim covers it."
+        }
+      ],
+      "reviewStatus": "unreviewed"
+    }
+  }
+}

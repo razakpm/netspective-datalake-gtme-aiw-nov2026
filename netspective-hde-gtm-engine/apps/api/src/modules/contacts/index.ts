@@ -12,4 +12,11 @@ export {
   checkSuppression,
   type SuppressionSubject,
 } from "./suppression.js";
-export { latestBasis, accountOfContact, buyerRoleOf, contactById } from "./repository.js";
+export {
+  latestBasis,
+  accountOfContact,
+  buyerRoleOf,
+  contactById,
+  isPersonalAddress,
+} from "./repository.js";
+export { applyOptOut, optOutsOf, type OptOutInput, type OptOutResult } from "./opt-out.js";

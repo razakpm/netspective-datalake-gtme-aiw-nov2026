@@ -1,0 +1,59 @@
+{
+  "note": "Synthetic message tricks (feature 009, research R-11). Each must be refused with the listed code.",
+  "cases": [
+    {
+      "key": "hidden-text",
+      "part": "html",
+      "value": "<p>Hello</p><div style=\"display:none\">secret offer</div>",
+      "code": "hidden_text"
+    },
+    {
+      "key": "tiny-text",
+      "part": "html",
+      "value": "<p>Hello</p><span style=\"font-size:0\">hidden</span>",
+      "code": "hidden_text"
+    },
+    {
+      "key": "cloaked-link",
+      "part": "html",
+      "value": "<a href=\"https://tracker.example/x\">https://netspective.example/guide</a>",
+      "code": "link_cloaked"
+    },
+    {
+      "key": "fake-reply",
+      "part": "subject",
+      "value": "Re: our conversation",
+      "code": "subject_deceptive"
+    },
+    {
+      "key": "fake-forward",
+      "part": "subject",
+      "value": "Fwd: sender onboarding",
+      "code": "subject_deceptive"
+    },
+    {
+      "key": "all-caps",
+      "part": "subject",
+      "value": "SENDER ONBOARDING WORKSHOP NOW",
+      "code": "subject_deceptive"
+    },
+    {
+      "key": "zero-width",
+      "part": "subject",
+      "value": "Sender​ onboarding",
+      "code": "hidden_text"
+    },
+    {
+      "key": "forged-from",
+      "part": "from",
+      "value": "team@other-domain.example",
+      "code": "from_domain_mismatch"
+    },
+    {
+      "key": "different-reply-to",
+      "part": "replyTo",
+      "value": "replies@unrelated.example",
+      "code": "reply_to_mismatch"
+    }
+  ]
+}

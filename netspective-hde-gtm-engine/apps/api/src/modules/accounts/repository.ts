@@ -9,6 +9,7 @@ export interface AccountRow {
   name: string;
   name_normalised: string;
   geography: string | null;
+  country: string | null;
   notes: string | null;
   merged_into: string | null;
   created_at: string;

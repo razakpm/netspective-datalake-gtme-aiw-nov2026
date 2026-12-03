@@ -95,6 +95,19 @@ const PERMISSION_DESCRIPTIONS: Readonly<Record<Permission, string>> = {
     "Confirm qualification facts and record outcomes (service lead or administrator only)",
   "scope.requests.edit": "Create, revise and withdraw scope requests for paid engagements",
   "qualification.rules.manage": "Propose qualification rule set versions",
+  "content.read": "View content opportunities, content versions, checks and reviews",
+  "content.edit": "Create content opportunities and write, check and draft content",
+  "content.approve":
+    "Approve a content version for use (campaign approvers and administrators only)",
+  "campaigns.read": "View campaigns, recipients and their reasons, messages and delivery status",
+  "campaigns.edit": "Build campaigns, add recipients and edit personalisation",
+  "campaigns.approve":
+    "Approve or reject campaign messages; never the author's own (campaign approvers and administrators only)",
+  "campaigns.send": "Queue approved messages for sending",
+  "email.settings.manage":
+    "Manage the sender identity and propose email-compliance policy versions",
+  "email.settings.approve":
+    "Approve an email-compliance policy version proposed by someone else (restricted)",
   "qualification.rules.approve":
     "Approve a qualification rule set version proposed by someone else (restricted)",
 };
