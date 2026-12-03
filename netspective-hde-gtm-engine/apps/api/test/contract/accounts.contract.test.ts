@@ -70,6 +70,22 @@ describe("accounts and review contracts", () => {
     const patched = await call("PATCH", `/accounts/${id}`, { geography: "Somewhere" });
     conforms(accounts, "/accounts/{id}", "patch", patched);
 
+    // Feature 009 task T015: the recorded country is read and edited (two upper-case letters or null).
+    const withCountry = await call("PATCH", `/accounts/${id}`, { country: "US" });
+    expect(withCountry.statusCode).toBe(200);
+    conforms(accounts, "/accounts/{id}", "patch", withCountry);
+    const read = await call("GET", `/accounts/${id}`);
+    expect(read.json().country).toBe("US");
+    conforms(accounts, "/accounts/{id}", "get", read);
+    expect((await call("PATCH", `/accounts/${id}`, { country: "usa" })).statusCode).toBe(400);
+    expect((await call("PATCH", `/accounts/${id}`, { country: null })).json().country).toBeNull();
+    const audit = fx.db.raw
+      .prepare(
+        "SELECT after_summary FROM audit_event WHERE action = 'account.update' ORDER BY rowid",
+      )
+      .all() as { after_summary: string }[];
+    expect(audit.some((a) => a.after_summary.includes("country"))).toBe(true);
+
     const rejected = await call("POST", "/accounts/import", undefined, "name,kind\nA,b\n");
     expect(rejected.statusCode).toBe(422);
     conforms(accounts, "/accounts/import", "post", rejected);

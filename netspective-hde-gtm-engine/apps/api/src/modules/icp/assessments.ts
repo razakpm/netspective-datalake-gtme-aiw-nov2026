@@ -89,3 +89,7 @@ export class IcpService {
     return { ...bestFit(byIcp), byIcp };
   }
 }
+
+/** Read-only: the account's current best ICP fit (feature 009, research R-01). No permission check. */
+export const currentFit = (tx: Tx, accountId: string): FitSummary =>
+  new IcpService(null as unknown as SqliteDatabase).currentFit(accountId, tx);

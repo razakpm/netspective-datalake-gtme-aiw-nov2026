@@ -20,6 +20,8 @@ export interface AccountSummary {
   name: string;
   orgType: OrgType;
   geography?: string;
+  /** ISO 3166-1 alpha-2 country (feature 009), null when not recorded. */
+  country: string | null;
   fit: Record<string, string>;
   priorityEligible: boolean;
   suppressed: boolean;
@@ -47,6 +49,7 @@ export interface AccountDetail extends AccountSummary {
 export interface AccountUpdate {
   name?: string | undefined;
   geography?: string | undefined;
+  country?: string | null | undefined;
   notes?: string | undefined;
   orgType?: OrgType | undefined;
   staffedBedCount?: number | null | undefined;
@@ -84,6 +87,7 @@ export class AccountService {
       name: account.name,
       orgType: c.orgType,
       ...(account.geography ? { geography: account.geography } : {}),
+      country: account.country,
       fit: this.hooks.fit(account.id),
       priorityEligible: this.hooks.priorityEligible(account.id),
       suppressed: this.hooks.suppressed(account.id),
@@ -177,12 +181,21 @@ export class AccountService {
       const geography =
         input.geography !== undefined ? input.geography.trim() || null : account.geography;
       const notes = input.notes !== undefined ? input.notes.trim() || null : account.notes;
+      if (
+        input.country !== undefined &&
+        input.country !== null &&
+        !/^[A-Z]{2}$/.test(input.country)
+      ) {
+        throw new HttpError(400, "Invalid country", "Country must be two upper-case letters");
+      }
+      const country = input.country !== undefined ? input.country : account.country;
       if (geography !== account.geography) changed.push("geography");
+      if (country !== account.country) changed.push("country");
       if (notes !== account.notes) changed.push("notes");
       if (changed.length > 0) {
         tx.prepare(
-          "UPDATE account SET name = ?, name_normalised = ?, geography = ?, notes = ?, updated_at = ? WHERE id = ?",
-        ).run(name, normalised, geography, notes, at, id);
+          "UPDATE account SET name = ?, name_normalised = ?, geography = ?, country = ?, notes = ?, updated_at = ? WHERE id = ?",
+        ).run(name, normalised, geography, country, notes, at, id);
       }
 
       const current = currentClassification(tx, id);

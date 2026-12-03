@@ -39,6 +39,11 @@ import { buildWorkshopsStack, type WorkshopsStack } from "./workshops-stack.js";
 import { buildQualificationStack, type QualificationStack } from "./qualification-stack.js";
 import { registerQualificationRoutes } from "./modules/qualification/index.js";
 import { registerOpportunityRoutes } from "./modules/opportunities/index.js";
+import { buildContentStack, type ContentStack } from "./content-stack.js";
+import { registerContentRoutes } from "./modules/content/index.js";
+import { buildCampaignsStack, type CampaignsStack } from "./campaigns-stack.js";
+import { registerCampaignRoutes } from "./modules/campaigns/index.js";
+import { ConsentLookup } from "./modules/engagement/index.js";
 
 // Composition root: builds the database, services and routes from configuration. The persistence is
 // SQLite for the first version (ADR-015); the Postgres adapter replaces `SqliteDatabase` here.
@@ -58,6 +63,8 @@ export interface Services {
   engagement: EngagementStack;
   workshops: WorkshopsStack;
   qualification: QualificationStack;
+  content: ContentStack;
+  campaigns: CampaignsStack;
   /** One per process, so operator alerts are rate limited across every path. */
   phiNotifier: PhiNotifier;
 }
@@ -102,6 +109,19 @@ export function buildServices(config: AppConfig, db: SqliteDatabase): Services {
   );
   const engagement = buildEngagementStack({ db, config, routing });
   const phiNotifier = new PhiNotifier();
+  const content = buildContentStack({
+    db,
+    config,
+    gateway: research.gateway,
+    accountRemaining: research.accountRemaining,
+  });
+  const campaigns = buildCampaignsStack({
+    db,
+    config,
+    content,
+    jobs,
+    consent: new ConsentLookup(db),
+  });
   return {
     db,
     phiNotifier,
@@ -133,6 +153,8 @@ export function buildServices(config: AppConfig, db: SqliteDatabase): Services {
       gateway: research.gateway,
       accountRemaining: research.accountRemaining,
     }),
+    content,
+    campaigns,
   };
 }
 
@@ -256,6 +278,23 @@ export async function buildHttpApp(config: AppConfig, logger: Logger, services: 
       registerOpportunityRoutes(app, {
         db: services.db,
         scopeRequests: services.qualification.scopeRequests,
+        authz,
+      });
+      await registerCampaignRoutes(app, {
+        db: services.db,
+        campaigns: services.campaigns.campaigns,
+        messages: services.campaigns.messages,
+        send: services.campaigns.send,
+        settings: services.campaigns.settings,
+        unsubscribe: services.campaigns.unsubscribe,
+        publicLimitPerMinute: config.routing.getRateLimitPerMinute,
+        authz,
+      });
+      registerContentRoutes(app, {
+        db: services.db,
+        opportunities: services.content.opportunities,
+        assets: services.content.assets,
+        assistant: services.content.assistant,
         authz,
       });
       registerRecommendationRoutes(app, {

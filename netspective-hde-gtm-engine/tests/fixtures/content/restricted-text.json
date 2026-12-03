@@ -1,0 +1,36 @@
+{
+  "note": "Scenario E restricted items (feature 009). Each must give restricted_claim_uncovered unless an approved claim covers it.",
+  "items": [
+    {
+      "key": "ai-ready",
+      "text": "Our approach makes your data AI-ready in weeks.",
+      "class": "ai_ready",
+      "code": "restricted_claim_uncovered"
+    },
+    {
+      "key": "sla",
+      "text": "We back every engagement with an SLA.",
+      "class": "sla_rto",
+      "code": "restricted_claim_uncovered"
+    },
+    {
+      "key": "soc2",
+      "text": "Our platform is SOC 2 compliant.",
+      "class": "certification",
+      "code": "restricted_claim_uncovered",
+      "coveredBy": "soc2-approved"
+    },
+    {
+      "key": "case-study",
+      "text": "In a recent case study, an exchange cut onboarding time by a third.",
+      "class": "customer_identity",
+      "code": "restricted_claim_uncovered"
+    },
+    {
+      "key": "price",
+      "text": "The Sender Readiness Sprint costs $25,000.",
+      "class": "price",
+      "code": "price_stated"
+    }
+  ]
+}

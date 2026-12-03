@@ -27,3 +27,6 @@ export * from "./events/feature006.js";
 export * from "./events/feature007.js";
 export * from "./qualification/index.js";
 export * from "./events/feature008.js";
+export * from "./content/index.js";
+export * from "./campaigns/index.js";
+export * from "./events/feature009.js";

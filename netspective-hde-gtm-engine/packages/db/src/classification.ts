@@ -52,7 +52,7 @@ export const COLUMN_CLASSIFICATION: ClassificationRegistry = {
   // Feature 002 (accounts, contacts, ICP). Contact personal fields are business_contact data.
   account: mergeFields(
     cc("name, name_normalised, geography, notes"),
-    som("id, merged_into, created_by, created_at, updated_at"),
+    som("id, merged_into, created_by, created_at, updated_at, country"),
   ),
   account_alias: mergeFields(
     cc("alias, alias_normalised"),
@@ -436,5 +436,88 @@ export const COLUMN_CLASSIFICATION: ClassificationRegistry = {
   scope_request_revision: mergeFields(
     cc("formats_json, sources_json, senders_json, use_case, environment, change_reason"),
     som("id, scope_request_id, revision_no, evaluation_id, edited_by, edited_at"),
+  ),
+  // Feature 009 (content and communication). Statements, subjects, bodies and reasons are confidential
+  // commercial data; the from-name, reply-to and postal address are business contact data; nothing is PHI,
+  // no address of a recipient is stored here, and no token or secret is stored.
+  content_opportunity: mergeFields(
+    cc("substantive_point"),
+    som(
+      "id, icp_key, persona_key, offer_id, theme_key, status, lock_no, created_by, created_at, updated_at",
+    ),
+  ),
+  content_opportunity_source: som("id, opportunity_id, kind, ref_id, role, added_by, added_at"),
+  content_opportunity_history: mergeFields(
+    cc("reason"),
+    som("id, opportunity_id, from_status, to_status, changed_by, changed_at"),
+  ),
+  content_asset: mergeFields(
+    cc("title"),
+    som("id, opportunity_id, current_version_no, lock_no, created_by, created_at, updated_at"),
+  ),
+  content_asset_version: mergeFields(
+    cc("core_json, persona_json, account_json, change_reason"),
+    som(
+      "id, asset_id, version_no, text_hash, source, ai_invocation_id, model, prompt_version, schema_version, created_by, created_at",
+    ),
+  ),
+  content_claim_link: som("version_id, statement_ref, claim_id, claim_version_no"),
+  content_review: mergeFields(
+    cc("findings_json, reason"),
+    som("id, version_id, decision, phrase_list_version, reviewer_id, author_id, reviewed_at"),
+  ),
+  campaign: mergeFields(
+    cc("name"),
+    som(
+      "id, icp_key, offer_id, asset_id, content_version_no, hypothesis_id, kind, approval_reasons_json, state, lock_no, created_by, created_at, updated_at",
+    ),
+  ),
+  campaign_history: mergeFields(
+    cc("reason"),
+    som("id, campaign_id, from_state, to_state, changed_by, changed_at"),
+  ),
+  campaign_recipient: mergeFields(
+    cc("rationale_json, eligibility_snapshot_json"),
+    som(
+      "id, campaign_id, account_id, contact_id, state, rationale_rule_version, eligibility_rule_version, exclusion_codes_json, uses_uncertain_hypothesis, removed_at, created_by, created_at",
+    ),
+  ),
+  eligibility_check: mergeFields(
+    cc("checks_json"),
+    som("id, campaign_recipient_id, phase, eligible, reasons_json, rule_version, checked_at"),
+  ),
+  message: mergeFields(
+    cc("subject, html, text, personal_json, findings_json"),
+    som(
+      "id, campaign_recipient_id, message_version, content_asset_id, content_version_no, sender_identity_id, headers_json, text_hash, approval_reasons_json, author_id, state, skip_code, provider, provider_message_id, attempts, retry_after, queued_at, sent_at, created_by, created_at, updated_at",
+    ),
+  ),
+  message_approval: mergeFields(
+    cc("reason, claims_json"),
+    som(
+      "id, campaign_id, decision, approver_id, author_id, reasons_json, rule_version, content_asset_id, content_version_no, decided_at",
+    ),
+  ),
+  message_approval_message: som("approval_id, message_id, text_hash"),
+  send_attempt: som(
+    "id, message_id, attempt_no, outcome, provider, recipient_domain, provider_message_id, error_code, started_at, finished_at",
+  ),
+  delivery_event: som(
+    "id, message_id, provider, provider_event_id, kind, code, occurred_at, recorded_at",
+  ),
+  unsubscribe_token: som("id, campaign_recipient_id, token_hash, issued_at, used_at, used_via"),
+  email_optout: som("id, contact_id, email_hash, kind, source, message_id, recorded_at"),
+  sender_identity: mergeFields(
+    bc("from_name, reply_to, postal_address"),
+    som("id, version_no, sending_subdomain, created_by, created_at"),
+  ),
+  sender_identity_check: som(
+    "id, identity_id, verified, dkim_verified, provider, checked_by, checked_at",
+  ),
+  email_compliance_policy: mergeFields(
+    cc("rules_json, rationale"),
+    som(
+      "id, version_no, covered_jurisdictions_json, status, proposed_by, proposed_at, approved_by, approved_at",
+    ),
   ),
 };

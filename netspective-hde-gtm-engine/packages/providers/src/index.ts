@@ -18,3 +18,7 @@ export * from "./adapters/google-calendar.js";
 export * from "./interfaces/pdf-renderer.js";
 export * from "./fakes/pdf-renderer.js";
 export * from "./adapters/playwright-pdf.js";
+export * from "./interfaces/email.js";
+export * from "./fakes/email.js";
+export * from "./adapters/ses-email.js";
+export * from "./adapters/mailpit-email.js";

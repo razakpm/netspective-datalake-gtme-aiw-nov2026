@@ -1,0 +1,65 @@
+{
+  "note": "Synthetic organisations for feature 009. Every host is fictional (.example).",
+  "orgs": [
+    {
+      "key": "northvale",
+      "id": "acc-northvale",
+      "name": "Northvale HIE",
+      "type": "health_information_exchange",
+      "domain": "northvale-hie.example",
+      "country": "US",
+      "icp": "icp1",
+      "fit": "strong",
+      "hypothesis": { "category": "onboarding_friction", "status": "validated", "band": "high" },
+      "signals": { "typeKey": "implementation_guide_change", "count": 3, "approved": true }
+    },
+    {
+      "key": "riverbend",
+      "id": "acc-riverbend",
+      "name": "Riverbend Health",
+      "type": "health_system",
+      "domain": "riverbend-health.example",
+      "country": "US",
+      "icp": "icp2",
+      "fit": "strong",
+      "hypothesis": { "category": "stalled_ai_pilot", "status": "validated", "band": "medium" },
+      "signals": { "typeKey": "data_quality_issue", "count": 1, "approved": true }
+    },
+    {
+      "key": "lakeshore",
+      "id": "acc-lakeshore",
+      "name": "Lakeshore HIE",
+      "type": "health_information_exchange",
+      "domain": "lakeshore-hie.example",
+      "country": "US",
+      "icp": "icp1",
+      "fit": "moderate",
+      "hypothesis": { "category": "onboarding_friction", "status": "untested", "band": "low" },
+      "signals": { "typeKey": "implementation_guide_change", "count": 1, "approved": false }
+    },
+    {
+      "key": "harbor",
+      "id": "acc-harbor",
+      "name": "Harbor Health",
+      "type": "health_system",
+      "domain": "harbor-health.example",
+      "country": null,
+      "icp": "icp2",
+      "fit": "strong",
+      "hypothesis": { "category": "stalled_ai_pilot", "status": "validated", "band": "medium" },
+      "signals": { "typeKey": "data_quality_issue", "count": 0, "approved": true }
+    },
+    {
+      "key": "helixbio",
+      "id": "acc-helixbio",
+      "name": "Helixbio",
+      "type": "biotech",
+      "domain": "helixbio.example",
+      "country": "US",
+      "icp": "icp1",
+      "fit": "excluded",
+      "hypothesis": null,
+      "signals": { "typeKey": "org_profile_fact", "count": 0, "approved": true }
+    }
+  ]
+}

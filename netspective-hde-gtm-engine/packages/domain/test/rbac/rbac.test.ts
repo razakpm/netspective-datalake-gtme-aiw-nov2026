@@ -53,6 +53,11 @@ describe("effective permissions", () => {
         "signals.record",
         "stakeholders.edit",
         "waitlist.edit",
+        "content.edit",
+        "content.read",
+        "campaigns.edit",
+        "campaigns.read",
+        "campaigns.send",
         "webhooks.read",
         "workshops.edit",
         "workshops.read",
@@ -64,7 +69,7 @@ describe("effective permissions", () => {
     expect(effectivePermissions([role("administrator")])).toEqual([...PERMISSIONS].sort());
   });
 
-  it("gives campaign_approver only the claim and notice permissions (features 005, 006)", () => {
+  it("gives campaign_approver the claim, notice and approval permissions (features 005, 006, 009)", () => {
     expect(effectivePermissions([role("campaign_approver")])).toEqual(
       [
         "claims.approve",
@@ -73,6 +78,11 @@ describe("effective permissions", () => {
         "claims.read",
         "notices.approve",
         "notices.manage",
+        "content.read",
+        "campaigns.read",
+        "content.approve",
+        "campaigns.approve",
+        "email.settings.approve",
       ].sort(),
     );
   });
@@ -157,6 +167,41 @@ describe("effective permissions", () => {
       expect(holders(p), p).toEqual(["sales_service_lead", "administrator"]);
     }
     expect(holders("qualification.rules.approve")).toEqual(["administrator"]);
+  });
+
+  it("keeps content and campaign permissions with the right roles (feature 009)", () => {
+    const holders = (p: string) =>
+      ROLE_KEYS.filter((r) => (FOUNDATION_ROLE_PERMISSIONS[r] as readonly string[]).includes(p));
+    for (const p of ["content.approve", "campaigns.approve", "email.settings.approve"]) {
+      expect(isRestrictedPermission(p), p).toBe(true);
+    }
+    for (const p of ["content.edit", "campaigns.edit", "campaigns.send", "email.settings.manage"]) {
+      expect(isRestrictedPermission(p), p).toBe(false);
+    }
+    for (const p of ["content.read", "campaigns.read"]) {
+      expect(holders(p), p).toEqual([
+        "gtm_operator",
+        "research_analyst",
+        "technical_sme_reviewer",
+        "sales_service_lead",
+        "campaign_approver",
+        "administrator",
+        "read_only_executive",
+      ]);
+    }
+    expect(holders("content.edit")).toEqual([
+      "gtm_operator",
+      "research_analyst",
+      "sales_service_lead",
+      "administrator",
+    ]);
+    for (const p of ["campaigns.edit", "campaigns.send"]) {
+      expect(holders(p), p).toEqual(["gtm_operator", "sales_service_lead", "administrator"]);
+    }
+    expect(holders("email.settings.manage")).toEqual(["sales_service_lead", "administrator"]);
+    for (const p of ["content.approve", "campaigns.approve", "email.settings.approve"]) {
+      expect(holders(p), p).toEqual(["campaign_approver", "administrator"]);
+    }
   });
 
   it("has no deny rules: adding a role never removes a permission", () => {

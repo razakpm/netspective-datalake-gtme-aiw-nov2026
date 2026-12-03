@@ -10,6 +10,7 @@ import {
   SignalExtractionSchema,
 } from "./research.js";
 import { QualificationAssessmentSchema } from "./qualification.js";
+import { ClaimReviewSchema, ContentDraftSchema } from "./content.js";
 import { WorkshopBriefSchema, WorkshopFindingsDraftSchema } from "./workshop.js";
 
 // Schema registry (feature 004, research R-04): schemas by id and version, JSON Schema export, and the
@@ -62,6 +63,16 @@ export const SCHEMA_REGISTRY: Readonly<Record<string, SchemaEntry>> = {
     version: "1.0.0",
     schema: QualificationAssessmentSchema,
   },
+  "content-draft": {
+    id: "content-draft",
+    version: "1.0.0",
+    schema: ContentDraftSchema,
+  },
+  "claim-review": {
+    id: "claim-review",
+    version: "1.0.0",
+    schema: ClaimReviewSchema,
+  },
 };
 
 export function exportJsonSchemas(): Record<string, unknown> {
@@ -81,7 +92,9 @@ export interface PromptDefinition {
     | "offer-explain"
     | "workshop-brief"
     | "workshop-findings"
-    | "qualification-assessment";
+    | "qualification-assessment"
+    | "content-draft"
+    | "claim-review";
   version: string;
   task: "extraction" | "synthesis" | "interpretation";
   outputSchemaId: string;
@@ -129,6 +142,18 @@ export const PROMPTS: readonly PromptDefinition[] = [
     version: "1.0.0",
     task: "synthesis",
     outputSchemaId: "qualification-assessment",
+  },
+  {
+    name: "content-draft",
+    version: "1.0.0",
+    task: "synthesis",
+    outputSchemaId: "content-draft",
+  },
+  {
+    name: "claim-review",
+    version: "1.0.0",
+    task: "synthesis",
+    outputSchemaId: "claim-review",
   },
 ];
 

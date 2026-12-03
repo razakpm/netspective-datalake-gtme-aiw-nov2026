@@ -72,3 +72,4 @@ export {
   type WaitlistView,
 } from "./waitlist.js";
 export { paidEngagementType, type PaidEngagementTypeFacts } from "./paid-type-read.js";
+export { capacityOf, latestRecommendation, type LatestRecommendation } from "./content-read.js";

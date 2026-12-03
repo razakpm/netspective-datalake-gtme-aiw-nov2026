@@ -3,6 +3,15 @@ import { DEFAULT_PHRASE_RULES, FOUNDATION_ROLE_PERMISSIONS, RULE_SET_V1 } from "
 import { buildIdentityFixture, type IdentityFixture } from "../test-support/identity-fixture.js";
 import { seedLinkedIntake } from "../test-support/workshop-seed.js";
 import { offer1Findings } from "../test-support/workshop-findings.js";
+import {
+  actorAs,
+  partsWith,
+  seedApproved,
+  seedAsset,
+  seedCampaign,
+  seedOpportunity,
+} from "../test-support/content-http-flow.js";
+import { contentSeed } from "../test-support/content-seed.js";
 
 // SC-002 and FR-010/011 across ALL routes (task T055). The route list comes from Fastify's registry, so
 // a state-changing route added without an entry in DRIVERS fails this test.
@@ -1055,7 +1064,201 @@ DRIVERS["POST /api/v1/scope-requests/:id/withdraw"] = async (f) => {
   };
 };
 
+// Feature 009 routes (content, campaigns, email settings). Rights are checked in the services; the operator
+// holds content.edit, campaigns.edit and campaigns.send, so those routes use the reader for the refusal.
+const readerRole = "read_only_executive" as const;
+DRIVERS["POST /api/v1/content-opportunities"] = async (f) => {
+  const s = contentSeed(f.db, () => f.clock.now);
+  const org = s.seedOrg("northvale");
+  const hyp = s.hypothesis(org.id);
+  return {
+    url: "/api/v1/content-opportunities",
+    payload: {
+      icpKey: "icp1",
+      personaKey: "integration_lead",
+      offerId: "offer-1",
+      substantivePoint: "Sender onboarding often slows at the rejection review step.",
+      sources: [{ kind: "hypothesis", refId: hyp.id, role: "supporting" }],
+    },
+    forbiddenRole: readerRole,
+  };
+};
+DRIVERS["POST /api/v1/content-opportunities/:id/transition"] = async (f) => ({
+  url: `/api/v1/content-opportunities/${seedOpportunity(f).id}/transition`,
+  payload: { to: "drafting", lockNo: 1 },
+  forbiddenRole: readerRole,
+});
+DRIVERS["POST /api/v1/content-opportunities/:id/assets"] = async (f) => {
+  const { op, claimId } = seedAsset(f);
+  return {
+    url: `/api/v1/content-opportunities/${op.id}/assets`,
+    payload: { parts: partsWith(claimId) },
+    forbiddenRole: readerRole,
+  };
+};
+DRIVERS["POST /api/v1/content-opportunities/:id/drafts"] = async (f) => {
+  const { op, claimId } = seedAsset(f);
+  f.workshopRules.length = 0;
+  f.workshopRules.push({
+    task: "synthesis",
+    whenTextIncludes: ["opportunity"],
+    repeat: true,
+    respond: {
+      entityIds: { opportunityId: op.id },
+      core: [
+        { ref: "c1", kind: "substantive", text: "Rejection review is where onboarding slows." },
+        {
+          ref: "c2",
+          kind: "fact",
+          text: "Sender onboarding often stalls at the rejection review step.",
+          claimId,
+        },
+        { ref: "c3", kind: "cta", text: "Would a working session help?" },
+      ],
+      persona: [],
+      account: [],
+      inferences: [],
+      unknowns: [],
+      confidence: "medium",
+      rationale: "Draft.",
+      reviewStatus: "unreviewed",
+    },
+  });
+  return {
+    url: `/api/v1/content-opportunities/${op.id}/drafts`,
+    payload: {},
+    forbiddenRole: readerRole,
+  };
+};
+DRIVERS["PUT /api/v1/content-assets/:id"] = async (f) => {
+  const { asset, claimId } = seedAsset(f);
+  return {
+    url: `/api/v1/content-assets/${asset.id}`,
+    payload: { parts: partsWith(claimId), changeReason: "Tighter wording", lockNo: asset.lockNo },
+    forbiddenRole: readerRole,
+  };
+};
+DRIVERS["POST /api/v1/content-versions/:id/review"] = async (f) => ({
+  url: `/api/v1/content-versions/${seedAsset(f).asset.versions[0]!.id}/review`,
+  payload: { decision: "approved" },
+});
+DRIVERS["POST /api/v1/campaigns"] = async (f) => {
+  const { campaign } = await seedCampaign(f, false);
+  return {
+    url: "/api/v1/campaigns",
+    payload: {
+      name: "Second wave",
+      icpKey: "icp1",
+      offerId: "offer-1",
+      assetId: campaign.assetId,
+      contentVersionNo: 1,
+    },
+    forbiddenRole: readerRole,
+  };
+};
+DRIVERS["POST /api/v1/campaigns/:id/recipients"] = async (f) => {
+  const { campaign, contactId } = await seedCampaign(f);
+  const { campaign: other } = await seedCampaign(f, false);
+  return {
+    url: `/api/v1/campaigns/${other.id}/recipients`,
+    payload: {
+      lockNo: other.lockNo,
+      contacts: [{ contactId: contactId!, accountId: "acc-northvale" }],
+    },
+    forbiddenRole: readerRole,
+    ...(campaign ? {} : {}),
+  };
+};
+DRIVERS["POST /api/v1/campaigns/:id/recipients/:recipientId/remove"] = async (f) => {
+  const { campaign } = await seedCampaign(f);
+  return {
+    url: `/api/v1/campaigns/${campaign.id}/recipients/${campaign.recipients[0]!.id}/remove`,
+    payload: {},
+    forbiddenRole: readerRole,
+  };
+};
+DRIVERS["POST /api/v1/campaigns/:id/evaluate"] = async (f) => ({
+  url: `/api/v1/campaigns/${(await seedCampaign(f)).campaign.id}/evaluate`,
+  payload: {},
+  forbiddenRole: readerRole,
+});
+DRIVERS["POST /api/v1/campaigns/:id/submit"] = async (f) => ({
+  url: `/api/v1/campaigns/${(await seedCampaign(f)).campaign.id}/submit`,
+  payload: {},
+  forbiddenRole: readerRole,
+});
+DRIVERS["POST /api/v1/campaigns/:id/approvals"] = async (f) => {
+  const { campaign } = await seedCampaign(f);
+  f.campaigns.campaigns.submit(actorAs(f, "gtm_operator"), campaign.id);
+  return { url: `/api/v1/campaigns/${campaign.id}/approvals`, payload: { decision: "approve" } };
+};
+DRIVERS["POST /api/v1/campaigns/:id/send"] = async (f) => ({
+  url: `/api/v1/campaigns/${(await seedApproved(f)).campaign.id}/send`,
+  payload: {},
+  forbiddenRole: readerRole,
+});
+DRIVERS["POST /api/v1/campaigns/:id/cancel"] = async (f) => ({
+  url: `/api/v1/campaigns/${(await seedCampaign(f)).campaign.id}/cancel`,
+  payload: { reason: "Superseded by another wave" },
+  forbiddenRole: readerRole,
+});
+DRIVERS["PUT /api/v1/messages/:id/personalisation"] = async (f) => {
+  const { campaign } = await seedCampaign(f);
+  const m = f.campaigns.messages.list(actorAs(f, "administrator"), campaign.id)[0]!;
+  return {
+    url: `/api/v1/messages/${m.id}/personalisation`,
+    payload: {
+      personal: [
+        {
+          id: "p1",
+          kind: "framing",
+          text: "Integration leads often own this.",
+          inputs: [{ kind: "role", ref: "integration_lead" }],
+        },
+      ],
+    },
+    forbiddenRole: readerRole,
+  };
+};
+const IDENTITY = {
+  fromName: "Netspective",
+  sendingSubdomain: "mail.netspective.example",
+  replyTo: "replies@netspective.example",
+  postalAddress: "1 Example Street, Example City, EX 00000",
+};
+DRIVERS["PUT /api/v1/email/sender-identity"] = async () => ({
+  url: "/api/v1/email/sender-identity",
+  payload: IDENTITY,
+});
+DRIVERS["POST /api/v1/email/sender-identity/verify"] = async (f) => {
+  f.campaigns.settings.saveIdentity(actorAs(f, "sales_service_lead"), IDENTITY);
+  return { url: "/api/v1/email/sender-identity/verify", payload: {} };
+};
+DRIVERS["POST /api/v1/email/compliance-policies"] = async () => ({
+  url: "/api/v1/email/compliance-policies",
+  payload: {
+    coveredJurisdictions: ["US", "CA"],
+    rules: { maxLinks: 5 },
+    rationale: "Add Canada after review (hypothesis).",
+  },
+});
+DRIVERS["POST /api/v1/email/compliance-policies/:id/approve"] = async (f) => ({
+  url: `/api/v1/email/compliance-policies/${
+    f.campaigns.settings.proposePolicy(actorAs(f, "sales_service_lead"), {
+      coveredJurisdictions: ["US", "CA"],
+      rules: { maxLinks: 5 },
+      rationale: "Add Canada after review (hypothesis).",
+    }).id
+  }/approve`,
+  payload: {},
+});
+
 const EXEMPT: Record<string, string> = {
+  // Feature 009: runs the content checks and stores nothing, so it writes no success event; a refusal is audited.
+  "POST /api/v1/content-checks": "stores nothing",
+  // Feature 009: public, unauthenticated unsubscribe; each opt-out writes one `contact.opt_out` system audit
+  // event (tests: campaigns-unsubscribe.int.test.ts, opt-out.int.test.ts) and a bad token changes nothing.
+  "POST /api/v1/public/unsubscribe/:token": "public, unauthenticated; audited as contact.opt_out",
   // Reads and checks text, stores nothing and so writes no success audit event; a refusal is still audited.
   "POST /api/v1/claims/lint": "stores nothing",
   // The public form has no signed-in actor: each accepted submission writes one `offer_request.receive` audit

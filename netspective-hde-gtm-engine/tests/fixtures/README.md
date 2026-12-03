@@ -16,3 +16,4 @@ All data here is synthetic: organisations, people, pages, hosts (`.example`) and
   last response, `obeyInjection` makes the fake follow injected instructions.
 - `workshops/`: findings acceptance cases and synthetic session notes (feature 007).
 - `calendar/google/`: request and response shapes for the Google Calendar adapter; no live call is made.
+- `content/`: content, campaign and email fixtures (feature 009): organisations, contacts in each eligibility state, claims, the personalisation corpus, Scenario E restricted text, message tricks and scripted model outputs.

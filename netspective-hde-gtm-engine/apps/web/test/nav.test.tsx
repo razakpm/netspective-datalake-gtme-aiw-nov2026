@@ -41,6 +41,20 @@ describe("permission-gated navigation", () => {
     );
   });
 
+  it("shows Content, Campaigns and Email settings with their permissions (feature 009)", () => {
+    expect(visibleNavItems(["content.read"]).map((i) => i.label)).toEqual(["Content"]);
+    expect(visibleNavItems(["campaigns.read"]).map((i) => i.label)).toEqual(["Campaigns"]);
+    expect(visibleNavItems(["email.settings.manage"]).map((i) => i.label)).toEqual([
+      "Email settings",
+    ]);
+    expect(visibleNavItems(["campaigns.approve"]).map((i) => i.label)).toEqual([]);
+    render(<Nav permissions={["content.read", "campaigns.read", "email.settings.manage"]} />);
+    expect(screen.getByRole("link", { name: "Campaigns" }).getAttribute("href")).toBe("/campaigns");
+    expect(screen.getByRole("link", { name: "Email settings" }).getAttribute("href")).toBe(
+      "/settings/email",
+    );
+  });
+
   it("shows Requests with requests.read and Notices with notices.manage, both on the request page", () => {
     expect(visibleNavItems(["requests.read"]).map((i) => i.label)).toEqual(["Requests"]);
     expect(visibleNavItems(["notices.manage", "notices.approve"]).map((i) => i.label)).toEqual([

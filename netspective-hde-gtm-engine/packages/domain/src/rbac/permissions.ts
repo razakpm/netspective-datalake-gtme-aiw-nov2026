@@ -72,6 +72,16 @@ export const PERMISSIONS = [
   "scope.requests.edit",
   "qualification.rules.manage",
   "qualification.rules.approve",
+  // Feature 009 (content and communication). Role mapping is a hypothesis (open question #58).
+  "content.read",
+  "content.edit",
+  "content.approve",
+  "campaigns.read",
+  "campaigns.edit",
+  "campaigns.approve",
+  "campaigns.send",
+  "email.settings.manage",
+  "email.settings.approve",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -98,6 +108,8 @@ const READERS = [
   "claims.read",
   "workshops.read",
   "qualification.read",
+  "content.read",
+  "campaigns.read",
 ] as const;
 
 // Feature 005: the service lead also covers delivery-lead duties (no separate role exists yet).
@@ -149,6 +161,9 @@ export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Perm
     "claims.draft",
     ...OPERATOR_OFFER_ROUTING,
     "workshops.edit",
+    "content.edit",
+    "campaigns.edit",
+    "campaigns.send",
   ],
   research_analyst: [
     ...READERS,
@@ -158,6 +173,7 @@ export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Perm
     "research.run",
     "hypotheses.edit",
     "claims.draft",
+    "content.edit",
   ],
   technical_sme_reviewer: [...READERS, "signals.review", "hypotheses.review"],
   sales_service_lead: [
@@ -170,6 +186,10 @@ export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Perm
     "workshops.edit",
     "workshops.output.approve",
     ...SERVICE_LEAD_QUALIFICATION,
+    "content.edit",
+    "campaigns.edit",
+    "campaigns.send",
+    "email.settings.manage",
   ],
   campaign_approver: [
     "claims.read",
@@ -178,6 +198,11 @@ export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Perm
     "claims.phrases.manage",
     "notices.manage",
     "notices.approve",
+    "content.read",
+    "campaigns.read",
+    "content.approve",
+    "campaigns.approve",
+    "email.settings.approve",
   ],
   administrator: [...PERMISSIONS],
   read_only_executive: ["audit.read", "jobs.read", "ai_invocations.read", ...READERS],

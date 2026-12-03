@@ -209,6 +209,27 @@ const EnvSchema = z.object({
   QUALIFICATION_NOTES_MAX: int(8000, 500, 50_000),
   SCOPING_TARGET_BUSINESS_DAYS: int(5, 1, 30),
   SCOPING_APPROACHING_DAYS: int(2, 0, 10),
+
+  // Feature 009 (hypotheses, open questions #57 and #58): content, campaigns and the email provider.
+  EMAIL_PROVIDER: z.enum(["fake", "mailpit", "ses"]).default("fake"),
+  EMAIL_SEND_ENABLED: flag,
+  MAILPIT_URL: httpUrl.optional(),
+  AWS_REGION: z
+    .string()
+    .regex(/^[a-z]{2}(-[a-z]+)+-\d$/, "must be an AWS region such as us-east-1")
+    .optional(),
+  AWS_ACCESS_KEY_ID: z.string().min(16).optional(),
+  AWS_SECRET_ACCESS_KEY: z.string().min(16).optional(),
+  UNSUBSCRIBE_SIGNING_KEY: z.string().min(32).optional(),
+  PUBLIC_BASE_URL: httpUrl.optional(),
+  EMAIL_RATE_PER_SECOND: int(2, 1, 100),
+  EMAIL_RATE_PER_HOUR: int(200, 1, 100_000),
+  EMAIL_RATE_PER_DOMAIN_PER_HOUR: int(20, 1, 10_000),
+  EMAIL_MAX_ATTEMPTS: int(5, 1, 50),
+  CONTENT_AI: z.enum(["on", "off"]).default("off"),
+  // Falls back to the workshop cap, then INTERPRETATION_COST_CAP, when unset.
+  CONTENT_AI_CAP: amount.optional(),
+  CAMPAIGN_MAX_RECIPIENTS: int(500, 1, 5000),
 });
 
 type Env = z.infer<typeof EnvSchema>;
@@ -319,6 +340,19 @@ export interface AppConfig {
     scopingTargetBusinessDays: number;
     scopingApproachingDays: number;
   };
+  /** Feature 009 email sending. Secrets are present only when set; they are never printed. */
+  email: {
+    provider: "fake" | "mailpit" | "ses";
+    sendEnabled: boolean;
+    mailpitUrl: string | undefined;
+    ses: { region: string; accessKeyId: string; secretAccessKey: string } | undefined;
+    unsubscribeKey: string;
+    publicBaseUrl: string;
+    rate: { perSecond: number; perHour: number; perDomainPerHour: number };
+    maxAttempts: number;
+  };
+  /** Feature 009 content and campaigns; every value is a hypothesis. */
+  content: { ai: boolean; aiCapMicros: number; maxRecipients: number };
   /** Feature 007 calendar. The Google credentials are present only with the google provider. */
   calendar: {
     provider: "none" | "fake" | "google";
@@ -432,6 +466,49 @@ export function loadConfig(source: Record<string, string | undefined> = process.
         oidcIssuerUrl: env.OIDC_ISSUER_URL,
       }),
     );
+  }
+
+  // Feature 009: real sending needs a real provider, its credentials, a signing key and a public base URL.
+  const sendEnabled = env.EMAIL_SEND_ENABLED === "true";
+  if (production && sendEnabled) {
+    if (env.EMAIL_PROVIDER !== "ses") {
+      problems.push({
+        variable: "EMAIL_PROVIDER",
+        message: "must be ses when EMAIL_SEND_ENABLED is true in production",
+      });
+    }
+    for (const [variable, value] of [
+      ["UNSUBSCRIBE_SIGNING_KEY", env.UNSUBSCRIBE_SIGNING_KEY],
+      ["PUBLIC_BASE_URL", env.PUBLIC_BASE_URL],
+    ] as const) {
+      if (value === undefined) {
+        problems.push({
+          variable,
+          message: "is required when EMAIL_SEND_ENABLED is true in production",
+        });
+      }
+    }
+  }
+  if (env.EMAIL_PROVIDER === "ses") {
+    for (const [variable, value] of [
+      ["AWS_REGION", env.AWS_REGION],
+      ["AWS_ACCESS_KEY_ID", env.AWS_ACCESS_KEY_ID],
+      ["AWS_SECRET_ACCESS_KEY", env.AWS_SECRET_ACCESS_KEY],
+    ] as const) {
+      if (value === undefined)
+        problems.push({ variable, message: "is required with EMAIL_PROVIDER=ses" });
+    }
+  }
+  if (env.EMAIL_PROVIDER === "mailpit") {
+    if (production) {
+      problems.push({ variable: "EMAIL_PROVIDER", message: "mailpit is for development only" });
+    }
+    if (env.MAILPIT_URL === undefined) {
+      problems.push({
+        variable: "MAILPIT_URL",
+        message: "is required with EMAIL_PROVIDER=mailpit",
+      });
+    }
   }
 
   if (env.LLM_PROVIDER === "anthropic" && env.ANTHROPIC_API_KEY === undefined) {
@@ -584,6 +661,38 @@ export function loadConfig(source: Record<string, string | undefined> = process.
       notesMax: env.QUALIFICATION_NOTES_MAX,
       scopingTargetBusinessDays: env.SCOPING_TARGET_BUSINESS_DAYS,
       scopingApproachingDays: env.SCOPING_APPROACHING_DAYS,
+    },
+    email: {
+      provider: env.EMAIL_PROVIDER,
+      sendEnabled,
+      mailpitUrl: env.MAILPIT_URL,
+      ses:
+        env.EMAIL_PROVIDER === "ses" &&
+        env.AWS_REGION !== undefined &&
+        env.AWS_ACCESS_KEY_ID !== undefined &&
+        env.AWS_SECRET_ACCESS_KEY !== undefined
+          ? {
+              region: env.AWS_REGION,
+              accessKeyId: env.AWS_ACCESS_KEY_ID,
+              secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
+            }
+          : undefined,
+      unsubscribeKey:
+        env.UNSUBSCRIBE_SIGNING_KEY ?? "dev-only-unsubscribe-signing-key-not-for-production",
+      publicBaseUrl: env.PUBLIC_BASE_URL ?? "http://localhost:3000",
+      rate: {
+        perSecond: env.EMAIL_RATE_PER_SECOND,
+        perHour: env.EMAIL_RATE_PER_HOUR,
+        perDomainPerHour: env.EMAIL_RATE_PER_DOMAIN_PER_HOUR,
+      },
+      maxAttempts: env.EMAIL_MAX_ATTEMPTS,
+    },
+    content: {
+      ai: env.CONTENT_AI === "on",
+      aiCapMicros: toMicros(
+        env.CONTENT_AI_CAP ?? env.WORKSHOP_AI_CAP ?? env.INTERPRETATION_COST_CAP,
+      ),
+      maxRecipients: env.CAMPAIGN_MAX_RECIPIENTS,
     },
     calendar: {
       provider: env.CALENDAR_PROVIDER,

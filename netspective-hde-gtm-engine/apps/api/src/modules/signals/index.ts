@@ -19,3 +19,4 @@ export {
 } from "./queries.js";
 export { resolveAccountScope } from "./repository.js";
 export { registerSignalRoutes, type SignalRouteDeps } from "./routes.js";
+export { signalsByIds, type SignalForContent } from "./content-read.js";
