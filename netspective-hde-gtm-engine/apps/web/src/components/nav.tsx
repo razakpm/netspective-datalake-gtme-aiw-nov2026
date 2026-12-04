@@ -20,6 +20,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: "Content", href: "/content", permission: "content.read" },
   { label: "Campaigns", href: "/campaigns", permission: "campaigns.read" },
   { label: "Replies", href: "/replies", permission: "replies.read" },
+  { label: "Next best actions", href: "/next-best-actions", permission: "intent.read" },
   { label: "Email settings", href: "/settings/email", permission: "email.settings.manage" },
   { label: "Capabilities", href: "/capabilities", permission: "capabilities.read" },
   { label: "Claims", href: "/claims", permission: "claims.read" },

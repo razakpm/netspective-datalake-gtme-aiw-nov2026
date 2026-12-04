@@ -1,0 +1,94 @@
+{
+  "version": "intent-rules-1",
+  "hypothesis": "Every value here is a labelled hypothesis (open question #60).",
+  "confidence": {
+    "freshnessDays": 90
+  },
+  "stageOrder": [
+    "not_a_target",
+    "deferred",
+    "scoping",
+    "qualifying",
+    "engaged",
+    "problem_confirmed",
+    "problem_suspected",
+    "no_signal"
+  ],
+  "ruleOrder": [
+    "always_do_nothing",
+    "icp_excluded",
+    "icp_unknown",
+    "low_confidence",
+    "target_not_contactable",
+    "no_contact",
+    "offer_full",
+    "offer_not_in_force",
+    "icp_offer_mismatch",
+    "offer_not_routed",
+    "sql_not_met",
+    "nothing_to_alert",
+    "no_qualification",
+    "nothing_to_suppress",
+    "already_disqualified",
+    "rejected_recently"
+  ],
+  "noCapacityNeeded": ["ccda-to-fhir-mapping-decision-register"],
+  "fallbackOrder": [
+    "alert_service_lead",
+    "prepare_paid_scope",
+    "request_qualification_info",
+    "schedule_call",
+    "prepare_brief",
+    "invite_offer_1",
+    "invite_offer_6",
+    "offer_offer_5",
+    "request_artifact",
+    "research_account",
+    "verify_icp",
+    "enrich_stakeholder",
+    "disqualify_or_defer",
+    "do_nothing"
+  ],
+  "urgency": {
+    "buyerPainDays": 14,
+    "interestedReplyDays": 7,
+    "recentEngagementDays": 30
+  },
+  "reviewDays": {
+    "high": 3,
+    "normal": 14,
+    "low": 30
+  },
+  "rejectCooldownDays": 30,
+  "snoozeMaxDays": 30,
+  "batchSeconds": 10,
+  "score": {
+    "band": {
+      "low": 10,
+      "medium": 30,
+      "high": 45
+    },
+    "stage": {
+      "not_a_target": 0,
+      "deferred": 0,
+      "no_signal": 0,
+      "problem_suspected": 10,
+      "problem_confirmed": 20,
+      "engaged": 20,
+      "qualifying": 25,
+      "scoping": 30
+    },
+    "urgency": {
+      "low": 0,
+      "normal": 5,
+      "high": 10
+    },
+    "fit": {
+      "strong": 15,
+      "possible": 8,
+      "weak": 0,
+      "excluded": 0,
+      "unknown": 0
+    }
+  }
+}

@@ -13,6 +13,7 @@ import { QualificationAssessmentSchema } from "./qualification.js";
 import { ClaimReviewSchema, ContentDraftSchema } from "./content.js";
 import { WorkshopBriefSchema, WorkshopFindingsDraftSchema } from "./workshop.js";
 import { ReplyClassificationSchema, ReplyDraftSchema } from "./replies.js";
+import { IntentAssessmentSchema, NextBestActionSchema } from "./intent.js";
 
 // Schema registry (feature 004, research R-04): schemas by id and version, JSON Schema export, and the
 // versioned prompt files. A prompt change is a new version; only identity and hash go in the database.
@@ -84,6 +85,16 @@ export const SCHEMA_REGISTRY: Readonly<Record<string, SchemaEntry>> = {
     version: "1.0.0",
     schema: ReplyDraftSchema,
   },
+  "intent-assessment": {
+    id: "intent-assessment",
+    version: "1.0.0",
+    schema: IntentAssessmentSchema,
+  },
+  "next-best-action": {
+    id: "next-best-action",
+    version: "1.0.0",
+    schema: NextBestActionSchema,
+  },
 };
 
 export function exportJsonSchemas(): Record<string, unknown> {
@@ -107,7 +118,8 @@ export interface PromptDefinition {
     | "content-draft"
     | "claim-review"
     | "reply-classification"
-    | "reply-draft";
+    | "reply-draft"
+    | "gtm-reasoning";
   version: string;
   task: "extraction" | "synthesis" | "interpretation";
   outputSchemaId: string;
@@ -179,6 +191,12 @@ export const PROMPTS: readonly PromptDefinition[] = [
     version: "1.0.0",
     task: "synthesis",
     outputSchemaId: "reply-draft",
+  },
+  {
+    name: "gtm-reasoning",
+    version: "1.0.0",
+    task: "synthesis",
+    outputSchemaId: "next-best-action",
   },
 ];
 

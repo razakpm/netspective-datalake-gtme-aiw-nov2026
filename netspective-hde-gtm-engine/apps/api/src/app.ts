@@ -51,6 +51,8 @@ import {
   registerWebhookRoutes,
 } from "./modules/engagement/index.js";
 import { buildRepliesStack, type RepliesStack } from "./replies-stack.js";
+import { buildIntentStack, type IntentStack } from "./intent-stack.js";
+import { registerIntentRoutes } from "./modules/intent/index.js";
 
 // Composition root: builds the database, services and routes from configuration. The persistence is
 // SQLite for the first version (ADR-015); the Postgres adapter replaces `SqliteDatabase` here.
@@ -73,6 +75,7 @@ export interface Services {
   content: ContentStack;
   campaigns: CampaignsStack;
   replies: RepliesStack;
+  intent: IntentStack;
   /** One per process, so operator alerts are rate limited across every path. */
   phiNotifier: PhiNotifier;
 }
@@ -170,6 +173,15 @@ export function buildServices(config: AppConfig, db: SqliteDatabase): Services {
       gateway: research.gateway,
       signals,
       email: campaigns.provider,
+    }),
+    intent: buildIntentStack({
+      db,
+      config,
+      routing,
+      capacity: catalogue.capacity,
+      hypotheses: research.hypotheses,
+      gateway: research.gateway,
+      notifier: phiNotifier,
     }),
   };
 }
@@ -304,6 +316,12 @@ export async function buildHttpApp(config: AppConfig, logger: Logger, services: 
       });
       registerHistoryRoutes(app, { history: services.replies.history, authz });
       registerDraftRoutes(app, { db: services.db, drafts: services.replies.drafts, authz });
+      registerIntentRoutes(app, {
+        db: services.db,
+        actions: services.intent.actions,
+        requests: services.intent.requests,
+        authz,
+      });
       await registerReplyRoutes(app, {
         db: services.db,
         replies: services.replies.replies,

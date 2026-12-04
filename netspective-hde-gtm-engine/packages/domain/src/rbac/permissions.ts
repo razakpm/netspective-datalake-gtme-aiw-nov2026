@@ -89,6 +89,10 @@ export const PERMISSIONS = [
   "replies.approve",
   "buyer_statements.confirm",
   "webhooks.manage",
+  // Feature 011 (intent and next best action). Role mapping is a hypothesis (open question #60).
+  "intent.read",
+  "intent.decide",
+  "intent.approve",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -119,6 +123,7 @@ const READERS = [
   "campaigns.read",
   "engagement.read",
   "replies.read",
+  "intent.read",
 ] as const;
 
 // Feature 010: operators, service leads and analysts triage replies and confirm buyer statements.
@@ -177,6 +182,7 @@ export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Perm
     "campaigns.edit",
     "campaigns.send",
     ...REPLY_TRIAGE,
+    "intent.decide",
   ],
   research_analyst: [
     ...READERS,
@@ -188,6 +194,7 @@ export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Perm
     "claims.draft",
     "content.edit",
     ...REPLY_TRIAGE,
+    "intent.decide",
   ],
   technical_sme_reviewer: [...READERS, "signals.review", "hypotheses.review"],
   sales_service_lead: [
@@ -206,6 +213,8 @@ export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Perm
     "email.settings.manage",
     ...REPLY_TRIAGE,
     "replies.approve",
+    "intent.decide",
+    "intent.approve",
   ],
   campaign_approver: [
     "claims.read",

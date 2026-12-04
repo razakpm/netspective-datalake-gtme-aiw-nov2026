@@ -3,3 +3,4 @@
 export { IcpService, currentFit, type FitSummary } from "./assessments.js";
 export { evidenceFor, type EvidenceRecord } from "./evidence.js";
 export { activeDefinitions, type ActiveDefinition } from "./repository.js";
+export { latestFitAssessments } from "./intent-read.js";

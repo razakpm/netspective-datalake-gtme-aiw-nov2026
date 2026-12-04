@@ -65,6 +65,8 @@ describe("effective permissions", () => {
         "replies.read",
         "replies.triage",
         "buyer_statements.confirm",
+        "intent.read",
+        "intent.decide",
       ].sort(),
     );
   });
@@ -117,6 +119,21 @@ describe("effective permissions", () => {
     expect(isRestrictedPermission("replies.approve")).toBe(true);
     expect(isRestrictedPermission("webhooks.manage")).toBe(true);
     expect(isRestrictedPermission("replies.triage")).toBe(false);
+  });
+
+  it("keeps intent permissions with the right roles (feature 011)", () => {
+    const holders = (p: string) =>
+      ROLE_KEYS.filter((r) => (FOUNDATION_ROLE_PERMISSIONS[r] as readonly string[]).includes(p));
+    expect(holders("intent.read")).toEqual(ROLE_KEYS.filter((r) => r !== "campaign_approver"));
+    expect(holders("intent.decide")).toEqual([
+      "gtm_operator",
+      "research_analyst",
+      "sales_service_lead",
+      "administrator",
+    ]);
+    expect(holders("intent.approve")).toEqual(["sales_service_lead", "administrator"]);
+    expect(isRestrictedPermission("intent.approve")).toBe(true);
+    expect(isRestrictedPermission("intent.decide")).toBe(false);
   });
 
   it("keeps routing, notice and wait-list permissions with the right roles (feature 006)", () => {

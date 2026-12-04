@@ -21,3 +21,4 @@ export {
   isPersonalAddress,
 } from "./repository.js";
 export { applyOptOut, optOutsOf, type OptOutInput, type OptOutResult } from "./opt-out.js";
+export { contactsOfAccount } from "./intent-read.js";

@@ -114,6 +114,9 @@ const PERMISSION_DESCRIPTIONS: Readonly<Record<Permission, string>> = {
   "replies.approve": "Approve and send replies (restricted)",
   "buyer_statements.confirm": "Confirm or reject buyer statements extracted from replies",
   "webhooks.manage": "Manage webhook sources and confirm provider subscriptions (restricted)",
+  "intent.read": "View intent assessments and next best actions",
+  "intent.decide": "Accept, reject or snooze next best actions and request evaluations",
+  "intent.approve": "Accept next best actions that need approval (restricted)",
   "qualification.rules.approve":
     "Approve a qualification rule set version proposed by someone else (restricted)",
 };

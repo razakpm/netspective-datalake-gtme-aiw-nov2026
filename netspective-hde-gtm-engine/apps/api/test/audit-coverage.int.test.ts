@@ -1437,6 +1437,43 @@ DRIVERS["POST /api/v1/reply-drafts/:id/cancel"] = async (f) => ({
   forbiddenRole: "read_only_executive",
 });
 
+// Feature 011: intent evaluations and decisions. An evaluation records the assessment and the proposed action
+// (two success events); deciding records one.
+let intentSeq = 0;
+const intentAccount = (f: IdentityFixture) => {
+  const id = `acc-intent-cov-${++intentSeq}`;
+  const at = f.clock.now.toISOString();
+  f.db.raw
+    .prepare(
+      "INSERT INTO account (id, name, name_normalised, created_at, updated_at) VALUES (?,?,?,?,?)",
+    )
+    .run(id, `Synthetic ${id}`, `synthetic ${id}`, at, at);
+  return id;
+};
+DRIVERS["POST /api/v1/accounts/:id/intent/evaluations"] = async (f) => ({
+  url: `/api/v1/accounts/${intentAccount(f)}/intent/evaluations`,
+  payload: {},
+  forbiddenRole: "read_only_executive",
+  successEvents: 2,
+});
+DRIVERS["POST /api/v1/intent/evaluations"] = async (f) => {
+  intentAccount(f);
+  return { url: "/api/v1/intent/evaluations", payload: {} };
+};
+DRIVERS["POST /api/v1/next-best-actions/:id/decisions"] = async (f) => {
+  const accountId = intentAccount(f);
+  const r = await f.intent.evaluator.evaluate(accountId, {
+    trigger: "request",
+    actor: { userId: null, actorType: "system", correlationId: null },
+    now: f.clock.now,
+  });
+  return {
+    url: `/api/v1/next-best-actions/${r.actionId}/decisions`,
+    payload: { decision: "reject", reasonCode: "not_a_fit" },
+    forbiddenRole: "read_only_executive",
+  };
+};
+
 const EXEMPT: Record<string, string> = {
   // Feature 009: runs the content checks and stores nothing, so it writes no success event; a refusal is audited.
   "POST /api/v1/content-checks": "stores nothing",

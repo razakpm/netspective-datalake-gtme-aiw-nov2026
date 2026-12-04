@@ -7,6 +7,8 @@ import {
   type ContentModelInput,
   type ReplyModelInput,
   ReplyModelInputSchema,
+  IntentModelInputSchema,
+  type IntentModelInput,
   type WorkshopModelInput,
   promptText,
   exportJsonSchemas,
@@ -63,6 +65,8 @@ export interface ModelInput {
   reply?: ReplyModelInput | undefined;
   /** Feature 010: the usable claims, as id and text, for a reply draft. */
   replyClaims?: { id: string; text: string }[] | undefined;
+  /** Feature 011: the rule-built assessment, the allowed and removed actions, targets and evidence records. */
+  intent?: IntentModelInput | undefined;
   /** Our own configuration values: allowed keys. Placed in the instruction channel, never in data. */
   reference: {
     signalTypeKeys: string[];
@@ -85,6 +89,7 @@ const ALLOWED_KEYS = new Set([
   "content",
   "reply",
   "replyClaims",
+  "intent",
 ]);
 
 /** Build the model input; a field outside the allow-list is refused (research R-06, spec FR-020). */
@@ -99,6 +104,7 @@ export function buildModelInput(
     | "content"
     | "reply"
     | "replyClaims"
+    | "intent"
   > & {
     statement?: string;
     recommendation?: OfferRecommendationInput;
@@ -108,6 +114,7 @@ export function buildModelInput(
     content?: ContentModelInput;
     reply?: ReplyModelInput;
     replyClaims?: { id: string; text: string }[];
+    intent?: IntentModelInput;
   },
 ): ModelInput {
   for (const key of Object.keys(input)) {
@@ -136,6 +143,10 @@ export function buildModelInput(
   const reply =
     input.reply === undefined ? undefined : ReplyModelInputSchema.safeParse(input.reply);
   if (reply && !reply.success) throw new Error('model input field "reply" is not allowed');
+  // The intent block (feature 011): identifiers, codes and approved evidence texts; no address or name.
+  const intent =
+    input.intent === undefined ? undefined : IntentModelInputSchema.safeParse(input.intent);
+  if (intent && !intent.success) throw new Error('model input field "intent" is not allowed');
   for (const c of input.replyClaims ?? []) {
     if (Object.keys(c).some((k) => k !== "id" && k !== "text"))
       throw new Error('model input field "replyClaims" is not allowed');
@@ -152,6 +163,7 @@ export function buildModelInput(
     content: content?.data,
     reply: reply?.data,
     replyClaims: input.replyClaims,
+    intent: intent?.data,
     reference: input.reference,
   };
 }
@@ -326,6 +338,17 @@ export class LlmGateway {
     }
     for (const c of input.replyClaims ?? [])
       out.push({ id: c.id, label: "usable claim", text: NEUTRALISE(c.text) });
+    if (input.intent) {
+      const { evidence, ...rest } = input.intent;
+      out.push({ id: "intent", label: "intent", text: NEUTRALISE(JSON.stringify(rest)) });
+      // The block id is the evidence kind and id, so the model can cite it as { kind, id }.
+      for (const e of evidence)
+        out.push({
+          id: `${e.kind}:${e.id}`,
+          label: `evidence ${e.kind}`,
+          text: NEUTRALISE(e.text),
+        });
+    }
     return out;
   }
 

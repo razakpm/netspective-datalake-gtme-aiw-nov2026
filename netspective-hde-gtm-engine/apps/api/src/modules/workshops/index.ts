@@ -55,3 +55,4 @@ export {
   type WorkshopForQualification,
 } from "./qualification-read.js";
 export { workshopFacts, noShowsSince } from "./engagement-read.js";
+export { accountWorkshops } from "./intent-read.js";

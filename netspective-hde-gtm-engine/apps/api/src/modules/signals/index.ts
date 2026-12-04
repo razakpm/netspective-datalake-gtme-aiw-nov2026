@@ -20,3 +20,9 @@ export {
 export { resolveAccountScope } from "./repository.js";
 export { registerSignalRoutes, type SignalRouteDeps } from "./routes.js";
 export { signalsByIds, type SignalForContent } from "./content-read.js";
+export {
+  accountSignalFacts,
+  openContradictions,
+  accountOfSignal,
+  type IntentSignalFact,
+} from "./intent-read.js";
