@@ -35,3 +35,8 @@ export {
 } from "./assistant.js";
 export { registerQualificationRoutes, type QualificationRouteDeps } from "./routes.js";
 export { qualificationFacts } from "./engagement-read.js";
+export {
+  accountQualification,
+  accountOfScopeRequest,
+  type IntentQualificationFacts,
+} from "./intent-read.js";

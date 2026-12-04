@@ -34,3 +34,5 @@ export * from "./webhooks/index.js";
 export * from "./replies/index.js";
 export * from "./engagement/index.js";
 export * from "./events/feature010.js";
+export * from "./intent/index.js";
+export * from "./events/feature011.js";

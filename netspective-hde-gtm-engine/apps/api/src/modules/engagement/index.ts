@@ -45,3 +45,8 @@ export { ExtractService } from "./extracts.js";
 export { DraftService, REPLY_SEND_QUEUE, type DraftDeps } from "./drafts.js";
 export { registerDraftRoutes, type DraftRouteDeps } from "./routes-drafts.js";
 export { EngagementRetention, RETENTION_QUEUE } from "./retention.js";
+export {
+  accountEngagementFacts,
+  accountOfReply,
+  type IntentEngagementFacts,
+} from "./intent-read.js";

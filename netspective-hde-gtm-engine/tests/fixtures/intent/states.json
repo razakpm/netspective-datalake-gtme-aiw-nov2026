@@ -1,0 +1,1952 @@
+{
+  "_note": "Synthetic only. Typed IntentState per account; see README.md.",
+  "now": "2026-12-04T09:00:00.000Z",
+  "states": {
+    "northvale-hie": {
+      "accountId": "northvale-hie",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp1",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp1": "strong"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-northvale-hie"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [
+          {
+            "kind": "hypothesis",
+            "id": "h-nv-1"
+          }
+        ],
+        "currentApprovedSignals": [
+          {
+            "kind": "signal",
+            "id": "s-nv-1"
+          },
+          {
+            "kind": "signal",
+            "id": "s-nv-2"
+          }
+        ],
+        "newestSupportAt": "2026-11-20T00:00:00.000Z",
+        "category": "sender_onboarding_friction"
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-nv-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "interop_lead",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": null,
+        "open": false,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-northvale-hie-1"
+    },
+    "summitcare-health": {
+      "accountId": "summitcare-health",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp2",
+        "fit": "possible",
+        "onHold": false,
+        "byIcp": {
+          "icp2": "possible"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-summitcare-health"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [],
+        "currentApprovedSignals": [],
+        "newestSupportAt": null,
+        "category": null
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-sc-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": null,
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": null,
+        "open": false,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": "2026-11-28T00:00:00.000Z",
+        "refs": [
+          {
+            "kind": "engagement_event",
+            "id": "e-sc-1"
+          }
+        ]
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-summitcare-health-1"
+    },
+    "helixbio": {
+      "accountId": "helixbio",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": null,
+        "fit": "excluded",
+        "onHold": false,
+        "byIcp": {
+          "icp1": "excluded",
+          "icp2": "excluded"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-helixbio"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [],
+        "currentApprovedSignals": [],
+        "newestSupportAt": null,
+        "category": null
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-hx-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "cio",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        }
+      ],
+      "qualification": {
+        "id": null,
+        "open": false,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-helixbio-1"
+    },
+    "metro-health-partners": {
+      "accountId": "metro-health-partners",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp1",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp1": "strong"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-metro-health-partners"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [
+          {
+            "kind": "qualification_fact",
+            "id": "qf-mh-problem"
+          }
+        ],
+        "buyerConfirmedNewestAt": "2026-11-01T00:00:00.000Z",
+        "supportedHypotheses": [
+          {
+            "kind": "hypothesis",
+            "id": "h-mh-1"
+          }
+        ],
+        "currentApprovedSignals": [
+          {
+            "kind": "signal",
+            "id": "s-mh-1"
+          }
+        ],
+        "newestSupportAt": "2026-11-01T00:00:00.000Z",
+        "category": "sender_onboarding_friction"
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-mh-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "interop_lead",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": "q-mh",
+        "open": true,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": [
+          {
+            "kind": "evaluation",
+            "id": "ev-mh-1"
+          }
+        ]
+      },
+      "workshops": {
+        "held": 1,
+        "booked": 0,
+        "refs": [
+          {
+            "kind": "workshop",
+            "id": "w-mh-1"
+          }
+        ]
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-metro-health-partners-1"
+    },
+    "coastal-hie": {
+      "accountId": "coastal-hie",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp1",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp1": "strong"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-coastal-hie"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [
+          {
+            "kind": "qualification_fact",
+            "id": "qf-mh-problem"
+          }
+        ],
+        "buyerConfirmedNewestAt": "2026-11-01T00:00:00.000Z",
+        "supportedHypotheses": [
+          {
+            "kind": "hypothesis",
+            "id": "h-mh-1"
+          }
+        ],
+        "currentApprovedSignals": [
+          {
+            "kind": "signal",
+            "id": "s-mh-1"
+          }
+        ],
+        "newestSupportAt": "2026-11-01T00:00:00.000Z",
+        "category": "sender_onboarding_friction"
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-mh-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "interop_lead",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": "q-co",
+        "open": true,
+        "sqlMet": true,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": [
+          {
+            "kind": "evaluation",
+            "id": "ev-co-1"
+          }
+        ]
+      },
+      "workshops": {
+        "held": 1,
+        "booked": 0,
+        "refs": [
+          {
+            "kind": "workshop",
+            "id": "w-mh-1"
+          }
+        ]
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": null,
+      "rejections": [],
+      "inputsHash": "hash-coastal-hie-1"
+    },
+    "lakeshore-hie": {
+      "accountId": "lakeshore-hie",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp1",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp1": "strong"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-northvale-hie"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [
+          {
+            "kind": "hypothesis",
+            "id": "h-nv-1"
+          }
+        ],
+        "currentApprovedSignals": [
+          {
+            "kind": "signal",
+            "id": "s-nv-1"
+          },
+          {
+            "kind": "signal",
+            "id": "s-nv-2"
+          }
+        ],
+        "newestSupportAt": "2026-11-20T00:00:00.000Z",
+        "category": "sender_onboarding_friction"
+      },
+      "contradictions": [
+        {
+          "kind": "signal",
+          "id": "s-lk-contra"
+        }
+      ],
+      "contacts": [
+        {
+          "id": "c-nv-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "interop_lead",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": null,
+        "open": false,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-lakeshore-hie-1"
+    },
+    "riverbend-health": {
+      "accountId": "riverbend-health",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp2",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp2": "strong"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-riverbend-health"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [
+          {
+            "kind": "hypothesis",
+            "id": "h-rb-1"
+          }
+        ],
+        "currentApprovedSignals": [
+          {
+            "kind": "signal",
+            "id": "s-rb-1"
+          }
+        ],
+        "newestSupportAt": "2026-11-25T00:00:00.000Z",
+        "category": "pilot_input_traceability"
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-rb-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "pilot_owner",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": null,
+        "open": false,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-riverbend-health-1"
+    },
+    "scenario-g-offer6-full": {
+      "accountId": "riverbend-health",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp2",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp2": "strong"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-riverbend-health"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [
+          {
+            "kind": "hypothesis",
+            "id": "h-rb-1"
+          }
+        ],
+        "currentApprovedSignals": [
+          {
+            "kind": "signal",
+            "id": "s-rb-1"
+          }
+        ],
+        "newestSupportAt": "2026-11-25T00:00:00.000Z",
+        "category": "pilot_input_traceability"
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-rb-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "pilot_owner",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "exhausted",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": null,
+        "open": false,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-riverbend-health-1"
+    },
+    "offer6-no-limit": {
+      "accountId": "riverbend-health",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp2",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp2": "strong"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-riverbend-health"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [
+          {
+            "kind": "hypothesis",
+            "id": "h-rb-1"
+          }
+        ],
+        "currentApprovedSignals": [
+          {
+            "kind": "signal",
+            "id": "s-rb-1"
+          }
+        ],
+        "newestSupportAt": "2026-11-25T00:00:00.000Z",
+        "category": "pilot_input_traceability"
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-rb-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "pilot_owner",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "no_limit_set",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": null,
+        "open": false,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-riverbend-health-1"
+    },
+    "suppressed-contact": {
+      "accountId": "northvale-hie",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp1",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp1": "strong"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-northvale-hie"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [
+          {
+            "kind": "hypothesis",
+            "id": "h-nv-1"
+          }
+        ],
+        "currentApprovedSignals": [
+          {
+            "kind": "signal",
+            "id": "s-nv-1"
+          },
+          {
+            "kind": "signal",
+            "id": "s-nv-2"
+          }
+        ],
+        "newestSupportAt": "2026-11-20T00:00:00.000Z",
+        "category": "sender_onboarding_friction"
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-nv-1",
+          "contactable": false,
+          "blockedBy": "suppressed",
+          "buyerRole": "interop_lead",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": "q-nv",
+        "open": true,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-northvale-hie-1"
+    },
+    "unknown-fit": {
+      "accountId": "unknown-fit-account",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": null,
+        "fit": "unknown",
+        "onHold": false,
+        "byIcp": {},
+        "refs": []
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [],
+        "currentApprovedSignals": [],
+        "newestSupportAt": null,
+        "category": null
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-uk-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": null,
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": null,
+        "open": false,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-unknown-fit-account-1"
+    },
+    "low-band-icp1": {
+      "accountId": "northvale-hie",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp1",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp1": "strong"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-northvale-hie"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [],
+        "currentApprovedSignals": [],
+        "newestSupportAt": null,
+        "category": "sender_onboarding_friction"
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-nv-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "interop_lead",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": null,
+        "open": false,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-northvale-hie-1"
+    },
+    "sql-not-met": {
+      "accountId": "metro-health-partners",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp1",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp1": "strong"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-metro-health-partners"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [
+          {
+            "kind": "qualification_fact",
+            "id": "qf-mh-problem"
+          }
+        ],
+        "buyerConfirmedNewestAt": "2026-11-01T00:00:00.000Z",
+        "supportedHypotheses": [
+          {
+            "kind": "hypothesis",
+            "id": "h-mh-1"
+          }
+        ],
+        "currentApprovedSignals": [
+          {
+            "kind": "signal",
+            "id": "s-mh-1"
+          }
+        ],
+        "newestSupportAt": "2026-11-01T00:00:00.000Z",
+        "category": "sender_onboarding_friction"
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-mh-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "interop_lead",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": "q-mh",
+        "open": true,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": [
+          {
+            "kind": "evaluation",
+            "id": "ev-mh-1"
+          }
+        ]
+      },
+      "workshops": {
+        "held": 1,
+        "booked": 0,
+        "refs": [
+          {
+            "kind": "workshop",
+            "id": "w-mh-1"
+          }
+        ]
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-metro-health-partners-1"
+    },
+    "sql-met": {
+      "accountId": "coastal-hie",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp1",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp1": "strong"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-coastal-hie"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [
+          {
+            "kind": "qualification_fact",
+            "id": "qf-mh-problem"
+          }
+        ],
+        "buyerConfirmedNewestAt": "2026-11-01T00:00:00.000Z",
+        "supportedHypotheses": [
+          {
+            "kind": "hypothesis",
+            "id": "h-mh-1"
+          }
+        ],
+        "currentApprovedSignals": [
+          {
+            "kind": "signal",
+            "id": "s-mh-1"
+          }
+        ],
+        "newestSupportAt": "2026-11-01T00:00:00.000Z",
+        "category": "sender_onboarding_friction"
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-mh-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "interop_lead",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": "q-co",
+        "open": true,
+        "sqlMet": true,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": [
+          {
+            "kind": "evaluation",
+            "id": "ev-co-1"
+          }
+        ]
+      },
+      "workshops": {
+        "held": 1,
+        "booked": 0,
+        "refs": [
+          {
+            "kind": "workshop",
+            "id": "w-mh-1"
+          }
+        ]
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": null,
+      "rejections": [],
+      "inputsHash": "hash-coastal-hie-1"
+    },
+    "recent-rejection": {
+      "accountId": "northvale-hie",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp1",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp1": "strong"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-northvale-hie"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [
+          {
+            "kind": "hypothesis",
+            "id": "h-nv-1"
+          }
+        ],
+        "currentApprovedSignals": [
+          {
+            "kind": "signal",
+            "id": "s-nv-1"
+          },
+          {
+            "kind": "signal",
+            "id": "s-nv-2"
+          }
+        ],
+        "newestSupportAt": "2026-11-20T00:00:00.000Z",
+        "category": "sender_onboarding_friction"
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-nv-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "interop_lead",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": null,
+        "open": false,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [
+        {
+          "action": "invite_offer_1",
+          "rejectedAt": "2026-11-29T09:00:00.000Z",
+          "inputsHash": "hash-northvale-hie-1",
+          "reasonCode": "wrong_timing"
+        }
+      ],
+      "inputsHash": "hash-northvale-hie-1"
+    },
+    "both-icps": {
+      "accountId": "northvale-hie",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp1",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp1": "strong",
+          "icp2": "possible"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-northvale-hie"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [
+          {
+            "kind": "hypothesis",
+            "id": "h-nv-1"
+          }
+        ],
+        "currentApprovedSignals": [
+          {
+            "kind": "signal",
+            "id": "s-nv-1"
+          },
+          {
+            "kind": "signal",
+            "id": "s-nv-2"
+          }
+        ],
+        "newestSupportAt": "2026-11-20T00:00:00.000Z",
+        "category": "sender_onboarding_friction"
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-nv-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "interop_lead",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": null,
+        "open": false,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-northvale-hie-1"
+    },
+    "medtech-on-hold": {
+      "accountId": "medtech-on-hold-account",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp2",
+        "fit": "possible",
+        "onHold": true,
+        "byIcp": {
+          "icp2": "possible"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-medtech-on-hold-account"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [],
+        "currentApprovedSignals": [],
+        "newestSupportAt": null,
+        "category": null
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-mt-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": null,
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": null,
+        "open": false,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-medtech-on-hold-account-1"
+    },
+    "contradictory-signal": {
+      "accountId": "northvale-hie",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp1",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp1": "strong"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-northvale-hie"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [
+          {
+            "kind": "hypothesis",
+            "id": "h-nv-1"
+          }
+        ],
+        "currentApprovedSignals": [
+          {
+            "kind": "signal",
+            "id": "s-nv-1"
+          },
+          {
+            "kind": "signal",
+            "id": "s-nv-2"
+          }
+        ],
+        "newestSupportAt": "2026-11-20T00:00:00.000Z",
+        "category": "sender_onboarding_friction"
+      },
+      "contradictions": [
+        {
+          "kind": "signal",
+          "id": "s-nv-contra"
+        }
+      ],
+      "contacts": [
+        {
+          "id": "c-nv-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "interop_lead",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": null,
+        "open": false,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-northvale-hie-1"
+    },
+    "workshop-no-show": {
+      "accountId": "northvale-hie",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp1",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp1": "strong"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-northvale-hie"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [
+          {
+            "kind": "hypothesis",
+            "id": "h-nv-1"
+          }
+        ],
+        "currentApprovedSignals": [
+          {
+            "kind": "signal",
+            "id": "s-nv-1"
+          },
+          {
+            "kind": "signal",
+            "id": "s-nv-2"
+          }
+        ],
+        "newestSupportAt": "2026-11-20T00:00:00.000Z",
+        "category": "sender_onboarding_friction"
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-nv-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "interop_lead",
+          "pendingOptOut": false
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": null,
+        "open": false,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-northvale-hie-1"
+    },
+    "pending-opt-out": {
+      "accountId": "northvale-hie",
+      "now": "2026-12-04T09:00:00.000Z",
+      "icp": {
+        "key": "icp1",
+        "fit": "strong",
+        "onHold": false,
+        "byIcp": {
+          "icp1": "strong"
+        },
+        "refs": [
+          {
+            "kind": "icp_assessment",
+            "id": "icp-northvale-hie"
+          }
+        ]
+      },
+      "accountSuppressed": false,
+      "problem": {
+        "buyerConfirmed": [],
+        "buyerConfirmedNewestAt": null,
+        "supportedHypotheses": [
+          {
+            "kind": "hypothesis",
+            "id": "h-nv-1"
+          }
+        ],
+        "currentApprovedSignals": [
+          {
+            "kind": "signal",
+            "id": "s-nv-1"
+          },
+          {
+            "kind": "signal",
+            "id": "s-nv-2"
+          }
+        ],
+        "newestSupportAt": "2026-11-20T00:00:00.000Z",
+        "category": "sender_onboarding_friction"
+      },
+      "contradictions": [],
+      "contacts": [
+        {
+          "id": "c-nv-1",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": "interop_lead",
+          "pendingOptOut": false
+        },
+        {
+          "id": "c-nv-2",
+          "contactable": true,
+          "blockedBy": null,
+          "buyerRole": null,
+          "pendingOptOut": true
+        }
+      ],
+      "offers": [
+        {
+          "action": "invite_offer_1",
+          "offerKey": "sender-onboarding-friction-map",
+          "offerId": "off-1",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        },
+        {
+          "action": "invite_offer_6",
+          "offerKey": "pilot-input-trace-workshop",
+          "offerId": "off-6",
+          "inForce": true,
+          "capacity": "room",
+          "routed": false
+        },
+        {
+          "action": "offer_offer_5",
+          "offerKey": "ccda-to-fhir-mapping-decision-register",
+          "offerId": "off-5",
+          "inForce": true,
+          "capacity": "room",
+          "routed": true
+        }
+      ],
+      "qualification": {
+        "id": null,
+        "open": false,
+        "sqlMet": false,
+        "scopeRequested": false,
+        "latestOutcome": null,
+        "refs": []
+      },
+      "workshops": {
+        "held": 0,
+        "booked": 0,
+        "refs": []
+      },
+      "engagement": {
+        "interestedReplyAt": null,
+        "lastEngagementAt": null,
+        "refs": []
+      },
+      "missingStakeholderRole": "economic_buyer",
+      "rejections": [],
+      "inputsHash": "hash-northvale-hie-1"
+    }
+  }
+}

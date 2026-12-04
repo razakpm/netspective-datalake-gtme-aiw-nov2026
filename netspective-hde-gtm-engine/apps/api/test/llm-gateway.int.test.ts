@@ -444,6 +444,7 @@ describe("model input allow-list", () => {
     expect(Object.keys(built).sort()).toEqual([
       "account",
       "content",
+      "intent",
       "notes",
       "qualification",
       "recommendation",
@@ -474,6 +475,8 @@ describe("model input allow-list", () => {
           contactEmail: "a@b.example",
         },
       },
+      // Feature 011: the intent block is strict too; an address anywhere in it is refused.
+      { intent: { assessmentId: "as1", allowed: ["do_nothing"], contactEmail: "a@b.example" } },
     ]) {
       expect(() =>
         buildModelInput({

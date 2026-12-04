@@ -566,4 +566,16 @@ export const COLUMN_CLASSIFICATION: ClassificationRegistry = {
   reply_send: som(
     "id, draft_id, version_no, attempt_no, outcome, provider, provider_message_id, thread_ref, error_code, started_at, finished_at",
   ),
+  // Feature 011: identifiers, codes, references and short rationales only (none PHI, none business contact).
+  intent_assessment: som(
+    "id, account_id, version_no, dimensions_json, confidence, buying_stage, score, rationale, rules_version, inputs_hash, trigger, created_at",
+  ),
+  next_best_action: som(
+    "id, account_id, assessment_id, action, target_kind, target_id, reason, why_json, evidence_refs_json, contradicting_refs_json, urgency, confidence, owner_role, approval, review_at, alternatives_json, allowed_json, assisted, ai_invocation_id, model, prompt_version, fallback_reason, state, snoozed_until, superseded_by, superseded_reason, no_longer_allowed_rule, inputs_changed_at, rules_version, created_at, updated_at",
+  ),
+  nba_decision: som(
+    "id, action_id, decision, reason_code, notes, owner_user_id, owner_role, due_on, snoozed_until, decided_by, decided_at",
+  ),
+  intent_cursor: som("name, last_occurred_at, last_event_id, updated_at"),
+  intent_pending: som("account_id, first_seen_at, last_seen_at, reasons_json"),
 };

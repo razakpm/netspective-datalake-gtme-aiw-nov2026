@@ -253,6 +253,16 @@ const EnvSchema = z.object({
   REPLY_BODY_RETENTION_DAYS: int(90, 1, 3650),
   WEBHOOK_RAW_RETENTION_DAYS: int(90, 1, 3650),
   ENGAGEMENT_PROJECT_EVERY_SECONDS: int(60, 5, 86_400),
+  // Feature 011 (hypotheses, open question #60): intent assessment and next best action.
+  INTENT_AI: z.enum(["on", "off"]).default("off"),
+  // Falls back to CONTENT_AI_CAP, then the workshop cap, then INTERPRETATION_COST_CAP.
+  INTENT_AI_CAP: amount.optional(),
+  INTENT_WATCH_EVERY_SECONDS: int(30, 5, 3600),
+  INTENT_BATCH_SECONDS: int(10, 0, 600),
+  INTENT_NIGHTLY_AT: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+    .default("02:00"),
 });
 
 type Env = z.infer<typeof EnvSchema>;
@@ -393,6 +403,15 @@ export interface AppConfig {
     matchWindowDays: number;
     bodyRetentionDays: number;
     projectEverySeconds: number;
+  };
+  /** Feature 011 intent assessment and next best action (hypotheses, open question #60). */
+  intent: {
+    ai: boolean;
+    aiCapMicros: number;
+    watchEverySeconds: number;
+    batchSeconds: number;
+    /** HH:MM, business time. */
+    nightlyAt: string;
   };
   /** Feature 007 calendar. The Google credentials are present only with the google provider. */
   calendar: {
@@ -762,6 +781,18 @@ export function loadConfig(source: Record<string, string | undefined> = process.
       matchWindowDays: env.REPLY_MATCH_WINDOW_DAYS,
       bodyRetentionDays: env.REPLY_BODY_RETENTION_DAYS,
       projectEverySeconds: env.ENGAGEMENT_PROJECT_EVERY_SECONDS,
+    },
+    intent: {
+      ai: env.INTENT_AI === "on",
+      aiCapMicros: toMicros(
+        env.INTENT_AI_CAP ??
+          env.CONTENT_AI_CAP ??
+          env.WORKSHOP_AI_CAP ??
+          env.INTERPRETATION_COST_CAP,
+      ),
+      watchEverySeconds: env.INTENT_WATCH_EVERY_SECONDS,
+      batchSeconds: env.INTENT_BATCH_SECONDS,
+      nightlyAt: env.INTENT_NIGHTLY_AT,
     },
     calendar: {
       provider: env.CALENDAR_PROVIDER,

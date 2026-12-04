@@ -22,3 +22,4 @@ export {
 } from "./repository.js";
 export type { ReviewItemRow } from "./review.js";
 export { accountFacts, type AccountFacts } from "./content-read.js";
+export { listActiveAccountIds } from "./intent-read.js";

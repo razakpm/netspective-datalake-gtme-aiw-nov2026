@@ -9,6 +9,8 @@ import { registerResearchHandlers } from "./worker/research-handlers.js";
 import { registerWorkshopHandlers } from "./worker/workshop-handlers.js";
 import { registerCampaignHandlers } from "./worker/campaign-handlers.js";
 import { registerEngagementHandlers } from "./worker/engagement-handlers.js";
+import { registerIntentHandlers } from "./worker/intent-handlers.js";
+import { nightlyDue } from "./modules/intent/index.js";
 
 // Entry point. One codebase runs the HTTP role, the worker role, or both: `--role http|worker|both`
 // overrides APP_ROLE (spec FR-023, task T078). Persistence is SQLite for the first version (ADR-015);
@@ -59,6 +61,7 @@ async function main(): Promise<void> {
     registerWorkshopHandlers(registry, { retention: services.workshops.retention });
     registerCampaignHandlers(registry, { send: services.campaigns.send });
     registerEngagementHandlers(registry, { stack: services.replies });
+    registerIntentHandlers(registry, { stack: services.intent });
     worker = new Worker({ service: services.jobs, registry, logger });
     worker.start();
     // Recurring jobs: the research schedule tick (hourly) and the hypothesis staleness check (daily).
@@ -80,6 +83,15 @@ async function main(): Promise<void> {
           },
           // Feature 010: remove webhook bodies and reply text after 90 days (decided 2026-12-03).
           { name: "engagement.retention", queue: "engagement.retention", everySeconds: 86_400 },
+          // Feature 011: re-evaluate accounts after relevant events (batched), and the nightly run.
+          {
+            name: "intent.watch",
+            queue: "intent.watch",
+            everySeconds: config.intent.watchEverySeconds,
+          },
+          ...(nightlyDue(config.intent.nightlyAt)
+            ? [{ name: "intent.nightly", queue: "intent.nightly", everySeconds: 86_400 }]
+            : []),
           ...(config.workshops.retentionJobEnabled
             ? [
                 {

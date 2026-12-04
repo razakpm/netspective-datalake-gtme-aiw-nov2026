@@ -176,6 +176,8 @@ describe("registry and JSON Schema export", () => {
       "account-research-summary",
       "claim-review",
       "content-draft",
+      "intent-assessment",
+      "next-best-action",
       "offer-recommendation-explain",
       "problem-interpretation",
       "qualification-assessment",

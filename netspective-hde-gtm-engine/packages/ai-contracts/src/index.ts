@@ -7,3 +7,4 @@ export * from "./workshop.js";
 export * from "./qualification.js";
 export * from "./content.js";
 export * from "./replies.js";
+export * from "./intent.js";

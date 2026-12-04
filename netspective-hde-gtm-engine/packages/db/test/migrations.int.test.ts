@@ -58,6 +58,7 @@ describe("migrations", () => {
       "0030_webhooks.sql",
       "0031_engagement_events.sql",
       "0032_replies.sql",
+      "0033_intent.sql",
     ]);
     expect(migrate(db)).toEqual([]);
     const tables = (
@@ -167,6 +168,8 @@ describe("reference seed", () => {
         "replies.read",
         "replies.triage",
         "buyer_statements.confirm",
+        "intent.read",
+        "intent.decide",
       ].sort(),
     );
     expect(byRole["read_only_executive"]).toEqual(
@@ -189,9 +192,10 @@ describe("reference seed", () => {
         "campaigns.read",
         "engagement.read",
         "replies.read",
+        "intent.read",
       ].sort(),
     );
-    expect(byRole["administrator"]).toHaveLength(78);
+    expect(byRole["administrator"]).toHaveLength(81);
     expect(byRole["campaign_approver"]).toEqual(
       [
         "claims.approve",

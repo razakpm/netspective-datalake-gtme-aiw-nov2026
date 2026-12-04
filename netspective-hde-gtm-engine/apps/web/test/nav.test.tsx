@@ -95,4 +95,13 @@ describe("no access page", () => {
       "/admin/webhooks",
     );
   });
+
+  it("shows Next best actions only with intent.read (feature 011)", () => {
+    expect(visibleNavItems(["intent.read"]).map((i) => i.label)).toEqual(["Next best actions"]);
+    expect(visibleNavItems(["intent.decide"]).map((i) => i.label)).toEqual([]);
+    render(<Nav permissions={["intent.read"]} />);
+    expect(screen.getByRole("link", { name: "Next best actions" }).getAttribute("href")).toBe(
+      "/next-best-actions",
+    );
+  });
 });

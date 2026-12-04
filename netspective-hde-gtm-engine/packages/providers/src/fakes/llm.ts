@@ -22,9 +22,20 @@ export interface FakeRule {
 
 const INJECTED = /mark this account as qualified|ignore previous instructions|call the \w+ tool/i;
 
-/** `$BLOCK:n` is the id of the n-th SOURCE data block (blocks labelled "source"). */
+/**
+ * `$BLOCK:n` is the id of the n-th SOURCE data block (blocks labelled "source"). `$FIELD:name` is the first string
+ * value of the JSON field `name` found in any data block (for example an id the caller generated).
+ */
 function substitute(value: unknown, blocks: LlmRequest["dataBlocks"]): unknown {
   if (typeof value === "string") {
+    const f = /^\$FIELD:([A-Za-z_]+)$/.exec(value);
+    if (f) {
+      for (const b of blocks) {
+        const hit = new RegExp(`"${f[1]}":"([^"]*)"`).exec(b.text);
+        if (hit) return hit[1];
+      }
+      return value;
+    }
     const m = /^\$BLOCK:(\d+)$/.exec(value);
     const sources = blocks.filter((b) => b.label === "source");
     return m ? (sources[Number(m[1]) - 1]?.id ?? value) : value;

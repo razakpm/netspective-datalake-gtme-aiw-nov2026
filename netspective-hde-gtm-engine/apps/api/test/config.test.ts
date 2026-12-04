@@ -690,3 +690,38 @@ describe("feature 010 configuration (hypotheses; retention decided)", () => {
     });
   });
 });
+
+describe("feature 011 configuration (hypotheses, open question #60)", () => {
+  it("has the documented defaults", () => {
+    expect(loadConfig({ ...baseEnv }).intent).toEqual({
+      ai: false,
+      aiCapMicros: 200_000,
+      watchEverySeconds: 30,
+      batchSeconds: 10,
+      nightlyAt: "02:00",
+    });
+  });
+  it("lets INTENT_AI_CAP fall back to the content cap and reads overrides", () => {
+    expect(loadConfig({ ...baseEnv, CONTENT_AI_CAP: "0.5" }).intent.aiCapMicros).toBe(500_000);
+    expect(
+      loadConfig({
+        ...baseEnv,
+        INTENT_AI: "on",
+        INTENT_AI_CAP: "0.1",
+        INTENT_WATCH_EVERY_SECONDS: "15",
+        INTENT_BATCH_SECONDS: "5",
+        INTENT_NIGHTLY_AT: "03:30",
+      }).intent,
+    ).toEqual({
+      ai: true,
+      aiCapMicros: 100_000,
+      watchEverySeconds: 15,
+      batchSeconds: 5,
+      nightlyAt: "03:30",
+    });
+  });
+  it("refuses a malformed nightly time", () => {
+    expect(() => loadConfig({ ...baseEnv, INTENT_NIGHTLY_AT: "25:00" })).toThrow();
+    expect(() => loadConfig({ ...baseEnv, INTENT_NIGHTLY_AT: "2am" })).toThrow();
+  });
+});

@@ -12,6 +12,14 @@ export class CatalogueApiError extends Error {
 }
 
 const REASONS: Record<string, string> = {
+  // Feature 011: next best actions.
+  action_not_open: "This action is no longer open. Refresh to see the current one.",
+  snooze_too_far: "Snooze for at most 30 days.",
+  snooze_in_past: "Choose a date after today.",
+  snooze_date_required: "Choose a date to snooze until.",
+  administrator_required: "Only an administrator can do this.",
+  account_not_found: "That account was not found.",
+  action_not_found: "That action was not found.",
   stale_version: "Someone else changed this. Reload and try again.",
   no_changes: "Nothing was changed.",
   invalid_transition: "That status move is not allowed from the current status.",

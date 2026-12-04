@@ -50,6 +50,8 @@ import {
   registerWebhookRoutes,
 } from "../src/modules/engagement/index.js";
 import { buildRepliesStack, type RepliesStack } from "../src/replies-stack.js";
+import { buildIntentStack, type IntentStack } from "../src/intent-stack.js";
+import { registerIntentRoutes } from "../src/modules/intent/index.js";
 import { FakeCertificates } from "@gtm/providers";
 import { FakeEmail } from "@gtm/providers";
 import { registerOpportunityRoutes } from "../src/modules/opportunities/index.js";
@@ -67,6 +69,8 @@ export const QUARANTINE_KEY = "quarantine-test-key-0123456789abcdef-not-real";
 export interface FixtureOptions {
   /** Feature 010: switch the Reply Agent off (it is on in the fixture by default). */
   replyAi?: boolean;
+  /** Feature 011: switch the GTM Reasoning Agent on (off by default, as in production). */
+  intentAi?: boolean;
   /** Entry points that hold content for review instead of rejecting it. */
   quarantineEntryPoints?: string[];
   /** Fake-model scenario for the research stack (default northvale). */
@@ -99,6 +103,8 @@ export interface IdentityFixture extends TestServer {
   /** The fake email provider every test sends through. */
   email: FakeEmail;
   replies: RepliesStack;
+  /** Feature 011: the intent stack (assistant off unless `intentAi`; scripted through `workshopRules`). */
+  intent: IntentStack;
   certificates: FakeCertificates;
   calendar: FakeCalendar;
   /** Push scripted answers for the workshop model calls here. */
@@ -248,6 +254,17 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
     signals,
     email,
     ai: options.replyAi ?? true,
+    now: () => clock.now,
+  });
+  const intent = buildIntentStack({
+    db,
+    config,
+    routing,
+    capacity: catalogue.capacity,
+    hypotheses: research.hypotheses,
+    gateway: workshopGateway,
+    notifier,
+    ai: options.intentAi ?? false,
     now: () => clock.now,
   });
   const server = await buildTestServer({
@@ -404,6 +421,13 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
         authz,
         now: () => clock.now,
       });
+      registerIntentRoutes(app, {
+        db,
+        actions: intent.actions,
+        requests: intent.requests,
+        authz,
+        now: () => clock.now,
+      });
       // Last: its audit-coverage driver sends a campaign message, which must not affect earlier drivers.
       registerHistoryRoutes(app, {
         history: replies.history,
@@ -448,6 +472,7 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
     campaigns,
     email,
     replies,
+    intent,
     certificates,
     calendar,
     workshopRules,

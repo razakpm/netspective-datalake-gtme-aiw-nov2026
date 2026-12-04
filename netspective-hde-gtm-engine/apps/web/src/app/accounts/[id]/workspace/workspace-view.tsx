@@ -24,6 +24,8 @@ import { browserSignalsApi, type SignalSummary } from "../../../../lib/signals-a
 import type { RecommendationsApi } from "../../../../lib/recommendations-api.js";
 import type { EngagementApi } from "../../../../lib/engagement-api.js";
 import { EngagementPanel } from "./engagement-panel.js";
+import { IntentPanel } from "./intent-panel.js";
+import type { IntentApi } from "../../../../lib/intent-api.js";
 import { RecommendationPanel } from "./recommendation-panel.js";
 
 // Target Account Workspace v1 (task T060; spec FR-041): profile, ICP, signals, hypotheses with evidence
@@ -76,12 +78,14 @@ export function WorkspaceView({
   api = browserWorkspaceApi,
   recommendationsApi,
   engagementApi,
+  intentApi,
 }: {
   accountId: string;
   permissions: readonly string[];
   api?: WorkspaceApi;
   recommendationsApi?: RecommendationsApi;
   engagementApi?: EngagementApi;
+  intentApi?: IntentApi;
 }) {
   const can = (p: string) => permissions.includes(p);
   const [profile, setProfile] = useState<AccountProfile | null>(null);
@@ -312,6 +316,13 @@ export function WorkspaceView({
       ) : null}
       {can("engagement.read") ? (
         <EngagementPanel accountId={accountId} {...(engagementApi ? { api: engagementApi } : {})} />
+      ) : null}
+      {can("intent.read") ? (
+        <IntentPanel
+          accountId={accountId}
+          permissions={permissions}
+          {...(intentApi ? { api: intentApi } : {})}
+        />
       ) : null}
     </main>
   );

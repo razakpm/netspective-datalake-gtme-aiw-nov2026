@@ -1,0 +1,198 @@
+openapi: 3.1.0
+info:
+  title: GTM Engine API — intent assessment and next best action
+  version: 0.1.0
+  description: |
+    One explainable intent assessment per account, built by fixed rules from the records other features own,
+    and at most one open next best action chosen only from the actions fixed rules allow. People accept,
+    reject (with a reason) or snooze actions; accepting never sends, books, suppresses or changes anything
+    elsewhere. Requires intent.read, intent.decide and intent.approve (restricted). Events and audit records
+    carry identifiers and codes only.
+servers:
+  - url: /api/v1
+security:
+  - oidcBearer: []
+paths:
+  /accounts/{id}/intent:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: getAccountIntent
+      summary: "The account's current assessment and current action (with its allowed and removed actions), or nulls before the first evaluation."
+      responses:
+        '200': { description: "Intent.", content: { application/json: { schema: { $ref: '#/components/schemas/AccountIntent' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /accounts/{id}/intent/history:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: getAccountIntentHistory
+      summary: "Every assessment version and action for the account, newest first, with their decisions."
+      responses:
+        '200': { description: "History.", content: { application/json: { schema: { type: object, required: [assessments, actions], properties: { assessments: { type: array, items: { $ref: '#/components/schemas/Assessment' } }, actions: { type: array, items: { $ref: '#/components/schemas/Action' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /accounts/{id}/intent/evaluations:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: evaluateAccountIntent
+      summary: "Re-evaluate the account now (needs intent.decide). Keeps an unchanged open action; otherwise supersedes it."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200': { description: "Evaluated.", content: { application/json: { schema: { $ref: '#/components/schemas/AccountIntent' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /intent/evaluations:
+    post:
+      operationId: evaluateAllIntent
+      summary: "Evaluate every account without a current assessment, or all accounts with `all` (administrator). Queued; safe to repeat."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false, properties: { all: { type: boolean } } } } } }
+      responses:
+        '202': { description: "Queued.", content: { application/json: { schema: { type: object, required: [queued], properties: { queued: { type: integer, minimum: 0 } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+  /next-best-actions:
+    get:
+      operationId: listNextBestActions
+      summary: "The queue of current actions across accounts. Sorted by the secondary score unless `sort` says otherwise; the score never decides anything."
+      parameters:
+        - { in: query, name: state, schema: { type: string, enum: [open, snoozed, accepted, rejected, superseded, expired] } }
+        - { in: query, name: action, schema: { $ref: '#/components/schemas/ActionCode' } }
+        - { in: query, name: urgency, schema: { type: string, enum: [low, normal, high] } }
+        - { in: query, name: confidence, schema: { type: string, enum: [low, medium, high] } }
+        - { in: query, name: ownerRole, schema: { type: string } }
+        - { in: query, name: dueBefore, schema: { type: string, format: date } }
+        - { in: query, name: flagged, schema: { type: boolean } }
+        - { in: query, name: sort, schema: { type: string, enum: [score, review_at, created_at] } }
+        - { in: query, name: accountId, schema: { type: string } }
+      responses:
+        '200': { description: "Actions.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/ActionSummary' } } } } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /next-best-actions/{id}:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: getNextBestAction
+      summary: "One action with its explanation, evidence, alternatives, removed actions and decisions."
+      responses:
+        '200': { description: "Action.", content: { application/json: { schema: { $ref: '#/components/schemas/Action' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /next-best-actions/{id}/decisions:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: decideNextBestAction
+      summary: "Accept (with an owner and due date), reject (with a reason) or snooze (until a date, at most 30 days). Needs intent.decide, and intent.approve for an action that requires approval. Nothing is sent or changed elsewhere."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [accept, reject, snooze] }
+                reasonCode: { type: string, enum: [wrong_timing, wrong_person, evidence_wrong, already_in_hand, not_a_fit, other] }
+                notes: { type: string, minLength: 3, maxLength: 300 }
+                ownerUserId: { type: string }
+                dueOn: { type: string, format: date }
+                snoozedUntil: { type: string, format: date }
+      responses:
+        '200': { description: "Decided.", content: { application/json: { schema: { $ref: '#/components/schemas/Action' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    oidcBearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    IdempotencyKey: { in: header, name: Idempotency-Key, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+    Id: { in: path, name: id, required: true, schema: { type: string } }
+  responses:
+    Problem:
+      description: "Problem details with stable codes (action_not_open, approval_required, reason_required, snooze_too_far, human_required, account_not_found, action_not_found, phi_guard and others)."
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string }, codes: { type: array, items: { type: string } } }
+    ActionCode:
+      type: string
+      enum: [do_nothing, research_account, verify_icp, enrich_stakeholder, request_artifact, invite_offer_1, invite_offer_6, offer_offer_5, schedule_call, request_qualification_info, prepare_brief, prepare_paid_scope, alert_service_lead, suppress_contact, disqualify_or_defer]
+    Ref:
+      type: object
+      required: [kind, id]
+      properties: { kind: { type: string, enum: [account, signal, hypothesis, icp_assessment, qualification_fact, evaluation, workshop, engagement_event, offer, capacity, recommendation, suppression, extract] }, id: { type: string }, label: { type: [string, 'null'] } }
+    Dimension:
+      type: object
+      required: [value, status, refs]
+      properties: { value: { type: [string, 'null'] }, status: { type: string, enum: [buyer_confirmed, observed, derived_interpretation, ai_hypothesis, unverified_assumption, contradictory, unknown] }, refs: { type: array, items: { $ref: '#/components/schemas/Ref' } } }
+    Assessment:
+      type: object
+      required: [id, accountId, versionNo, dimensions, confidence, buyingStage, score, rationale, rulesVersion, createdAt]
+      properties:
+        id: { type: string }
+        accountId: { type: string }
+        versionNo: { type: integer }
+        dimensions: { type: object, additionalProperties: { $ref: '#/components/schemas/Dimension' } }
+        confidence: { type: string, enum: [low, medium, high] }
+        buyingStage: { type: string, enum: [not_a_target, no_signal, problem_suspected, problem_confirmed, engaged, qualifying, scoping, deferred] }
+        score: { type: integer, minimum: 0, maximum: 100, description: "Secondary, for sorting and filtering only." }
+        rationale: { type: string }
+        rulesVersion: { type: string }
+        trigger: { type: string, enum: [event, nightly, request, go_live] }
+        createdAt: { type: string, format: date-time }
+    ActionSummary:
+      type: object
+      required: [id, accountId, action, target, urgency, confidence, ownerRole, approval, reviewAt, state, assisted, score]
+      properties:
+        id: { type: string }
+        accountId: { type: string }
+        accountName: { type: [string, 'null'] }
+        action: { $ref: '#/components/schemas/ActionCode' }
+        target: { type: object, required: [kind, id], properties: { kind: { type: string, enum: [account, contact, stakeholder_role] }, id: { type: string } } }
+        urgency: { type: string, enum: [low, normal, high] }
+        confidence: { type: string, enum: [low, medium, high] }
+        ownerRole: { type: string }
+        approval: { type: string, enum: [none, decide, approve] }
+        reviewAt: { type: string, format: date-time }
+        state: { type: string, enum: [open, snoozed, accepted, rejected, superseded, expired] }
+        assisted: { type: boolean }
+        noLongerAllowed: { type: [string, 'null'], description: "The rule that no longer allows an accepted action." }
+        score: { type: integer }
+    Action:
+      allOf:
+        - { $ref: '#/components/schemas/ActionSummary' }
+        - type: object
+          required: [assessmentId, reason, why, evidenceRefs, contradictingRefs, alternatives, removed, decisions, rulesVersion, createdAt]
+          properties:
+            assessmentId: { type: string }
+            reason: { type: string }
+            why: { type: object, required: [this, now, person, wouldChange], properties: { this: { type: string }, now: { type: string }, person: { type: string }, wouldChange: { type: string } } }
+            evidenceRefs: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Ref' } }
+            contradictingRefs: { type: array, items: { $ref: '#/components/schemas/Ref' } }
+            alternatives: { type: array, maxItems: 2, items: { type: object, required: [action, reason], properties: { action: { $ref: '#/components/schemas/ActionCode' }, reason: { type: string } } } }
+            removed: { type: array, items: { type: object, required: [action, rule], properties: { action: { $ref: '#/components/schemas/ActionCode' }, rule: { type: string }, facts: { type: array, items: { type: string } } } } }
+            fallbackReason: { type: [string, 'null'] }
+            model: { type: [string, 'null'] }
+            promptVersion: { type: [string, 'null'] }
+            snoozedUntil: { type: [string, 'null'], format: date }
+            supersededBy: { type: [string, 'null'] }
+            supersededReason: { type: [string, 'null'] }
+            inputsChangedAt: { type: [string, 'null'], format: date-time }
+            earlierRejection: { oneOf: [ { type: 'null' }, { type: object, required: [reasonCode, decidedAt], properties: { reasonCode: { type: string }, decidedAt: { type: string, format: date-time } } } ], description: "The latest earlier rejection of the same action for the account (FR-026a)." }
+            decisions: { type: array, items: { type: object, required: [decision, decidedBy, decidedAt], properties: { decision: { type: string, enum: [accept, reject, snooze] }, reasonCode: { type: [string, 'null'] }, notes: { type: [string, 'null'] }, ownerUserId: { type: [string, 'null'] }, dueOn: { type: [string, 'null'], format: date }, snoozedUntil: { type: [string, 'null'], format: date }, decidedBy: { type: string }, decidedAt: { type: string, format: date-time } } } }
+            rulesVersion: { type: string }
+            createdAt: { type: string, format: date-time }
+    AccountIntent:
+      type: object
+      required: [accountId, assessment, action]
+      properties:
+        accountId: { type: string }
+        assessment: { oneOf: [ { $ref: '#/components/schemas/Assessment' }, { type: 'null' } ] }
+        action: { oneOf: [ { $ref: '#/components/schemas/Action' }, { type: 'null' } ] }
+        lastDecided: { oneOf: [ { $ref: '#/components/schemas/Action' }, { type: 'null' } ], description: "The most recent accepted or rejected action, with any no-longer-allowed flag." }

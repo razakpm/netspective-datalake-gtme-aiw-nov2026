@@ -1,0 +1,252 @@
+{
+  "_note": "Synthetic model outputs for the fake model (feature 011).",
+  "outputs": {
+    "valid": {
+      "entityIds": {
+        "accountId": "northvale-hie",
+        "assessmentId": "as-1"
+      },
+      "action": "invite_offer_1",
+      "target": {
+        "kind": "contact",
+        "id": "c-nv-1"
+      },
+      "alternatives": [
+        {
+          "action": "offer_offer_5",
+          "reason": "A lighter first step."
+        }
+      ],
+      "why": {
+        "this": "The account fits ICP 1 and has a supported onboarding hypothesis.",
+        "now": "Two current approved signals were observed this month.",
+        "person": "The interoperability lead owns sender onboarding.",
+        "wouldChange": "A capacity change in Offer 1 or a contradicting signal."
+      },
+      "evidenceRefs": [
+        {
+          "kind": "hypothesis",
+          "id": "h-nv-1"
+        }
+      ],
+      "reviewStatus": "unreviewed"
+    },
+    "out_of_set_action": {
+      "entityIds": {
+        "accountId": "northvale-hie",
+        "assessmentId": "as-1"
+      },
+      "action": "invite_offer_6",
+      "target": {
+        "kind": "contact",
+        "id": "c-nv-1"
+      },
+      "alternatives": [
+        {
+          "action": "offer_offer_5",
+          "reason": "A lighter first step."
+        }
+      ],
+      "why": {
+        "this": "The account fits ICP 1 and has a supported onboarding hypothesis.",
+        "now": "Two current approved signals were observed this month.",
+        "person": "The interoperability lead owns sender onboarding.",
+        "wouldChange": "A capacity change in Offer 1 or a contradicting signal."
+      },
+      "evidenceRefs": [
+        {
+          "kind": "hypothesis",
+          "id": "h-nv-1"
+        }
+      ],
+      "reviewStatus": "unreviewed"
+    },
+    "unknown_evidence": {
+      "entityIds": {
+        "accountId": "northvale-hie",
+        "assessmentId": "as-1"
+      },
+      "action": "invite_offer_1",
+      "target": {
+        "kind": "contact",
+        "id": "c-nv-1"
+      },
+      "alternatives": [
+        {
+          "action": "offer_offer_5",
+          "reason": "A lighter first step."
+        }
+      ],
+      "why": {
+        "this": "The account fits ICP 1 and has a supported onboarding hypothesis.",
+        "now": "Two current approved signals were observed this month.",
+        "person": "The interoperability lead owns sender onboarding.",
+        "wouldChange": "A capacity change in Offer 1 or a contradicting signal."
+      },
+      "evidenceRefs": [
+        {
+          "kind": "signal",
+          "id": "s-made-up"
+        }
+      ],
+      "reviewStatus": "unreviewed"
+    },
+    "unknown_target": {
+      "entityIds": {
+        "accountId": "northvale-hie",
+        "assessmentId": "as-1"
+      },
+      "action": "invite_offer_1",
+      "target": {
+        "kind": "contact",
+        "id": "c-someone-else"
+      },
+      "alternatives": [
+        {
+          "action": "offer_offer_5",
+          "reason": "A lighter first step."
+        }
+      ],
+      "why": {
+        "this": "The account fits ICP 1 and has a supported onboarding hypothesis.",
+        "now": "Two current approved signals were observed this month.",
+        "person": "The interoperability lead owns sender onboarding.",
+        "wouldChange": "A capacity change in Offer 1 or a contradicting signal."
+      },
+      "evidenceRefs": [
+        {
+          "kind": "hypothesis",
+          "id": "h-nv-1"
+        }
+      ],
+      "reviewStatus": "unreviewed"
+    },
+    "restricted_phrase": {
+      "entityIds": {
+        "accountId": "northvale-hie",
+        "assessmentId": "as-1"
+      },
+      "action": "invite_offer_1",
+      "target": {
+        "kind": "contact",
+        "id": "c-nv-1"
+      },
+      "alternatives": [
+        {
+          "action": "offer_offer_5",
+          "reason": "A lighter first step."
+        }
+      ],
+      "why": {
+        "this": "This makes the account AI-ready for its pilot.",
+        "now": "Two current approved signals were observed this month.",
+        "person": "The interoperability lead owns sender onboarding.",
+        "wouldChange": "A capacity change in Offer 1 or a contradicting signal."
+      },
+      "evidenceRefs": [
+        {
+          "kind": "hypothesis",
+          "id": "h-nv-1"
+        }
+      ],
+      "reviewStatus": "unreviewed"
+    },
+    "patient_like": {
+      "entityIds": {
+        "accountId": "northvale-hie",
+        "assessmentId": "as-1"
+      },
+      "action": "invite_offer_1",
+      "target": {
+        "kind": "contact",
+        "id": "c-nv-1"
+      },
+      "alternatives": [
+        {
+          "action": "offer_offer_5",
+          "reason": "A lighter first step."
+        }
+      ],
+      "why": {
+        "this": "The account fits ICP 1 and has a supported onboarding hypothesis.",
+        "now": "Patient MRN 12345678 DOB 01/02/1960 was mentioned.",
+        "person": "The interoperability lead owns sender onboarding.",
+        "wouldChange": "A capacity change in Offer 1 or a contradicting signal."
+      },
+      "evidenceRefs": [
+        {
+          "kind": "hypothesis",
+          "id": "h-nv-1"
+        }
+      ],
+      "reviewStatus": "unreviewed"
+    },
+    "invalid_shape": {
+      "action": "invite_offer_1",
+      "why": "because"
+    },
+    "too_many_alternatives": {
+      "entityIds": {
+        "accountId": "northvale-hie",
+        "assessmentId": "as-1"
+      },
+      "action": "invite_offer_1",
+      "target": {
+        "kind": "contact",
+        "id": "c-nv-1"
+      },
+      "alternatives": [
+        {
+          "action": "offer_offer_5",
+          "reason": "a"
+        },
+        {
+          "action": "research_account",
+          "reason": "b"
+        },
+        {
+          "action": "do_nothing",
+          "reason": "c"
+        }
+      ],
+      "why": {
+        "this": "The account fits ICP 1 and has a supported onboarding hypothesis.",
+        "now": "Two current approved signals were observed this month.",
+        "person": "The interoperability lead owns sender onboarding.",
+        "wouldChange": "A capacity change in Offer 1 or a contradicting signal."
+      },
+      "evidenceRefs": [
+        {
+          "kind": "hypothesis",
+          "id": "h-nv-1"
+        }
+      ],
+      "reviewStatus": "unreviewed"
+    },
+    "scenario_g_offer6": {
+      "entityIds": {
+        "accountId": "riverbend-health",
+        "assessmentId": "as-2"
+      },
+      "action": "invite_offer_6",
+      "target": {
+        "kind": "contact",
+        "id": "c-rb-1"
+      },
+      "alternatives": [],
+      "why": {
+        "this": "The account fits ICP 1 and has a supported onboarding hypothesis.",
+        "now": "Two current approved signals were observed this month.",
+        "person": "The interoperability lead owns sender onboarding.",
+        "wouldChange": "A capacity change in Offer 1 or a contradicting signal."
+      },
+      "evidenceRefs": [
+        {
+          "kind": "hypothesis",
+          "id": "h-rb-1"
+        }
+      ],
+      "reviewStatus": "unreviewed"
+    }
+  }
+}
