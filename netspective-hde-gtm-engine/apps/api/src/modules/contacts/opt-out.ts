@@ -1,5 +1,9 @@
 import type { Tx } from "@gtm/db";
-import { toContactUnsubscribedPayload, type OptOutKind } from "@gtm/domain";
+import {
+  toContactUnsubscribedPayload,
+  toMessageUnsubscribedPayload,
+  type OptOutKind,
+} from "@gtm/domain";
 import { v7 as uuidv7 } from "uuid";
 import { writeOutbox } from "../../platform/events/outbox.js";
 import { recordAudit } from "../audit/index.js";
@@ -12,11 +16,14 @@ import { checkSuppression } from "./suppression.js";
 // Repeating it adds nothing. It is a system action: the recipient or the provider caused it, not a user.
 
 export interface OptOutInput {
-  contactId: string;
+  /** Null for a reply from an address that is not a contact (feature 010): the address is still suppressed. */
+  contactId: string | null;
   emailHash: string;
   kind: OptOutKind;
-  source: "link" | "one_click" | "provider_event";
+  source: "link" | "one_click" | "provider_event" | "reply";
   messageId?: string | null | undefined;
+  /** Feature 010: an operator confirmed an opt-out the assistant suggested (source `reply`). */
+  confirmedByOperator?: boolean | undefined;
   correlationId?: string | null | undefined;
 }
 
@@ -69,26 +76,51 @@ export function applyOptOut(tx: Tx, input: OptOutInput, now: () => Date): OptOut
       recordedAt: at,
     });
   }
-  writeOutbox(
-    tx,
-    {
-      type: "contact.unsubscribed",
-      actor: { id: null, type: "system" },
-      correlation_id: input.correlationId ?? null,
-      causation_id: null,
-      idempotency_key: null,
-      provenance: { source: "contacts" },
-      payload: toContactUnsubscribedPayload({ contact_id: input.contactId, kind: input.kind }),
-    },
-    now,
-  );
+  if (input.contactId)
+    writeOutbox(
+      tx,
+      {
+        type: "contact.unsubscribed",
+        actor: { id: null, type: "system" },
+        correlation_id: input.correlationId ?? null,
+        causation_id: null,
+        idempotency_key: null,
+        provenance: { source: "contacts" },
+        payload: toContactUnsubscribedPayload({ contact_id: input.contactId, kind: input.kind }),
+      },
+      now,
+    );
+  // Feature 010: provider and reply opt-outs also announce `message.unsubscribed` (unsubscribe links do not).
+  const eventSource =
+    input.source === "provider_event"
+      ? "provider"
+      : input.source === "reply"
+        ? input.confirmedByOperator
+          ? "reply_confirmed"
+          : "reply_rule"
+        : null;
+  if (eventSource && input.contactId) {
+    writeOutbox(
+      tx,
+      {
+        type: "message.unsubscribed",
+        actor: { id: null, type: "system" },
+        correlation_id: input.correlationId ?? null,
+        causation_id: null,
+        idempotency_key: null,
+        provenance: { source: "contacts" },
+        payload: toMessageUnsubscribedPayload({ contact_id: input.contactId, source: eventSource }),
+      },
+      now,
+    );
+  }
   recordAudit(
     tx,
     {
       actorId: null,
       actorType: "system",
       action: "contact.opt_out",
-      entityType: "contact",
+      entityType: input.contactId ? "contact" : "email_optout",
       entityId: input.contactId,
       outcome: "success",
       after: { kind: input.kind, source: input.source },

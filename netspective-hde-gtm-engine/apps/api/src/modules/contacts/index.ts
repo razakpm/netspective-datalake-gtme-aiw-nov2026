@@ -17,6 +17,7 @@ export {
   accountOfContact,
   buyerRoleOf,
   contactById,
+  contactIdByEmailHash,
   isPersonalAddress,
 } from "./repository.js";
 export { applyOptOut, optOutsOf, type OptOutInput, type OptOutResult } from "./opt-out.js";

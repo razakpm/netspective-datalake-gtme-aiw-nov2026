@@ -1,0 +1,53 @@
+{
+  "version": "unsubscribe-rules-1",
+  "status": "hypothesis",
+  "note": "Deterministic opt-out phrases for replies (feature 010, research R-09). English. Tested against tests/fixtures/replies/unsubscribe-corpus.json. A negative pattern in the same sentence wins.",
+  "positive": [
+    {
+      "id": "unsubscribe-word",
+      "pattern": "\\bunsubscribe\\b(?!\\s+(a|the|our|this|that)\\s+(sender|feed|interface|user|account))"
+    },
+    { "id": "remove-me", "pattern": "\\bremove\\s+(me|my\\s+(email|address|name|details))\\b" },
+    {
+      "id": "be-removed",
+      "pattern": "\\b(be|get)\\s+removed\\s+from\\s+(your|the|this)\\s+(mailing\\s+|distribution\\s+|email\\s+)?(list|database)\\b"
+    },
+    { "id": "take-off", "pattern": "\\btake\\s+(me|my\\s+(email|address|name))\\s+off\\b" },
+    { "id": "delete-me", "pattern": "\\bdelete\\s+me\\s+from\\b" },
+    { "id": "leave-off", "pattern": "\\bleave\\s+me\\s+off\\b" },
+    {
+      "id": "stop-emailing",
+      "pattern": "\\bstop\\s+(emailing|e-mailing|mailing|contacting|messaging|writing\\s+to)\\s+me\\b"
+    },
+    {
+      "id": "stop-sending",
+      "pattern": "\\bstop\\s+sending\\s+(me\\s+)?(these|this|them|emails?|messages?|mail)\\b"
+    },
+    {
+      "id": "do-not-contact",
+      "pattern": "\\b(do\\s+not|don't|dont)\\s+(contact|email|e-mail|message|write\\s+to)\\s+me\\b"
+    },
+    {
+      "id": "please-do-not-email",
+      "pattern": "\\bplease\\s+(do\\s+not|don't)\\s+(email|contact)\\b"
+    },
+    {
+      "id": "no-more-emails",
+      "pattern": "^\\s*no\\s+more\\s+(emails?|messages?|mail)\\b|\\bno\\s+more\\s+(emails?|messages?)\\s*(,\\s*)?(please|thanks|thank\\s+you)"
+    },
+    { "id": "opt-out", "pattern": "\\bopt\\s+me\\s+out\\b|\\b(want|like)\\s+to\\s+opt\\s+out\\b" },
+    {
+      "id": "do-not-want",
+      "pattern": "\\b(do\\s+not|don't)\\s+want\\s+(to\\s+receive\\s+)?(these|any\\s+more|more)\\s*(emails?|messages?)?\\b.*\\b(emails?|messages?|from\\s+you)\\b"
+    },
+    { "id": "cease-contacting", "pattern": "\\bcease\\s+(contacting|emailing)\\s+me\\b" }
+  ],
+  "negative": [
+    {
+      "id": "keep-me",
+      "pattern": "\\b(don't|do\\s+not|please\\s+don't)\\s+(remove|unsubscribe|take)\\s+me\\b"
+    },
+    { "id": "unsubscribe-a-thing", "pattern": "\\bhow\\s+(do|can)\\s+i\\s+unsubscribe\\s+a\\b" },
+    { "id": "footer-praise", "pattern": "\\bunsubscribe\\s+link\\b" }
+  ]
+}

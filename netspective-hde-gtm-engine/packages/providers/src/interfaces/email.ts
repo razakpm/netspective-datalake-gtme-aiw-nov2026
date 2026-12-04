@@ -29,6 +29,8 @@ export interface EmailRequest {
 export interface EmailAccepted {
   providerMessageId: string;
   acceptedAt: string;
+  /** The `Message-ID` header value the message went out with, for matching replies (feature 010). */
+  messageIdHeader?: string | undefined;
 }
 
 export interface DomainCheck {

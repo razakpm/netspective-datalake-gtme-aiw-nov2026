@@ -17,3 +17,4 @@ All data here is synthetic: organisations, people, pages, hosts (`.example`) and
 - `workshops/`: findings acceptance cases and synthetic session notes (feature 007).
 - `calendar/google/`: request and response shapes for the Google Calendar adapter; no live call is made.
 - `content/`: content, campaign and email fixtures (feature 009): organisations, contacts in each eligibility state, claims, the personalisation corpus, Scenario E restricted text, message tricks and scripted model outputs.
+- `replies/`: reply, webhook and engagement fixtures (feature 010): MIME replies, the opt-out corpus, SES events, SNS envelopes, scripted model outputs and the expected engagement timeline.

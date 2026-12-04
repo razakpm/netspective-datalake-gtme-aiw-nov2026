@@ -1,0 +1,60 @@
+{
+  "note": "Synthetic engagement timeline for northvale-hie (quickstart V26). Expected kinds and categories in order.",
+  "expected": [
+    {
+      "source": "offer.requested (download)",
+      "kind": "form_submitted",
+      "category": "first_party_digital"
+    },
+    {
+      "source": "lead_magnet.downloaded",
+      "kind": "downloaded",
+      "category": "first_party_digital"
+    },
+    {
+      "source": "workshop.requested",
+      "kind": "session_requested",
+      "category": "first_party_digital"
+    },
+    {
+      "source": "workshop.booked",
+      "kind": "booked",
+      "category": "first_party_digital"
+    },
+    {
+      "source": "workshop.held",
+      "kind": "attended",
+      "category": "first_party_digital"
+    },
+    {
+      "source": "message.sent",
+      "kind": "sent",
+      "category": "internal_delivery_capacity"
+    },
+    {
+      "source": "ses Delivery",
+      "kind": "delivered",
+      "category": "internal_delivery_capacity"
+    },
+    {
+      "source": "ses Open",
+      "kind": "opened",
+      "category": "first_party_digital"
+    },
+    {
+      "source": "ses Open (second)",
+      "kind": "opened",
+      "category": "first_party_digital"
+    },
+    {
+      "source": "inbound reply",
+      "kind": "replied",
+      "category": "first_party_digital"
+    },
+    {
+      "source": "funding_path.confirmed",
+      "kind": "funding_confirmed",
+      "category": "human_confirmed_discovery"
+    }
+  ]
+}

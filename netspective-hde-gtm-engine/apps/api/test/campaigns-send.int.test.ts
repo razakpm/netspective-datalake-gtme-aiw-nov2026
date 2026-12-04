@@ -33,6 +33,19 @@ describe("sending", () => {
     expect(first.text).toContain("Unsubscribe: ");
     expect(Object.values(first.tags).join(" ")).not.toContain("@");
     expect(states(h, c.id)).toEqual(["sent", "sent"]);
+    // Feature 010 task T012: the Message-ID each send used is recorded once, for matching replies.
+    const refs = h.db.raw
+      .prepare("SELECT thread_ref FROM message WHERE state = 'sent' ORDER BY rowid")
+      .all() as {
+      thread_ref: string;
+    }[];
+    expect(refs.map((r) => r.thread_ref)).toEqual([
+      "<fake-msg-1@fake.example>",
+      "<fake-msg-2@fake.example>",
+    ]);
+    expect(() =>
+      h.db.raw.prepare("UPDATE message SET thread_ref = 'x' WHERE thread_ref IS NOT NULL").run(),
+    ).toThrow(/set once/);
     expect(h.campaigns.get(h.reader(), c.id).state).toBe("completed");
     expect(h.outboxOf("message.sent")).toHaveLength(2);
     expect(h.outboxOf("message.sent")[0]).toMatchObject({ provider: "fake" });

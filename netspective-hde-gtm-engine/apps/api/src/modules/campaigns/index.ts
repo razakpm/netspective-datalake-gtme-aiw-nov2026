@@ -24,3 +24,14 @@ export {
 export { UnsubscribeService } from "./unsubscribe.js";
 export { DeliveryEvents, type DeliveryEventInput } from "./delivery-events.js";
 export { registerCampaignRoutes, type CampaignRouteDeps } from "./routes.js";
+export {
+  messageByProviderId,
+  messageByThreadRef,
+  recipientOfMessage,
+  latestMessageToHash,
+  unsubscribeUrlsFor,
+  replyContactability,
+  replySender,
+  recipientAddress,
+  type SentMessageRef,
+} from "./engagement-read.js";

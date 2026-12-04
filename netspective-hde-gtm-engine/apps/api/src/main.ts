@@ -8,6 +8,7 @@ import { registerCatalogueHandlers } from "./worker/catalogue-handlers.js";
 import { registerResearchHandlers } from "./worker/research-handlers.js";
 import { registerWorkshopHandlers } from "./worker/workshop-handlers.js";
 import { registerCampaignHandlers } from "./worker/campaign-handlers.js";
+import { registerEngagementHandlers } from "./worker/engagement-handlers.js";
 
 // Entry point. One codebase runs the HTTP role, the worker role, or both: `--role http|worker|both`
 // overrides APP_ROLE (spec FR-023, task T078). Persistence is SQLite for the first version (ADR-015);
@@ -57,6 +58,7 @@ async function main(): Promise<void> {
     registerCatalogueHandlers(registry, { staleness: services.catalogue.claimStaleness });
     registerWorkshopHandlers(registry, { retention: services.workshops.retention });
     registerCampaignHandlers(registry, { send: services.campaigns.send });
+    registerEngagementHandlers(registry, { stack: services.replies });
     worker = new Worker({ service: services.jobs, registry, logger });
     worker.start();
     // Recurring jobs: the research schedule tick (hourly) and the hypothesis staleness check (daily).
@@ -68,6 +70,16 @@ async function main(): Promise<void> {
           { name: "claims.staleness", queue: "claims.staleness", everySeconds: 86_400 },
           // Feature 009: release queued messages within the rate limits (sending off keeps them queued).
           { name: "email.release", queue: "email.release", everySeconds: 60 },
+          // Feature 010: re-match provider events that arrived before their send record.
+          { name: "webhooks.rematch", queue: "webhooks.rematch", everySeconds: 300 },
+          // Feature 010: project source events into the one engagement history.
+          {
+            name: "engagement.project",
+            queue: "engagement.project",
+            everySeconds: config.replies.projectEverySeconds,
+          },
+          // Feature 010: remove webhook bodies and reply text after 90 days (decided 2026-12-03).
+          { name: "engagement.retention", queue: "engagement.retention", everySeconds: 86_400 },
           ...(config.workshops.retentionJobEnabled
             ? [
                 {

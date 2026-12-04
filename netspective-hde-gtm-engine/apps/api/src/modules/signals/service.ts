@@ -237,6 +237,45 @@ export class SignalService {
     return getSource(tx, id)!;
   }
 
+  /**
+   * Feature 010: record a statement a buyer made in a reply, confirmed by a person, inside the caller's
+   * transaction. Type `buyer_reply_statement`, source kind `buyer_statement`, evidence status
+   * `buyer_confirmed`, manual. Only a human actor may do this; the same rules as any manual signal apply.
+   */
+  recordBuyerConfirmed(
+    tx: Tx,
+    actor: SignalActor,
+    input: {
+      accountId: string;
+      contactId?: string | undefined;
+      observation: string;
+      excerpt: string;
+      sourceRef: string;
+      observedAt: string;
+    },
+  ): RecordResult {
+    if (actor.actorType !== "human" || !actor.userId) {
+      throw new SignalRefusal(403, "Forbidden", ["buyer_confirmed_needs_a_person"]);
+    }
+    const now = actor.now ?? (() => new Date());
+    return this.recordInTx(
+      tx,
+      actor,
+      {
+        accountId: input.accountId,
+        ...(input.contactId ? { contactId: input.contactId } : {}),
+        typeKey: "buyer_reply_statement",
+        source: { sourceId: "default-source-buyer_statement", ref: input.sourceRef },
+        observation: input.observation,
+        excerpt: input.excerpt,
+        observedAt: input.observedAt,
+        extractionMethod: "manual",
+        evidenceStatus: "buyer_confirmed",
+      },
+      now,
+    );
+  }
+
   private recordInTx(
     tx: Tx,
     actor: SignalActor,

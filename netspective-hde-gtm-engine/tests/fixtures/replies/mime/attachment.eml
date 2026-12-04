@@ -1,0 +1,21 @@
+From: Alex Interop <alex.interop@northvale-hie.example>
+To: Netspective <team@mail.netspective.example>
+Subject: Re: A practical note on sender onboarding
+Message-ID: <reply-1@northvale-hie.example>
+In-Reply-To: <THREAD_REF>
+References: <THREAD_REF>
+Date: Thu, 03 Dec 2026 10:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="BOUNDARY-2"
+
+--BOUNDARY-2
+Content-Type: text/plain; charset=utf-8
+
+See the attached spec, we are interested.
+--BOUNDARY-2
+Content-Type: application/pdf; name="spec.pdf"
+Content-Disposition: attachment; filename="spec.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQKJSBzeW50aGV0aWMK
+--BOUNDARY-2--

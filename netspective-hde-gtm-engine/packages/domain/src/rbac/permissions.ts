@@ -82,6 +82,13 @@ export const PERMISSIONS = [
   "campaigns.send",
   "email.settings.manage",
   "email.settings.approve",
+  // Feature 010 (engagement and replies). Role mapping is a hypothesis (open question #59).
+  "engagement.read",
+  "replies.read",
+  "replies.triage",
+  "replies.approve",
+  "buyer_statements.confirm",
+  "webhooks.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -110,7 +117,12 @@ const READERS = [
   "qualification.read",
   "content.read",
   "campaigns.read",
+  "engagement.read",
+  "replies.read",
 ] as const;
+
+// Feature 010: operators, service leads and analysts triage replies and confirm buyer statements.
+const REPLY_TRIAGE = ["replies.triage", "buyer_statements.confirm"] as const;
 
 // Feature 005: the service lead also covers delivery-lead duties (no separate role exists yet).
 const SERVICE_LEAD_CATALOGUE = [
@@ -164,6 +176,7 @@ export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Perm
     "content.edit",
     "campaigns.edit",
     "campaigns.send",
+    ...REPLY_TRIAGE,
   ],
   research_analyst: [
     ...READERS,
@@ -174,6 +187,7 @@ export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Perm
     "hypotheses.edit",
     "claims.draft",
     "content.edit",
+    ...REPLY_TRIAGE,
   ],
   technical_sme_reviewer: [...READERS, "signals.review", "hypotheses.review"],
   sales_service_lead: [
@@ -190,6 +204,8 @@ export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Perm
     "campaigns.edit",
     "campaigns.send",
     "email.settings.manage",
+    ...REPLY_TRIAGE,
+    "replies.approve",
   ],
   campaign_approver: [
     "claims.read",
@@ -203,6 +219,9 @@ export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Perm
     "content.approve",
     "campaigns.approve",
     "email.settings.approve",
+    "engagement.read",
+    "replies.read",
+    "replies.approve",
   ],
   administrator: [...PERMISSIONS],
   read_only_executive: ["audit.read", "jobs.read", "ai_invocations.read", ...READERS],
@@ -225,7 +244,8 @@ export function isRestrictedPermission(key: string): boolean {
     key === "signals.review" ||
     key === "hypotheses.review" ||
     key === "routing.rules.manage" ||
-    key === "qualification.confirm"
+    key === "qualification.confirm" ||
+    key === "webhooks.manage"
   );
 }
 

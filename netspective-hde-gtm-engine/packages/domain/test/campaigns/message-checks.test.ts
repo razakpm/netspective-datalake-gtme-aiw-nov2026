@@ -78,3 +78,21 @@ describe("checkMessage", () => {
     expect(codes({ ...m, html: links + m.html })).toEqual(["too_many_links"]);
   });
 });
+
+describe("a genuine reply (feature 010 task T013)", () => {
+  it("may carry Re: only with the genuineReply option, and never Fwd: or shouting", () => {
+    const m = { ...clean(), subject: "Re: A practical note on sender onboarding" };
+    expect(codes(m)).toEqual(["subject_deceptive"]);
+    expect(checkMessage(m, identity, { maxLinks: 5 }, URL, { genuineReply: true })).toEqual([]);
+    expect(
+      checkMessage({ ...m, subject: "Fwd: A note" }, identity, { maxLinks: 5 }, URL, {
+        genuineReply: true,
+      }).map((f) => f.code),
+    ).toEqual(["subject_deceptive"]);
+    expect(
+      checkMessage({ ...m, subject: "RE: SENDER ONBOARDING" }, identity, { maxLinks: 5 }, URL, {
+        genuineReply: true,
+      }).map((f) => f.code),
+    ).toEqual(["subject_deceptive"]);
+  });
+});

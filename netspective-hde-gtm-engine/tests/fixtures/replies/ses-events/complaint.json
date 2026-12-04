@@ -1,0 +1,14 @@
+{
+  "eventType": "Complaint",
+  "mail": {
+    "timestamp": "2026-12-03T10:00:00.000Z",
+    "messageId": "$PROVIDER_MESSAGE_ID",
+    "source": "team@mail.netspective.example",
+    "destination": ["alex.interop@northvale-hie.example"]
+  },
+  "complaint": {
+    "timestamp": "2026-12-03T10:05:00.000Z",
+    "feedbackId": "fb-3",
+    "complaintFeedbackType": "abuse"
+  }
+}

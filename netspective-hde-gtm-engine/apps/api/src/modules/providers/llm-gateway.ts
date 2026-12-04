@@ -5,6 +5,8 @@ import {
   type OfferRecommendationInput,
   type QualificationModelInput,
   type ContentModelInput,
+  type ReplyModelInput,
+  ReplyModelInputSchema,
   type WorkshopModelInput,
   promptText,
   exportJsonSchemas,
@@ -57,6 +59,10 @@ export interface ModelInput {
   qualification?: QualificationModelInput | undefined;
   /** Feature 009: opportunity ids, persona role, the usable claims as id and text, and evidence texts. */
   content?: ContentModelInput | undefined;
+  /** Feature 010: the reply id and the reply's new text (untrusted); never an address or a name. */
+  reply?: ReplyModelInput | undefined;
+  /** Feature 010: the usable claims, as id and text, for a reply draft. */
+  replyClaims?: { id: string; text: string }[] | undefined;
   /** Our own configuration values: allowed keys. Placed in the instruction channel, never in data. */
   reference: {
     signalTypeKeys: string[];
@@ -77,13 +83,22 @@ const ALLOWED_KEYS = new Set([
   "notes",
   "qualification",
   "content",
+  "reply",
+  "replyClaims",
 ]);
 
 /** Build the model input; a field outside the allow-list is refused (research R-06, spec FR-020). */
 export function buildModelInput(
   input: Omit<
     ModelInput,
-    "statement" | "recommendation" | "workshop" | "notes" | "qualification" | "content"
+    | "statement"
+    | "recommendation"
+    | "workshop"
+    | "notes"
+    | "qualification"
+    | "content"
+    | "reply"
+    | "replyClaims"
   > & {
     statement?: string;
     recommendation?: OfferRecommendationInput;
@@ -91,6 +106,8 @@ export function buildModelInput(
     notes?: string;
     qualification?: QualificationModelInput;
     content?: ContentModelInput;
+    reply?: ReplyModelInput;
+    replyClaims?: { id: string; text: string }[];
   },
 ): ModelInput {
   for (const key of Object.keys(input)) {
@@ -115,6 +132,14 @@ export function buildModelInput(
   const content =
     input.content === undefined ? undefined : ContentModelInputSchema.safeParse(input.content);
   if (content && !content.success) throw new Error('model input field "content" is not allowed');
+  // The reply block: the reply id and its new text only (no address, contact or subject).
+  const reply =
+    input.reply === undefined ? undefined : ReplyModelInputSchema.safeParse(input.reply);
+  if (reply && !reply.success) throw new Error('model input field "reply" is not allowed');
+  for (const c of input.replyClaims ?? []) {
+    if (Object.keys(c).some((k) => k !== "id" && k !== "text"))
+      throw new Error('model input field "replyClaims" is not allowed');
+  }
   return {
     account: input.account,
     sources: input.sources,
@@ -125,6 +150,8 @@ export function buildModelInput(
     notes: input.notes,
     qualification: qualification?.data,
     content: content?.data,
+    reply: reply?.data,
+    replyClaims: input.replyClaims,
     reference: input.reference,
   };
 }
@@ -285,6 +312,20 @@ export class LlmGateway {
     }
     if (input.notes)
       out.push({ id: "notes", label: "operator notes", text: NEUTRALISE(input.notes) });
+    if (input.reply) {
+      out.push({
+        id: "reply",
+        label: "reply",
+        text: NEUTRALISE(JSON.stringify({ replyId: input.reply.replyId })),
+      });
+      out.push({
+        id: "reply-text",
+        label: "reply new text",
+        text: NEUTRALISE(input.reply.newText),
+      });
+    }
+    for (const c of input.replyClaims ?? [])
+      out.push({ id: c.id, label: "usable claim", text: NEUTRALISE(c.text) });
     return out;
   }
 

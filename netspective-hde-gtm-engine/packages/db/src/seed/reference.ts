@@ -108,6 +108,12 @@ const PERMISSION_DESCRIPTIONS: Readonly<Record<Permission, string>> = {
     "Manage the sender identity and propose email-compliance policy versions",
   "email.settings.approve":
     "Approve an email-compliance policy version proposed by someone else (restricted)",
+  "engagement.read": "View the engagement history of accounts and contacts",
+  "replies.read": "Read the reply inbox",
+  "replies.triage": "Classify replies, link unmatched replies and draft answers",
+  "replies.approve": "Approve and send replies (restricted)",
+  "buyer_statements.confirm": "Confirm or reject buyer statements extracted from replies",
+  "webhooks.manage": "Manage webhook sources and confirm provider subscriptions (restricted)",
   "qualification.rules.approve":
     "Approve a qualification rule set version proposed by someone else (restricted)",
 };

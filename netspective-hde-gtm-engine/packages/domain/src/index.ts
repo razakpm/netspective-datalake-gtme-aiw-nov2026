@@ -30,3 +30,7 @@ export * from "./events/feature008.js";
 export * from "./content/index.js";
 export * from "./campaigns/index.js";
 export * from "./events/feature009.js";
+export * from "./webhooks/index.js";
+export * from "./replies/index.js";
+export * from "./engagement/index.js";
+export * from "./events/feature010.js";

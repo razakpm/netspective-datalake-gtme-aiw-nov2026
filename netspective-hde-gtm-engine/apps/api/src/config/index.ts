@@ -230,6 +230,29 @@ const EnvSchema = z.object({
   // Falls back to the workshop cap, then INTERPRETATION_COST_CAP, when unset.
   CONTENT_AI_CAP: amount.optional(),
   CAMPAIGN_MAX_RECIPIENTS: int(500, 1, 5000),
+  // Feature 010 (hypotheses unless noted, open question #59): webhooks, replies and the engagement history.
+  REPLY_AI: z.enum(["on", "off"]).default("off"),
+  // Falls back to CONTENT_AI_CAP, then the workshop cap, then INTERPRETATION_COST_CAP.
+  REPLY_AI_CAP: amount.optional(),
+  WEBHOOK_MAX_BODY_BYTES: int(262_144, 1024, 1_048_576),
+  WEBHOOK_RATE_PER_MINUTE: int(120, 1, 10_000),
+  WEBHOOK_HMAC_WINDOW_SECONDS: int(300, 30, 86_400),
+  WEBHOOK_SNS_WINDOW_SECONDS: int(3600, 30, 86_400),
+  WEBHOOK_SNS_TOPIC_ARNS: z
+    .string()
+    .optional()
+    .transform((v) =>
+      (v ?? "")
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.string().regex(/^arn:aws:sns:[a-z0-9-]+:\d{12}:[A-Za-z0-9_-]{1,256}$/))),
+  REPLY_MATCH_WINDOW_DAYS: int(30, 1, 365),
+  // Decided by the project owner on 2026-12-03: 3 months.
+  REPLY_BODY_RETENTION_DAYS: int(90, 1, 3650),
+  WEBHOOK_RAW_RETENTION_DAYS: int(90, 1, 3650),
+  ENGAGEMENT_PROJECT_EVERY_SECONDS: int(60, 5, 86_400),
 });
 
 type Env = z.infer<typeof EnvSchema>;
@@ -353,6 +376,24 @@ export interface AppConfig {
   };
   /** Feature 009 content and campaigns; every value is a hypothesis. */
   content: { ai: boolean; aiCapMicros: number; maxRecipients: number };
+  /** Feature 010 webhooks. Secrets are read by name only through `secret`, never held as data. */
+  webhooks: {
+    maxBodyBytes: number;
+    ratePerMinute: number;
+    hmacWindowSeconds: number;
+    snsWindowSeconds: number;
+    snsTopicArns: string[];
+    rawRetentionDays: number;
+    secret: (name: string) => string | undefined;
+  };
+  /** Feature 010 replies and the engagement history. */
+  replies: {
+    ai: boolean;
+    aiCapMicros: number;
+    matchWindowDays: number;
+    bodyRetentionDays: number;
+    projectEverySeconds: number;
+  };
   /** Feature 007 calendar. The Google credentials are present only with the google provider. */
   calendar: {
     provider: "none" | "fake" | "google";
@@ -398,6 +439,10 @@ export function loadConfig(source: Record<string, string | undefined> = process.
 
   const env = parsed.data;
   const production = env.NODE_ENV === "production";
+  // Webhook signing secrets are looked up by variable name only (feature 010, research R-19).
+  const webhookSecrets: Record<string, string | undefined> = Object.fromEntries(
+    Object.entries(source).filter(([k]) => /^WEBHOOK_(PREVIOUS_)?SECRET_[A-Z0-9_]{1,60}$/.test(k)),
+  );
   const problems: ConfigProblem[] = [];
 
   if (env.OFFER_SCORE_MAX <= env.OFFER_SCORE_MIN) {
@@ -693,6 +738,30 @@ export function loadConfig(source: Record<string, string | undefined> = process.
         env.CONTENT_AI_CAP ?? env.WORKSHOP_AI_CAP ?? env.INTERPRETATION_COST_CAP,
       ),
       maxRecipients: env.CAMPAIGN_MAX_RECIPIENTS,
+    },
+    webhooks: {
+      maxBodyBytes: env.WEBHOOK_MAX_BODY_BYTES,
+      ratePerMinute: env.WEBHOOK_RATE_PER_MINUTE,
+      hmacWindowSeconds: env.WEBHOOK_HMAC_WINDOW_SECONDS,
+      snsWindowSeconds: env.WEBHOOK_SNS_WINDOW_SECONDS,
+      snsTopicArns: env.WEBHOOK_SNS_TOPIC_ARNS,
+      rawRetentionDays: env.WEBHOOK_RAW_RETENTION_DAYS,
+      secret: (name: string) =>
+        /^WEBHOOK_(PREVIOUS_)?SECRET_[A-Z0-9_]{1,60}$/.test(name)
+          ? webhookSecrets[name]
+          : undefined,
+    },
+    replies: {
+      ai: env.REPLY_AI === "on",
+      aiCapMicros: toMicros(
+        env.REPLY_AI_CAP ??
+          env.CONTENT_AI_CAP ??
+          env.WORKSHOP_AI_CAP ??
+          env.INTERPRETATION_COST_CAP,
+      ),
+      matchWindowDays: env.REPLY_MATCH_WINDOW_DAYS,
+      bodyRetentionDays: env.REPLY_BODY_RETENTION_DAYS,
+      projectEverySeconds: env.ENGAGEMENT_PROJECT_EVERY_SECONDS,
     },
     calendar: {
       provider: env.CALENDAR_PROVIDER,

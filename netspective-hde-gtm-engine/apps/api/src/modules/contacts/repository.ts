@@ -211,3 +211,13 @@ export function isPersonalAddress(tx: Tx, email: string): boolean {
   const domain = email.split("@")[1]?.toLowerCase() ?? "";
   return activeConfigValues(tx, "personal_domain").includes(domain);
 }
+
+/** The id of a contact holding an email hash, if any (feature 010: the sender of a reply). */
+export function contactIdByEmailHash(tx: Tx, emailHash: string): string | null {
+  const r = tx
+    .prepare(
+      "SELECT id FROM contact WHERE email_hash = ? AND erased_at IS NULL ORDER BY id LIMIT 1",
+    )
+    .get(emailHash) as { id: string } | undefined;
+  return r?.id ?? null;
+}

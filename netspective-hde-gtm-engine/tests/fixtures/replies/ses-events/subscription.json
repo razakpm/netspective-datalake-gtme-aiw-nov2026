@@ -1,0 +1,15 @@
+{
+  "eventType": "Subscription",
+  "mail": {
+    "timestamp": "2026-12-03T10:00:00.000Z",
+    "messageId": "$PROVIDER_MESSAGE_ID",
+    "source": "team@mail.netspective.example",
+    "destination": ["alex.interop@northvale-hie.example"]
+  },
+  "subscription": {
+    "timestamp": "2026-12-03T11:05:00.000Z",
+    "newTopicPreferences": {
+      "unsubscribeAll": true
+    }
+  }
+}

@@ -61,6 +61,10 @@ describe("effective permissions", () => {
         "webhooks.read",
         "workshops.edit",
         "workshops.read",
+        "engagement.read",
+        "replies.read",
+        "replies.triage",
+        "buyer_statements.confirm",
       ].sort(),
     );
   });
@@ -83,8 +87,36 @@ describe("effective permissions", () => {
         "content.approve",
         "campaigns.approve",
         "email.settings.approve",
+        "engagement.read",
+        "replies.read",
+        "replies.approve",
       ].sort(),
     );
+  });
+
+  it("keeps engagement and reply permissions with the right roles (feature 010)", () => {
+    const holders = (p: string) =>
+      ROLE_KEYS.filter((r) => (FOUNDATION_ROLE_PERMISSIONS[r] as readonly string[]).includes(p));
+    const all = [...ROLE_KEYS];
+    expect(holders("engagement.read")).toEqual(all);
+    expect(holders("replies.read")).toEqual(all);
+    for (const p of ["replies.triage", "buyer_statements.confirm"]) {
+      expect(holders(p)).toEqual([
+        "gtm_operator",
+        "research_analyst",
+        "sales_service_lead",
+        "administrator",
+      ]);
+    }
+    expect(holders("replies.approve")).toEqual([
+      "sales_service_lead",
+      "campaign_approver",
+      "administrator",
+    ]);
+    expect(holders("webhooks.manage")).toEqual(["administrator"]);
+    expect(isRestrictedPermission("replies.approve")).toBe(true);
+    expect(isRestrictedPermission("webhooks.manage")).toBe(true);
+    expect(isRestrictedPermission("replies.triage")).toBe(false);
   });
 
   it("keeps routing, notice and wait-list permissions with the right roles (feature 006)", () => {

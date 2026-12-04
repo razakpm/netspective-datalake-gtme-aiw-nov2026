@@ -80,6 +80,8 @@ export const SEED_SIGNAL_TYPES: readonly SignalTypeDefinition[] = [
   t("lead_magnet_download", "I", "Lead-magnet download", "high", "first_party"),
   t("form_submission", "I", "Form submission", "high", "first_party"),
   t("workshop_meeting_note", "I", "Workshop or meeting note", "high", "first_party"),
+  // Feature 010: a statement a buyer made in a reply, confirmed by an operator.
+  t("buyer_reply_statement", "I", "Buyer statement in a reply", "high", "first_party"),
 ];
 
 /** Source kinds and the reliability each defaults to (hypothesis; clarified scale in FR-010). */

@@ -196,6 +196,10 @@ describe("authentication", () => {
         "webhooks.read",
         "workshops.edit",
         "workshops.read",
+        "engagement.read",
+        "replies.read",
+        "replies.triage",
+        "buyer_statements.confirm",
       ].sort(),
     );
     const post = await fx.app.inject({

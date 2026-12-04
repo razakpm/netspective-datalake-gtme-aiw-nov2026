@@ -65,6 +65,7 @@ export function checkMessage(
   identity: SenderIdentityFacts,
   policy: { maxLinks: number },
   unsubscribeUrl: string,
+  options: { genuineReply?: boolean } = {},
 ): MessageFinding[] {
   const codes = new Set<MessageFindingCode>();
   if (
@@ -105,10 +106,11 @@ export function checkMessage(
 
   const subject = m.subject.trim();
   const letters = subject.replace(/[^A-Za-z]/g, "");
-  if (
-    /^(re|fw|fwd)\s*:/i.test(subject) ||
-    (letters.length >= 4 && letters === letters.toUpperCase())
-  ) {
+  // A genuine reply to a stored inbound message may carry "Re: " (feature 010); a forward never may.
+  const fakeReply = options.genuineReply
+    ? /^(fw|fwd)\s*:/i.test(subject)
+    : /^(re|fw|fwd)\s*:/i.test(subject);
+  if (fakeReply || (letters.length >= 4 && letters === letters.toUpperCase())) {
     codes.add("subject_deceptive");
   }
   if (SPIN.test(m.subject) || SPIN.test(m.text) || SPIN.test(m.html))

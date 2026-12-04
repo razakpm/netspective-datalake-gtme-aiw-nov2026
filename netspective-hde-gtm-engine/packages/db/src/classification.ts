@@ -489,7 +489,7 @@ export const COLUMN_CLASSIFICATION: ClassificationRegistry = {
   message: mergeFields(
     cc("subject, html, text, personal_json, findings_json"),
     som(
-      "id, campaign_recipient_id, message_version, content_asset_id, content_version_no, sender_identity_id, headers_json, text_hash, approval_reasons_json, author_id, state, skip_code, provider, provider_message_id, attempts, retry_after, queued_at, sent_at, created_by, created_at, updated_at",
+      "id, campaign_recipient_id, message_version, content_asset_id, content_version_no, sender_identity_id, headers_json, text_hash, approval_reasons_json, author_id, state, skip_code, provider, provider_message_id, attempts, retry_after, queued_at, sent_at, created_by, created_at, updated_at, thread_ref",
     ),
   ),
   message_approval: mergeFields(
@@ -519,5 +519,51 @@ export const COLUMN_CLASSIFICATION: ClassificationRegistry = {
     som(
       "id, version_no, covered_jurisdictions_json, status, proposed_by, proposed_at, approved_by, approved_at",
     ),
+  ),
+  // Feature 010: webhooks, engagement events and replies. Reply text, quotes and the sender address are
+  // business contact data; raw webhook content is sensitive operational metadata; nothing is PHI (a delivery or
+  // reply the guard blocks keeps no content).
+  webhook_source: som(
+    "id, key, source_type, verification_mode, secret_ref, previous_secret_ref, previous_secret_until, sns_topic_arns_json, window_seconds, max_body_bytes, enabled, created_by, created_at, updated_at",
+  ),
+  webhook_event: som(
+    "id, source_id, delivery_id, received_at, verification, failure_code, processing, duplicate_count, raw_headers_json, raw_body, body_removed_at, processed_at, kind, subscription_url_host",
+  ),
+  sns_subscription: som(
+    "id, source_id, topic_arn, webhook_event_id, status, decided_by, decided_at",
+  ),
+  engagement_event: som(
+    "id, account_id, contact_id, category, kind, strength, reliable, weights_version, source_type, source_ref, occurred_at, recorded_at",
+  ),
+  engagement_projection_cursor: som("name, last_occurred_at, last_event_id, updated_at"),
+  inbound_reply: mergeFields(
+    bc("from_address, subject, new_text, full_text"),
+    som(
+      "id, webhook_event_id, message_id, account_id, contact_id, match_method, from_hash, from_other_address, message_id_header, attachments, auto_submitted, hold, unsubscribe_rule, unsubscribe_rule_id, unsubscribe_rule_version, read_at, linked_by, received_at, body_removed_at",
+    ),
+  ),
+  reply_analysis: mergeFields(
+    bc("rationale"),
+    som(
+      "id, reply_id, source, category, confidence, injection_suspected, ai_invocation_id, model, prompt_version, dropped_extracts, set_by, created_at",
+    ),
+  ),
+  reply_extract: mergeFields(
+    bc("text, quote, confirmed_text, reason"),
+    som("id, analysis_id, reply_id, kind, status, signal_id, decided_by, decided_at"),
+  ),
+  optout_review: som("id, reply_id, status, decided_by, decided_at"),
+  reply_draft: som(
+    "id, reply_id, current_version_no, state, retry_after, lock_no, created_by, created_at, updated_at",
+  ),
+  reply_draft_version: mergeFields(
+    bc("statements_json, findings_json"),
+    som(
+      "id, draft_id, version_no, text_hash, source, ai_invocation_id, model, created_by, created_at",
+    ),
+  ),
+  reply_approval: som("id, draft_id, version_no, text_hash, approver_id, approved_at"),
+  reply_send: som(
+    "id, draft_id, version_no, attempt_no, outcome, provider, provider_message_id, thread_ref, error_code, started_at, finished_at",
   ),
 };

@@ -1253,6 +1253,190 @@ DRIVERS["POST /api/v1/email/compliance-policies/:id/approve"] = async (f) => ({
   payload: {},
 });
 
+// Feature 010: webhook sources and SNS subscription decisions (administrators only).
+DRIVERS["PUT /api/v1/webhook-sources/:key"] = async () => ({
+  url: "/api/v1/webhook-sources/ses-events",
+  payload: { windowSeconds: 1800 },
+});
+let snsSeq = 0;
+DRIVERS["POST /api/v1/sns-subscriptions/:id/decision"] = async (f) => {
+  const n = ++snsSeq;
+  const at = new Date().toISOString();
+  f.db.raw
+    .prepare(
+      `INSERT INTO webhook_event (id, source_id, delivery_id, received_at, verification, processing, raw_body, kind)
+       VALUES (?, 'webhook-source-ses-events', ?, ?, 'verified', 'processed', '{}', 'SubscriptionConfirmation')`,
+    )
+    .run(`we-cov-${n}`, `sns-cov-${n}`, at);
+  f.db.raw
+    .prepare(
+      `INSERT INTO sns_subscription (id, source_id, topic_arn, webhook_event_id, status)
+       VALUES (?, 'webhook-source-ses-events', 'arn:aws:sns:us-east-1:000000000000:ses-events', ?, 'pending')`,
+    )
+    .run(`sub-cov-${n}`, `we-cov-${n}`);
+  return {
+    url: `/api/v1/sns-subscriptions/sub-cov-${n}/decision`,
+    payload: { decision: "refuse" },
+  };
+};
+
+// Feature 010: the reply inbox. A synthetic unmatched reply, stored as inbound processing would store it.
+let replySeq = 0;
+const seedReply = (f: IdentityFixture, review = false) => {
+  const id = `reply-cov-${++replySeq}`;
+  const at = f.clock.now.toISOString();
+  f.db.raw
+    .prepare(
+      `INSERT INTO webhook_event (id, source_id, delivery_id, received_at, verification, processing, raw_body, kind)
+       VALUES (?, 'webhook-source-ses-inbound', ?, ?, 'verified', 'processed', '{}', 'replied')`,
+    )
+    .run(`we-${id}`, `d-${id}`, at);
+  f.db.raw
+    .prepare(
+      `INSERT INTO inbound_reply (id, webhook_event_id, match_method, from_address, from_hash, from_other_address,
+         subject, new_text, full_text, attachments, auto_submitted, hold, unsubscribe_rule, unsubscribe_rule_version,
+         received_at) VALUES (?,?, 'none', 'someone@elsewhere.example', 'hash-someone', 0, 'Re: hello',
+         'Who owns this?', 'Who owns this?', 0, 0, 'none', 'not_matched', 'unsubscribe-rules-1', ?)`,
+    )
+    .run(id, `we-${id}`, at);
+  if (review)
+    f.db.raw
+      .prepare("INSERT INTO optout_review (id, reply_id, status) VALUES (?,?, 'pending')")
+      .run(`ov-${id}`, id);
+  return id;
+};
+DRIVERS["POST /api/v1/replies/:id/read"] = async (f) => ({
+  url: `/api/v1/replies/${seedReply(f)}/read`,
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/replies/:id/analyses"] = async (f) => ({
+  url: `/api/v1/replies/${seedReply(f)}/analyses`,
+  payload: { category: "question" },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/replies/:id/optout-review"] = async (f) => ({
+  url: `/api/v1/replies/${seedReply(f, true)}/optout-review`,
+  payload: { decision: "confirm" },
+  forbiddenRole: "read_only_executive",
+  // The decision, and the opt-out it applies (a system event).
+  successEvents: 2,
+});
+DRIVERS["POST /api/v1/reply-extracts/:id/decision"] = async (f) => {
+  const replyId = seedReply(f);
+  const at = f.clock.now.toISOString();
+  f.db.raw
+    .prepare(
+      `INSERT INTO reply_analysis (id, reply_id, source, category, injection_suspected, set_by, created_at)
+       VALUES (?,?, 'operator', 'interested', 0, 'operator-x', ?)`,
+    )
+    .run(`an-${replyId}`, replyId, at);
+  f.db.raw
+    .prepare(
+      `INSERT INTO reply_extract (id, analysis_id, reply_id, kind, text, quote, status)
+       VALUES (?,?,?, 'owner', 'Owner named', 'Who owns this?', 'suggested')`,
+    )
+    .run(`ex-${replyId}`, `an-${replyId}`, replyId);
+  return {
+    url: `/api/v1/reply-extracts/ex-${replyId}/decision`,
+    payload: { decision: "reject", reason: "Not specific" },
+    forbiddenRole: "read_only_executive",
+  };
+};
+/** A campaign message sent now (a repeat campaign is approved at submit), once per fixture. */
+const sentMessages = new WeakMap<IdentityFixture, string>();
+const sentMessage = async (f: IdentityFixture): Promise<string> => {
+  const known = sentMessages.get(f);
+  if (known) return known;
+  const { campaign } = await seedCampaign(f);
+  const submitted = f.campaigns.campaigns.submit(actorAs(f, "gtm_operator"), campaign.id);
+  if (submitted.state !== "approved") {
+    f.campaigns.campaigns.decide(actorAs(f, "campaign_approver", "approver-seed-2"), campaign.id, {
+      decision: "approve",
+    });
+  }
+  f.campaigns.send.queue(actorAs(f, "gtm_operator"), campaign.id);
+  f.campaigns.send.release();
+  const ids = f.db.raw
+    .prepare(
+      `SELECT m.id FROM message m JOIN campaign_recipient r ON r.id = m.campaign_recipient_id
+       WHERE r.campaign_id = ? AND m.state = 'queued'`,
+    )
+    .all(campaign.id) as { id: string }[];
+  for (const { id } of ids) await f.campaigns.send.send(id);
+  const sent = f.db.raw
+    .prepare(
+      `SELECT m.id FROM message m JOIN campaign_recipient r ON r.id = m.campaign_recipient_id
+       WHERE r.campaign_id = ? AND m.state = 'sent' LIMIT 1`,
+    )
+    .get(campaign.id) as { id: string } | undefined;
+  if (!sent) throw new Error("no sent message");
+  sentMessages.set(f, sent.id);
+  return sent.id;
+};
+/** A reply matched to a sent message and classified "interested", ready for a draft. */
+const draftableReply = async (f: IdentityFixture): Promise<string> => {
+  const messageId = await sentMessage(f);
+  const m = f.db.raw
+    .prepare(
+      `SELECT r.account_id, r.contact_id FROM message m JOIN campaign_recipient r ON r.id = m.campaign_recipient_id
+       WHERE m.id = ?`,
+    )
+    .get(messageId) as { account_id: string; contact_id: string };
+  const id = seedReply(f);
+  f.db.raw
+    .prepare(
+      "UPDATE inbound_reply SET message_id = ?, account_id = ?, contact_id = ?, match_method = 'manual', linked_by = 'seed' WHERE id = ?",
+    )
+    .run(messageId, m.account_id, m.contact_id, id);
+  f.db.raw
+    .prepare(
+      `INSERT INTO reply_analysis (id, reply_id, source, category, injection_suspected, set_by, created_at)
+       VALUES (?,?, 'operator', 'interested', 0, 'seed', ?)`,
+    )
+    .run(`an-d-${id}`, id, f.clock.now.toISOString());
+  return id;
+};
+const HAND = [
+  { id: "s1", kind: "substantive", text: "Rejection review is where sender onboarding slows." },
+];
+const replyDraftFor = async (f: IdentityFixture) =>
+  f.replies.drafts.create(actorAs(f, "gtm_operator"), await draftableReply(f), {
+    statements: HAND,
+  });
+
+DRIVERS["POST /api/v1/replies/:id/link"] = async (f) => ({
+  url: `/api/v1/replies/${seedReply(f)}/link`,
+  payload: { messageId: await sentMessage(f) },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/replies/:id/drafts"] = async (f) => ({
+  url: `/api/v1/replies/${await draftableReply(f)}/drafts`,
+  payload: { statements: HAND },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["PUT /api/v1/reply-drafts/:id"] = async (f) => {
+  const d = await replyDraftFor(f);
+  return {
+    url: `/api/v1/reply-drafts/${d.id}`,
+    payload: { statements: HAND, lockNo: d.lockNo },
+    forbiddenRole: "read_only_executive",
+  };
+};
+DRIVERS["POST /api/v1/reply-drafts/:id/approve"] = async (f) => ({
+  url: `/api/v1/reply-drafts/${(await replyDraftFor(f)).id}/approve`,
+  payload: { versionNo: 1 },
+});
+DRIVERS["POST /api/v1/reply-drafts/:id/send"] = async (f) => {
+  const d = await replyDraftFor(f);
+  f.replies.drafts.approve(actorAs(f, "campaign_approver"), d.id, { versionNo: 1 });
+  return { url: `/api/v1/reply-drafts/${d.id}/send`, payload: {} };
+};
+DRIVERS["POST /api/v1/reply-drafts/:id/cancel"] = async (f) => ({
+  url: `/api/v1/reply-drafts/${(await replyDraftFor(f)).id}/cancel`,
+  payload: {},
+  forbiddenRole: "read_only_executive",
+});
+
 const EXEMPT: Record<string, string> = {
   // Feature 009: runs the content checks and stores nothing, so it writes no success event; a refusal is audited.
   "POST /api/v1/content-checks": "stores nothing",
@@ -1265,6 +1449,9 @@ const EXEMPT: Record<string, string> = {
   // event (tests: public-download.int.test.ts), and a refusal is recorded by the PHI guard or not stored at all.
   "POST /api/v1/public/offers/:slug/requests":
     "public, unauthenticated; audited as offer_request.receive",
+  // Feature 010 (research R-02): the public webhook intake has no signed-in actor. Every delivery, accepted or
+  // refused, writes one `webhook.receive` system audit event (tests: webhooks-ingress.int.test.ts).
+  "POST /api/v1/webhooks/:sourceKey": "public, signed by the provider; audited as webhook.receive",
 };
 
 const REQUIRED = [
@@ -1329,7 +1516,7 @@ describe("audit coverage of every state-changing route", () => {
         },
         payload: call.payload ?? {},
       });
-      expect([200, 201, 202, 204], route).toContain(ok.statusCode);
+      expect([200, 201, 202, 204], `${route} ${ok.body}`).toContain(ok.statusCode);
       expect(count("outcome = 'success'") - before, route).toBe(call.successEvents ?? 1);
       const written = fx.db.raw
         .prepare("SELECT * FROM audit_event WHERE outcome = 'success' ORDER BY rowid DESC LIMIT ?")
