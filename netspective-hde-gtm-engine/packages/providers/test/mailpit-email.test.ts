@@ -38,6 +38,7 @@ describe("MailpitEmail", () => {
       To: [{ Email: request.to }],
     });
     expect(body.Headers["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
+    expect(body.Headers["Message-ID"]).toMatch(/^<[0-9a-f-]{36}@mailpit\.local>$/);
     expect(await m.checkDomain()).toEqual({
       ok: true,
       value: { verified: true, dkimVerified: true },

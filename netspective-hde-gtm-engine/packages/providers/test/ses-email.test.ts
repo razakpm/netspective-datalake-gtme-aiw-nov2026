@@ -68,7 +68,11 @@ describe("SesEmail", () => {
     const r = await ses(f.fetch).send(request());
     expect(r).toEqual({
       ok: true,
-      value: { providerMessageId: "ses-1", acceptedAt: "2026-12-03T10:00:00.000Z" },
+      value: {
+        providerMessageId: "ses-1",
+        acceptedAt: "2026-12-03T10:00:00.000Z",
+        messageIdHeader: "<ses-1@us-east-1.amazonses.com>",
+      },
       correlationId: null,
     });
     const call = f.calls[0]!;

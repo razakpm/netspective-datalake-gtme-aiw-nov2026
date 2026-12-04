@@ -88,5 +88,26 @@ setInterval(() => {
   })();
 }, 500);
 
+// Feature 010 (task T058): a fake inbound source signed with the fixture's synthetic secret, and a loop that
+// processes received deliveries (nothing calls AWS or a real mailbox).
+fx.db.raw
+  .prepare(
+    `INSERT INTO webhook_source (id, key, source_type, verification_mode, secret_ref, window_seconds, max_body_bytes,
+       enabled, created_by, created_at, updated_at)
+     VALUES ('src-fake-inbound', 'fake-inbound', 'generic_inbound', 'hmac_sha256', 'WEBHOOK_SECRET_FAKE_INBOUND', 300,
+       65536, 1, 'e2e', ?, ?)`,
+  )
+  .run(at, at);
+setInterval(() => {
+  for (
+    let job = fx.jobs.claimNext(["webhooks.process"]);
+    job;
+    job = fx.jobs.claimNext(["webhooks.process"])
+  ) {
+    fx.replies.processor.process((job.payload as { eventId: string }).eventId);
+    fx.jobs.complete(job.id);
+  }
+}, 500);
+
 await fx.app.listen({ port: PORT, host: "127.0.0.1" });
 console.log(`e2e API listening on ${PORT}`);

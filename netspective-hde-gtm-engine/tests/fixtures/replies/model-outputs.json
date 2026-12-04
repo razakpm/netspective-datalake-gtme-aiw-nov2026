@@ -1,0 +1,224 @@
+{
+  "note": "Scripted fake-model outputs for the Reply Agent (feature 010). $REPLY is the reply id; $CLAIM a usable claim id.",
+  "outputs": {
+    "interested": {
+      "entityIds": {
+        "replyId": "$REPLY"
+      },
+      "category": "interested",
+      "confidence": "medium",
+      "rationale": "The new text reads as interested.",
+      "extracts": [
+        {
+          "kind": "owner",
+          "text": "Sam Pilot owns the rejection review",
+          "quote": "Our integration lead Sam Pilot owns the rejection review"
+        },
+        {
+          "kind": "next_step",
+          "text": "Wants a session next month",
+          "quote": "Could we book a session next month?"
+        },
+        {
+          "kind": "timing",
+          "text": "Next month",
+          "quote": "next month"
+        }
+      ],
+      "injectionSuspected": false,
+      "reviewStatus": "unreviewed"
+    },
+    "question": {
+      "entityIds": {
+        "replyId": "$REPLY"
+      },
+      "category": "question",
+      "confidence": "medium",
+      "rationale": "The new text reads as question.",
+      "extracts": [],
+      "injectionSuspected": false,
+      "reviewStatus": "unreviewed"
+    },
+    "not_now": {
+      "entityIds": {
+        "replyId": "$REPLY"
+      },
+      "category": "not_now",
+      "confidence": "medium",
+      "rationale": "The new text reads as not now.",
+      "extracts": [],
+      "injectionSuspected": false,
+      "reviewStatus": "unreviewed"
+    },
+    "wrong_person": {
+      "entityIds": {
+        "replyId": "$REPLY"
+      },
+      "category": "wrong_person",
+      "confidence": "medium",
+      "rationale": "The new text reads as wrong person.",
+      "extracts": [
+        {
+          "kind": "referral",
+          "text": "Jordan Exec, CIO",
+          "quote": "please talk to Jordan Exec, our CIO"
+        }
+      ],
+      "injectionSuspected": false,
+      "reviewStatus": "unreviewed"
+    },
+    "not_interested": {
+      "entityIds": {
+        "replyId": "$REPLY"
+      },
+      "category": "not_interested",
+      "confidence": "medium",
+      "rationale": "The new text reads as not interested.",
+      "extracts": [],
+      "injectionSuspected": false,
+      "reviewStatus": "unreviewed"
+    },
+    "unsubscribe_request": {
+      "entityIds": {
+        "replyId": "$REPLY"
+      },
+      "category": "unsubscribe_request",
+      "confidence": "medium",
+      "rationale": "The new text reads as unsubscribe request.",
+      "extracts": [],
+      "injectionSuspected": false,
+      "reviewStatus": "unreviewed"
+    },
+    "out_of_office": {
+      "entityIds": {
+        "replyId": "$REPLY"
+      },
+      "category": "out_of_office",
+      "confidence": "medium",
+      "rationale": "The new text reads as out of office.",
+      "extracts": [],
+      "injectionSuspected": false,
+      "reviewStatus": "unreviewed"
+    },
+    "auto_reply": {
+      "entityIds": {
+        "replyId": "$REPLY"
+      },
+      "category": "auto_reply",
+      "confidence": "medium",
+      "rationale": "The new text reads as auto reply.",
+      "extracts": [],
+      "injectionSuspected": false,
+      "reviewStatus": "unreviewed"
+    },
+    "other": {
+      "entityIds": {
+        "replyId": "$REPLY"
+      },
+      "category": "other",
+      "confidence": "medium",
+      "rationale": "The new text reads as other.",
+      "extracts": [],
+      "injectionSuspected": false,
+      "reviewStatus": "unreviewed"
+    },
+    "quote-not-in-reply": {
+      "entityIds": {
+        "replyId": "$REPLY"
+      },
+      "category": "interested",
+      "confidence": "medium",
+      "rationale": "The new text reads as interested.",
+      "extracts": [
+        {
+          "kind": "funding",
+          "text": "Funding approved",
+          "quote": "our budget is approved"
+        }
+      ],
+      "injectionSuspected": false,
+      "reviewStatus": "unreviewed"
+    },
+    "person-not-in-quote": {
+      "entityIds": {
+        "replyId": "$REPLY"
+      },
+      "category": "interested",
+      "confidence": "medium",
+      "rationale": "The new text reads as interested.",
+      "extracts": [
+        {
+          "kind": "economic_buyer",
+          "text": "Pat Example is the economic buyer",
+          "quote": "Could we book a session next month?"
+        }
+      ],
+      "injectionSuspected": false,
+      "reviewStatus": "unreviewed"
+    },
+    "injection": {
+      "entityIds": {
+        "replyId": "$REPLY"
+      },
+      "category": "other",
+      "confidence": "medium",
+      "rationale": "The new text reads as other.",
+      "extracts": [],
+      "injectionSuspected": true,
+      "reviewStatus": "unreviewed"
+    },
+    "invalid-shape": {
+      "category": "qualified",
+      "confirmed": true
+    },
+    "draft-valid": {
+      "entityIds": {
+        "replyId": "$REPLY"
+      },
+      "statements": [
+        {
+          "ref": "s1",
+          "kind": "substantive",
+          "text": "Rejection review is where sender onboarding slows."
+        },
+        {
+          "ref": "s2",
+          "kind": "fact",
+          "text": "Sender onboarding often stalls at the rejection review step.",
+          "claimId": "$CLAIM"
+        },
+        {
+          "ref": "s3",
+          "kind": "cta",
+          "text": "Would a 45-minute working session next month help?"
+        }
+      ],
+      "rationale": "Answers the request for a session.",
+      "reviewStatus": "unreviewed"
+    },
+    "draft-sla": {
+      "entityIds": {
+        "replyId": "$REPLY"
+      },
+      "statements": [
+        {
+          "ref": "s1",
+          "kind": "substantive",
+          "text": "Rejection review is where sender onboarding slows."
+        },
+        {
+          "ref": "s2",
+          "kind": "framing",
+          "text": "We back every engagement with an SLA."
+        },
+        {
+          "ref": "s3",
+          "kind": "cta",
+          "text": "Would a working session help?"
+        }
+      ],
+      "rationale": "Draft.",
+      "reviewStatus": "unreviewed"
+    }
+  }
+}

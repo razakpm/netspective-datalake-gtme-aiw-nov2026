@@ -1,0 +1,19 @@
+From: Alex Interop <alex.interop@northvale-hie.example>
+To: Netspective <team@mail.netspective.example>
+Subject: Re: Sender readiness
+Message-ID: <reply-1@northvale-hie.example>
+In-Reply-To: <THREAD_REF>
+References: <THREAD_REF>
+Date: Thu, 03 Dec 2026 10:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="BOUNDARY-1"
+
+--BOUNDARY-1
+Content-Type: text/plain; charset=utf-8
+
+We have a question about the session format.
+--BOUNDARY-1
+Content-Type: text/html; charset=utf-8
+
+<p>We have a question about the <b>session</b> format.</p>
+--BOUNDARY-1--

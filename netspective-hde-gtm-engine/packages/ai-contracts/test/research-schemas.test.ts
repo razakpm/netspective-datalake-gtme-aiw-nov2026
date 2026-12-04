@@ -179,6 +179,8 @@ describe("registry and JSON Schema export", () => {
       "offer-recommendation-explain",
       "problem-interpretation",
       "qualification-assessment",
+      "reply-classification",
+      "reply-draft",
       "signal-extraction",
       "workshop-findings-draft",
       "workshop-preparation-brief",

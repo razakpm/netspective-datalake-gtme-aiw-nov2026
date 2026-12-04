@@ -113,4 +113,58 @@ describe("applyOptOut", () => {
     expect(count(h, "SELECT count(*) n FROM email_optout")).toBe(0);
     expect(count(h, "SELECT count(*) n FROM suppression_record")).toBe(0);
   });
+  it("accepts a reply as the source and announces message.unsubscribed by source (feature 010 task T014)", () => {
+    const h = buildOffersHarness();
+    const a = h.org("northvale");
+    const one = h.contact(a.id, "reply.person@northvale-hie.example");
+    const two = h.contact(a.id, "provider.person@northvale-hie.example");
+    const three = h.contact(a.id, "confirmed.person@northvale-hie.example");
+    const four = h.contact(a.id, "link.person@northvale-hie.example");
+    h.db.transaction((tx) => {
+      applyOptOut(
+        tx,
+        { contactId: one.id, emailHash: one.emailHash, kind: "unsubscribe", source: "reply" },
+        h.now,
+      );
+      applyOptOut(
+        tx,
+        {
+          contactId: two.id,
+          emailHash: two.emailHash,
+          kind: "complaint",
+          source: "provider_event",
+        },
+        h.now,
+      );
+      applyOptOut(
+        tx,
+        {
+          contactId: three.id,
+          emailHash: three.emailHash,
+          kind: "unsubscribe",
+          source: "reply",
+          confirmedByOperator: true,
+        },
+        h.now,
+      );
+      applyOptOut(
+        tx,
+        { contactId: four.id, emailHash: four.emailHash, kind: "unsubscribe", source: "link" },
+        h.now,
+      );
+    });
+    const events = (
+      h.db.raw
+        .prepare(
+          "SELECT payload FROM outbox_event WHERE type = 'message.unsubscribed' ORDER BY rowid",
+        )
+        .all() as { payload: string }[]
+    ).map((e) => JSON.parse(e.payload));
+    expect(events).toEqual([
+      { contact_id: one.id, source: "reply_rule" },
+      { contact_id: two.id, source: "provider" },
+      { contact_id: three.id, source: "reply_confirmed" },
+    ]);
+    expect(count(h, "SELECT count(*) n FROM email_optout WHERE source = 'reply'")).toBe(2);
+  });
 });

@@ -646,3 +646,47 @@ describe("feature 009 configuration (hypotheses)", () => {
     ).toEqual(["EMAIL_PROVIDER"]);
   });
 });
+
+describe("feature 010 configuration (hypotheses; retention decided)", () => {
+  it("has the documented defaults", () => {
+    const c = loadConfig({ ...baseEnv });
+    expect(c.webhooks).toMatchObject({
+      maxBodyBytes: 262_144,
+      ratePerMinute: 120,
+      hmacWindowSeconds: 300,
+      snsWindowSeconds: 3600,
+      snsTopicArns: [],
+      rawRetentionDays: 90,
+    });
+    expect(c.replies).toEqual({
+      ai: false,
+      aiCapMicros: 200_000,
+      matchWindowDays: 30,
+      bodyRetentionDays: 90,
+      projectEverySeconds: 60,
+    });
+  });
+  it("reads topic ARNs and refuses a malformed one", () => {
+    const c = loadConfig({
+      ...baseEnv,
+      WEBHOOK_SNS_TOPIC_ARNS:
+        "arn:aws:sns:us-east-1:000000000000:ses-events, arn:aws:sns:us-east-1:000000000000:ses-inbound",
+    });
+    expect(c.webhooks.snsTopicArns).toHaveLength(2);
+    expect(() => loadConfig({ ...baseEnv, WEBHOOK_SNS_TOPIC_ARNS: "not-an-arn" })).toThrow();
+  });
+  it("reads a secret only by its variable name and never holds it as data", () => {
+    const c = loadConfig({ ...baseEnv, WEBHOOK_SECRET_FAKE_EVENTS: "s".repeat(40), OTHER: "x" });
+    expect(c.webhooks.secret("WEBHOOK_SECRET_FAKE_EVENTS")).toBe("s".repeat(40));
+    expect(c.webhooks.secret("OTHER")).toBeUndefined();
+    expect(c.webhooks.secret("DATABASE_URL")).toBeUndefined();
+    expect(JSON.stringify(c)).not.toContain("s".repeat(40));
+  });
+  it("lets REPLY_AI_CAP fall back to the content cap", () => {
+    expect(loadConfig({ ...baseEnv, CONTENT_AI_CAP: "0.5" }).replies.aiCapMicros).toBe(500_000);
+    expect(loadConfig({ ...baseEnv, REPLY_AI: "on", REPLY_AI_CAP: "0.1" }).replies).toMatchObject({
+      ai: true,
+      aiCapMicros: 100_000,
+    });
+  });
+});

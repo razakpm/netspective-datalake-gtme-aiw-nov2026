@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { ok, type ProviderResult } from "../interfaces/result.js";
 import {
   emailFail,
@@ -33,6 +34,8 @@ export class MailpitEmail implements EmailProvider {
         if (this.o.production) return emailFail("send_refused");
         const refused = precheckEmail(request);
         if (refused) return emailFail(refused);
+        // Mailpit keeps the Message-ID it is given, so replies in development can be matched by thread.
+        const messageIdHeader = `<${randomUUID()}@mailpit.local>`;
         let res: Response;
         try {
           res = await (this.o.fetch ?? globalThis.fetch)(
@@ -47,7 +50,7 @@ export class MailpitEmail implements EmailProvider {
                 Subject: request.subject,
                 Text: request.text,
                 HTML: request.html,
-                Headers: request.headers,
+                Headers: { ...request.headers, "Message-ID": messageIdHeader },
                 Tags: Object.values(request.tags),
               }),
             },
@@ -62,6 +65,7 @@ export class MailpitEmail implements EmailProvider {
         return ok({
           providerMessageId: body.ID,
           acceptedAt: (this.o.now ?? (() => new Date()))().toISOString(),
+          messageIdHeader,
         });
       },
     });

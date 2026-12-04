@@ -1,0 +1,15 @@
+{
+  "eventType": "Bounce",
+  "mail": {
+    "timestamp": "2026-12-03T10:00:00.000Z",
+    "messageId": "$PROVIDER_MESSAGE_ID",
+    "source": "team@mail.netspective.example",
+    "destination": ["alex.interop@northvale-hie.example"]
+  },
+  "bounce": {
+    "bounceType": "Transient",
+    "bounceSubType": "MailboxFull",
+    "timestamp": "2026-12-03T10:00:05.000Z",
+    "feedbackId": "fb-2"
+  }
+}

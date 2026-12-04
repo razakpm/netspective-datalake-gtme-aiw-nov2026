@@ -27,6 +27,7 @@ describe("FakeEmail", () => {
       expect(r.value).toEqual({
         providerMessageId: "fake-msg-1",
         acceptedAt: "2026-12-03T10:00:00.000Z",
+        messageIdHeader: "<fake-msg-1@fake.example>",
       });
     expect(email.sent).toHaveLength(1);
     expect(email.sent[0]).toMatchObject({

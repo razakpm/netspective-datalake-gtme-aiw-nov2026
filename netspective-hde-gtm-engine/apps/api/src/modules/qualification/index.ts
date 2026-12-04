@@ -34,3 +34,4 @@ export {
   type AssessmentDto,
 } from "./assistant.js";
 export { registerQualificationRoutes, type QualificationRouteDeps } from "./routes.js";
+export { qualificationFacts } from "./engagement-read.js";

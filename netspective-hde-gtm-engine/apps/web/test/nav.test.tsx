@@ -87,4 +87,12 @@ describe("no access page", () => {
     expect(screen.getByRole("heading", { name: /no access assigned/i })).toBeTruthy();
     expect(screen.getByText(/ask an administrator/i)).toBeTruthy();
   });
+  it("shows Replies with replies.read and points Webhooks to the admin page (feature 010)", () => {
+    expect(visibleNavItems(["replies.read"]).map((i) => i.label)).toEqual(["Replies"]);
+    render(<Nav permissions={["replies.read", "webhooks.read"]} />);
+    expect(screen.getByRole("link", { name: "Replies" }).getAttribute("href")).toBe("/replies");
+    expect(screen.getByRole("link", { name: "Webhooks" }).getAttribute("href")).toBe(
+      "/admin/webhooks",
+    );
+  });
 });

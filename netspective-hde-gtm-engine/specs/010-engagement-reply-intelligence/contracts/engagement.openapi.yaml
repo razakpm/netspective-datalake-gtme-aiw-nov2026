@@ -1,0 +1,339 @@
+openapi: 3.1.0
+info:
+  title: GTM Engine API — engagement and reply intelligence
+  version: 0.1.0
+  description: |
+    Provider webhooks (verified, stored raw first, processed once), one engagement history per account and
+    contact, the reply inbox with deterministic opt-out detection and advisory classification, extracts to
+    confirm as buyer-confirmed evidence, and reply drafts sent only after a person approves the exact text.
+    Requires engagement.read, replies.read, replies.triage, replies.approve (restricted),
+    buyer_statements.confirm, webhooks.read and webhooks.manage (restricted). The webhook ingress is public
+    and verified by signature. No operation returns a secret, and no audit record or event carries a reply
+    body, a quote or an address.
+servers:
+  - url: /api/v1
+security:
+  - oidcBearer: []
+paths:
+  /webhooks/{sourceKey}:
+    parameters: [ { in: path, name: sourceKey, required: true, schema: { type: string, pattern: '^[a-z0-9-]{3,40}$' } } ]
+    post:
+      operationId: receiveWebhook
+      security: []
+      summary: "Public ingress. Size limit, PHI guard on every delivery, verification (HMAC or SNS signature) on the raw bytes, stored raw, de-duplicated by delivery id, processed asynchronously once."
+      requestBody: { required: true, content: { application/json: { schema: { type: object } }, text/plain: { schema: { type: string } } } }
+      responses:
+        '200': { description: "Accepted or duplicate.", content: { application/json: { schema: { type: object, required: [status], properties: { status: { type: string, enum: [accepted, duplicate] } } } } } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /webhook-sources:
+    get:
+      operationId: listWebhookSources
+      summary: "Sources with their verification mode, window, size limit and whether a secret reference is set (never the secret)."
+      responses:
+        '200': { description: "Sources.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/WebhookSource' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+  /webhook-sources/{key}:
+    parameters: [ { in: path, name: key, required: true, schema: { type: string } } ]
+    put:
+      operationId: updateWebhookSource
+      summary: "Enable or disable a source and set its secret references, topic ARNs, window and size limit."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UpdateWebhookSource' } } } }
+      responses:
+        '200': { description: "Updated.", content: { application/json: { schema: { $ref: '#/components/schemas/WebhookSource' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /webhook-events:
+    get:
+      operationId: listWebhookEvents
+      summary: "Delivery metadata, newest first: source, delivery id, verification, processing, duplicates. Never the raw body."
+      parameters: [ { in: query, name: source, schema: { type: string } }, { in: query, name: verification, schema: { type: string } }, { in: query, name: processing, schema: { type: string } } ]
+      responses:
+        '200': { description: "Deliveries.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/WebhookEvent' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+  /sns-subscriptions:
+    get:
+      operationId: listSnsSubscriptions
+      summary: "Subscription confirmations received from SNS, waiting for an administrator."
+      responses:
+        '200': { description: "Subscriptions.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/SnsSubscription' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+  /sns-subscriptions/{id}/decision:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: decideSnsSubscription
+      summary: "Confirm (the confirmation URL is visited through the allow-listed fetcher) or refuse a subscription."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false, required: [decision], properties: { decision: { type: string, enum: [confirm, refuse] } } } } } }
+      responses:
+        '200': { description: "Decided.", content: { application/json: { schema: { $ref: '#/components/schemas/SnsSubscription' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /accounts/{id}/engagement:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: getAccountEngagement
+      summary: "The account's engagement history, newest first, filterable by category and kind, with the weights version."
+      parameters: [ { in: query, name: category, schema: { type: string } }, { in: query, name: kind, schema: { type: string } } ]
+      responses:
+        '200': { description: "History.", content: { application/json: { schema: { $ref: '#/components/schemas/EngagementHistory' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /contacts/{id}/engagement:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: getContactEngagement
+      summary: "The contact's engagement history."
+      parameters: [ { in: query, name: category, schema: { type: string } } ]
+      responses:
+        '200': { description: "History.", content: { application/json: { schema: { $ref: '#/components/schemas/EngagementHistory' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /replies:
+    get:
+      operationId: listReplies
+      summary: "The reply inbox, newest first. Filter by unread, category, held, unmatched or an opt-out waiting for confirmation."
+      parameters: [ { in: query, name: filter, schema: { type: string, enum: [all, unread, held, unmatched, optout_review] } }, { in: query, name: category, schema: { type: string } } ]
+      responses:
+        '200': { description: "Replies.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/ReplySummary' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+  /replies/{id}:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: getReply
+      summary: "One reply: the new text (unless held), the match, the rule result, the analyses, the extracts, the opt-out review and the open draft."
+      responses:
+        '200': { description: "Reply.", content: { application/json: { schema: { $ref: '#/components/schemas/Reply' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /replies/{id}/read:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: markReplyRead
+      summary: "Mark a reply read."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200': { description: "Read.", content: { application/json: { schema: { $ref: '#/components/schemas/Reply' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /replies/{id}/link:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: linkReply
+      summary: "Link an unmatched reply to a sent message by hand."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false, required: [messageId], properties: { messageId: { type: string } } } } } }
+      responses:
+        '200': { description: "Linked.", content: { application/json: { schema: { $ref: '#/components/schemas/Reply' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /replies/{id}/analyses:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: classifyReply
+      summary: "Ask the assistant to classify and extract (advisory; 503 when off, capped or unavailable), or set the category by hand with `category`."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false, properties: { category: { $ref: '#/components/schemas/Category' } } } } } }
+      responses:
+        '201': { description: "Classified.", content: { application/json: { schema: { $ref: '#/components/schemas/Reply' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /replies/{id}/optout-review:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: decideOptOutReview
+      summary: "Confirm (applies the opt-out to the sender's address) or dismiss an opt-out the assistant suggested."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false, required: [decision], properties: { decision: { type: string, enum: [confirm, dismiss] } } } } } }
+      responses:
+        '200': { description: "Decided.", content: { application/json: { schema: { $ref: '#/components/schemas/Reply' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /reply-extracts/{id}/decision:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: decideReplyExtract
+      summary: "Confirm (optionally with edited wording; creates a buyer-confirmed signal) or reject an extract."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false, required: [decision], properties: { decision: { type: string, enum: [confirm, reject] }, text: { type: string, minLength: 3, maxLength: 300 }, reason: { type: string, minLength: 3, maxLength: 300 } } } } } }
+      responses:
+        '200': { description: "Decided.", content: { application/json: { schema: { $ref: '#/components/schemas/Extract' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /replies/{id}/drafts:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: createReplyDraft
+      summary: "Start a draft: by hand with `statements`, or ask the assistant (no body). Refused for out of office, auto-reply, unsubscribe request, a held or unmatched reply."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false, properties: { statements: { type: array, minItems: 1, maxItems: 20, items: { $ref: '#/components/schemas/Statement' } } } } } } }
+      responses:
+        '201': { description: "Draft.", content: { application/json: { schema: { $ref: '#/components/schemas/Draft' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /reply-drafts/{id}:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: getReplyDraft
+      summary: "A draft with its versions, findings, approval and sends."
+      responses:
+        '200': { description: "Draft.", content: { application/json: { schema: { $ref: '#/components/schemas/Draft' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: saveReplyDraft
+      summary: "Save a new version; any approval stops covering it."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false, required: [statements, lockNo], properties: { statements: { type: array, minItems: 1, maxItems: 20, items: { $ref: '#/components/schemas/Statement' } }, lockNo: { type: integer, minimum: 1 } } } } } }
+      responses:
+        '200': { description: "Saved.", content: { application/json: { schema: { $ref: '#/components/schemas/Draft' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /reply-drafts/{id}/approve:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: approveReplyDraft
+      summary: "Approve the exact current version. Needs replies.approve; refused with a blocking finding."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false, required: [versionNo], properties: { versionNo: { type: integer, minimum: 1 } } } } } }
+      responses:
+        '200': { description: "Approved.", content: { application/json: { schema: { $ref: '#/components/schemas/Draft' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /reply-drafts/{id}/send:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: sendReplyDraft
+      summary: "Send the approved version once, after re-checking the contact may be contacted. Needs replies.approve."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200': { description: "Sent, waiting or unconfirmed.", content: { application/json: { schema: { $ref: '#/components/schemas/Draft' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /reply-drafts/{id}/cancel:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: cancelReplyDraft
+      summary: "Cancel a draft that has not started sending."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200': { description: "Cancelled.", content: { application/json: { schema: { $ref: '#/components/schemas/Draft' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    oidcBearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    IdempotencyKey: { in: header, name: Idempotency-Key, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+    Id: { in: path, name: id, required: true, schema: { type: string } }
+  responses:
+    Problem:
+      description: "Problem details with stable codes (signature_invalid, timestamp_outside_window, unknown_source, payload_too_large, phi_guard, rate_limited, reply_held, reply_unmatched, draft_not_allowed, blocking_findings, approval_required, contact_not_contactable, stale_version, ai_unavailable and others)."
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string }, codes: { type: array, items: { type: string } } }
+    Category: { type: string, enum: [interested, question, not_now, wrong_person, not_interested, unsubscribe_request, out_of_office, auto_reply, other] }
+    WebhookSource:
+      type: object
+      required: [key, sourceType, verificationMode, enabled, secretConfigured, windowSeconds, maxBodyBytes]
+      properties: { key: { type: string }, sourceType: { type: string, enum: [ses_events, ses_inbound, generic_events, generic_inbound] }, verificationMode: { type: string, enum: [hmac_sha256, sns] }, enabled: { type: boolean }, secretConfigured: { type: boolean }, previousSecretUntil: { type: [string, 'null'], format: date-time }, topicArns: { type: array, items: { type: string } }, windowSeconds: { type: integer }, maxBodyBytes: { type: integer } }
+    UpdateWebhookSource:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties: { enabled: { type: boolean }, secretRef: { type: string, pattern: '^WEBHOOK_SECRET_[A-Z0-9_]{1,60}$' }, previousSecretRef: { type: [string, 'null'], pattern: '^WEBHOOK_PREVIOUS_SECRET_[A-Z0-9_]{1,60}$' }, previousSecretUntil: { type: [string, 'null'], format: date-time }, topicArns: { type: array, maxItems: 5, items: { type: string, pattern: '^arn:aws:sns:[a-z0-9-]+:\d{12}:[A-Za-z0-9_-]{1,256}$' } }, windowSeconds: { type: integer, minimum: 30, maximum: 86400 }, maxBodyBytes: { type: integer, minimum: 1024, maximum: 1048576 } }
+    WebhookEvent:
+      type: object
+      required: [id, source, deliveryId, receivedAt, verification, processing, duplicateCount]
+      properties: { id: { type: string }, source: { type: string }, deliveryId: { type: string }, receivedAt: { type: string, format: date-time }, verification: { type: string, enum: [verified, failed, not_verifiable, blocked_phi, oversized] }, failureCode: { type: [string, 'null'] }, processing: { type: string, enum: [pending, processed, unmatched, ignored, failed] }, kind: { type: [string, 'null'] }, duplicateCount: { type: integer }, bodyRemoved: { type: boolean } }
+    SnsSubscription:
+      type: object
+      required: [id, source, topicArn, status]
+      properties: { id: { type: string }, source: { type: string }, topicArn: { type: string }, status: { type: string, enum: [pending, confirmed, refused] }, decidedBy: { type: [string, 'null'] }, decidedAt: { type: [string, 'null'], format: date-time } }
+    EngagementEvent:
+      type: object
+      required: [id, accountId, category, kind, strength, reliable, occurredAt, source]
+      properties: { id: { type: string }, accountId: { type: string }, contactId: { type: [string, 'null'] }, category: { type: string, enum: [external_signal, first_party_digital, human_confirmed_discovery, internal_delivery_capacity] }, kind: { type: string }, strength: { type: integer, minimum: 0, maximum: 100 }, reliable: { type: boolean }, weightsVersion: { type: string }, source: { type: object, required: [type, ref], properties: { type: { type: string }, ref: { type: string } } }, occurredAt: { type: string, format: date-time } }
+    EngagementHistory:
+      type: object
+      required: [items, weightsVersion]
+      properties: { items: { type: array, items: { $ref: '#/components/schemas/EngagementEvent' } }, weightsVersion: { type: string } }
+    ReplySummary:
+      type: object
+      required: [id, receivedAt, hold, matched, read, unsubscribeRule]
+      properties: { id: { type: string }, receivedAt: { type: string, format: date-time }, accountId: { type: [string, 'null'] }, accountName: { type: [string, 'null'] }, category: { oneOf: [ { $ref: '#/components/schemas/Category' }, { type: 'null' } ] }, categorySource: { type: [string, 'null'] }, hold: { type: string, enum: [none, held_phi, oversized] }, matched: { type: boolean }, read: { type: boolean }, unsubscribeRule: { type: string, enum: [matched, not_matched] }, optOutReview: { type: [string, 'null'] }, preview: { type: [string, 'null'], description: "First 140 characters of the new text, unless held." } }
+    Analysis:
+      type: object
+      required: [id, source, category, createdAt]
+      properties: { id: { type: string }, source: { type: string, enum: [assistant, operator] }, category: { $ref: '#/components/schemas/Category' }, confidence: { type: [string, 'null'] }, rationale: { type: [string, 'null'] }, injectionSuspected: { type: boolean }, droppedExtracts: { type: integer }, setBy: { type: [string, 'null'] }, createdAt: { type: string, format: date-time } }
+    Extract:
+      type: object
+      required: [id, kind, text, quote, status]
+      properties: { id: { type: string }, kind: { type: string, enum: [problem, impact, owner, champion, economic_buyer, timing, funding, referral, next_step] }, text: { type: string }, quote: { type: string }, status: { type: string, enum: [suggested, confirmed, rejected] }, confirmedText: { type: [string, 'null'] }, signalId: { type: [string, 'null'] }, decidedBy: { type: [string, 'null'] }, decidedAt: { type: [string, 'null'], format: date-time } }
+    Reply:
+      allOf:
+        - { $ref: '#/components/schemas/ReplySummary' }
+        - type: object
+          required: [matchMethod, attachments, autoSubmitted, analyses, extracts]
+          properties:
+            messageId: { type: [string, 'null'] }
+            contactId: { type: [string, 'null'] }
+            matchMethod: { type: string, enum: [thread, address, manual, none] }
+            fromOtherAddress: { type: boolean }
+            subject: { type: [string, 'null'] }
+            newText: { type: [string, 'null'] }
+            attachments: { type: integer }
+            autoSubmitted: { type: boolean }
+            analyses: { type: array, items: { $ref: '#/components/schemas/Analysis' } }
+            extracts: { type: array, items: { $ref: '#/components/schemas/Extract' } }
+            draftId: { type: [string, 'null'] }
+    Statement:
+      type: object
+      additionalProperties: false
+      required: [id, kind, text]
+      properties: { id: { type: string }, kind: { type: string, enum: [substantive, fact, framing, question, cta] }, text: { type: string, minLength: 1, maxLength: 600 }, claimId: { type: string }, claimVersionNo: { type: integer, minimum: 1 } }
+    Finding:
+      type: object
+      required: [code, severity]
+      properties: { code: { type: string }, severity: { type: string, enum: [blocking, advice] }, statementId: { type: [string, 'null'] }, message: { type: string }, suggestion: { type: [string, 'null'] } }
+    Draft:
+      type: object
+      required: [id, replyId, state, currentVersionNo, versions, lockNo]
+      properties:
+        id: { type: string }
+        replyId: { type: string }
+        state: { type: string, enum: [draft, blocked, approved, sending, sent, failed, unconfirmed, cancelled] }
+        currentVersionNo: { type: integer }
+        lockNo: { type: integer }
+        versions: { type: array, items: { type: object, required: [versionNo, statements, textHash, findings, source, createdAt], properties: { versionNo: { type: integer }, statements: { type: array, items: { $ref: '#/components/schemas/Statement' } }, textHash: { type: string }, findings: { type: array, items: { $ref: '#/components/schemas/Finding' } }, source: { type: string, enum: [human, assistant] }, createdBy: { type: string }, createdAt: { type: string, format: date-time } } } }
+        approval: { oneOf: [ { type: object, required: [versionNo, approverId, approvedAt], properties: { versionNo: { type: integer }, approverId: { type: string }, approvedAt: { type: string, format: date-time } } }, { type: 'null' } ] }
+        covered: { type: boolean, description: "An approval covers the current version." }
+        sends: { type: array, items: { type: object, required: [attemptNo, outcome], properties: { attemptNo: { type: integer }, outcome: { type: string }, errorCode: { type: [string, 'null'] } } } }
+        refusal: { type: [string, 'null'], description: "Why the last send was refused (for example contact_not_contactable: unsubscribed)." }

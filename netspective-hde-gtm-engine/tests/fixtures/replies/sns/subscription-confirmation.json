@@ -1,0 +1,12 @@
+{
+  "Type": "SubscriptionConfirmation",
+  "MessageId": "$SNS_MESSAGE_ID",
+  "Token": "synthetic-token",
+  "TopicArn": "arn:aws:sns:us-east-1:000000000000:ses-events",
+  "Message": "You have chosen to subscribe to the topic.",
+  "SubscribeURL": "https://sns.us-east-1.amazonaws.com/?Action=ConfirmSubscription&Token=synthetic-token",
+  "Timestamp": "$TIMESTAMP",
+  "SignatureVersion": "2",
+  "Signature": "$SIGNATURE",
+  "SigningCertURL": "https://sns.us-east-1.amazonaws.com/SimpleNotificationService-test.pem"
+}

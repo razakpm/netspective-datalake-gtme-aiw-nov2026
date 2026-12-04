@@ -43,7 +43,14 @@ import { buildContentStack, type ContentStack } from "./content-stack.js";
 import { registerContentRoutes } from "./modules/content/index.js";
 import { buildCampaignsStack, type CampaignsStack } from "./campaigns-stack.js";
 import { registerCampaignRoutes } from "./modules/campaigns/index.js";
-import { ConsentLookup } from "./modules/engagement/index.js";
+import {
+  ConsentLookup,
+  registerDraftRoutes,
+  registerHistoryRoutes,
+  registerReplyRoutes,
+  registerWebhookRoutes,
+} from "./modules/engagement/index.js";
+import { buildRepliesStack, type RepliesStack } from "./replies-stack.js";
 
 // Composition root: builds the database, services and routes from configuration. The persistence is
 // SQLite for the first version (ADR-015); the Postgres adapter replaces `SqliteDatabase` here.
@@ -65,6 +72,7 @@ export interface Services {
   qualification: QualificationStack;
   content: ContentStack;
   campaigns: CampaignsStack;
+  replies: RepliesStack;
   /** One per process, so operator alerts are rate limited across every path. */
   phiNotifier: PhiNotifier;
 }
@@ -155,6 +163,14 @@ export function buildServices(config: AppConfig, db: SqliteDatabase): Services {
     }),
     content,
     campaigns,
+    replies: buildRepliesStack({
+      db,
+      config,
+      jobs,
+      gateway: research.gateway,
+      signals,
+      email: campaigns.provider,
+    }),
   };
 }
 
@@ -278,6 +294,20 @@ export async function buildHttpApp(config: AppConfig, logger: Logger, services: 
       registerOpportunityRoutes(app, {
         db: services.db,
         scopeRequests: services.qualification.scopeRequests,
+        authz,
+      });
+      await registerWebhookRoutes(app, {
+        db: services.db,
+        ingress: services.replies.ingress,
+        sources: services.replies.sources,
+        authz,
+      });
+      registerHistoryRoutes(app, { history: services.replies.history, authz });
+      registerDraftRoutes(app, { db: services.db, drafts: services.replies.drafts, authz });
+      await registerReplyRoutes(app, {
+        db: services.db,
+        replies: services.replies.replies,
+        extracts: services.replies.extracts,
         authz,
       });
       await registerCampaignRoutes(app, {

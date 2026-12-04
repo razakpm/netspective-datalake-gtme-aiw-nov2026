@@ -1,0 +1,127 @@
+{
+  "version": "engagement-weights-1",
+  "status": "hypothesis",
+  "note": "Feature 010 engagement weights (research R-14). Hypotheses, versioned; opens near zero and unreliable.",
+  "kinds": {
+    "opened": {
+      "category": "first_party_digital",
+      "strength": 2,
+      "reliable": false
+    },
+    "clicked": {
+      "category": "first_party_digital",
+      "strength": 10,
+      "reliable": true
+    },
+    "sent": {
+      "category": "internal_delivery_capacity",
+      "strength": 0,
+      "reliable": true
+    },
+    "delivered": {
+      "category": "internal_delivery_capacity",
+      "strength": 0,
+      "reliable": true
+    },
+    "deferred": {
+      "category": "internal_delivery_capacity",
+      "strength": 0,
+      "reliable": true
+    },
+    "bounced_hard": {
+      "category": "internal_delivery_capacity",
+      "strength": 0,
+      "reliable": true
+    },
+    "bounced_soft": {
+      "category": "internal_delivery_capacity",
+      "strength": 0,
+      "reliable": true
+    },
+    "complained": {
+      "category": "internal_delivery_capacity",
+      "strength": 0,
+      "reliable": true
+    },
+    "rejected": {
+      "category": "internal_delivery_capacity",
+      "strength": 0,
+      "reliable": true
+    },
+    "unsubscribed": {
+      "category": "internal_delivery_capacity",
+      "strength": 0,
+      "reliable": true
+    },
+    "downloaded": {
+      "category": "first_party_digital",
+      "strength": 40,
+      "reliable": true
+    },
+    "form_submitted": {
+      "category": "first_party_digital",
+      "strength": 70,
+      "reliable": true
+    },
+    "intake_submitted": {
+      "category": "first_party_digital",
+      "strength": 80,
+      "reliable": true
+    },
+    "session_requested": {
+      "category": "first_party_digital",
+      "strength": 75,
+      "reliable": true
+    },
+    "booked": {
+      "category": "first_party_digital",
+      "strength": 80,
+      "reliable": true
+    },
+    "attended": {
+      "category": "first_party_digital",
+      "strength": 95,
+      "reliable": true
+    },
+    "missed": {
+      "category": "internal_delivery_capacity",
+      "strength": 10,
+      "reliable": true
+    },
+    "replied": {
+      "category": "first_party_digital",
+      "strength": 90,
+      "reliable": true
+    },
+    "auto_replied": {
+      "category": "first_party_digital",
+      "strength": 0,
+      "reliable": true
+    },
+    "out_of_office": {
+      "category": "first_party_digital",
+      "strength": 0,
+      "reliable": true
+    },
+    "pain_confirmed": {
+      "category": "human_confirmed_discovery",
+      "strength": 95,
+      "reliable": true
+    },
+    "owner_identified": {
+      "category": "human_confirmed_discovery",
+      "strength": 90,
+      "reliable": true
+    },
+    "funding_confirmed": {
+      "category": "human_confirmed_discovery",
+      "strength": 95,
+      "reliable": true
+    },
+    "signal_approved": {
+      "category": "external_signal",
+      "strength": 30,
+      "reliable": true
+    }
+  }
+}

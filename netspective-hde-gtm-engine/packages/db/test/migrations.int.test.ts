@@ -55,6 +55,9 @@ describe("migrations", () => {
       "0027_content.sql",
       "0028_campaigns.sql",
       "0029_email_delivery.sql",
+      "0030_webhooks.sql",
+      "0031_engagement_events.sql",
+      "0032_replies.sql",
     ]);
     expect(migrate(db)).toEqual([]);
     const tables = (
@@ -160,6 +163,10 @@ describe("reference seed", () => {
         "workshops.edit",
         "workshops.read",
         "qualification.read",
+        "engagement.read",
+        "replies.read",
+        "replies.triage",
+        "buyer_statements.confirm",
       ].sort(),
     );
     expect(byRole["read_only_executive"]).toEqual(
@@ -180,9 +187,11 @@ describe("reference seed", () => {
         "qualification.read",
         "content.read",
         "campaigns.read",
+        "engagement.read",
+        "replies.read",
       ].sort(),
     );
-    expect(byRole["administrator"]).toHaveLength(72);
+    expect(byRole["administrator"]).toHaveLength(78);
     expect(byRole["campaign_approver"]).toEqual(
       [
         "claims.approve",
@@ -196,6 +205,9 @@ describe("reference seed", () => {
         "content.approve",
         "campaigns.approve",
         "email.settings.approve",
+        "engagement.read",
+        "replies.read",
+        "replies.approve",
       ].sort(),
     );
     expect(db.raw.prepare("SELECT count(*) c FROM role").get()).toEqual({ c: 7 });

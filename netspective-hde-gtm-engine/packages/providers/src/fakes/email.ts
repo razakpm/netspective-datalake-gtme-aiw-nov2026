@@ -61,7 +61,11 @@ export class FakeEmail implements EmailProvider {
         if (scripted) return emailFail(scripted);
         const providerMessageId = `fake-msg-${++this.sequence}`;
         this.sent.push({ ...request, providerMessageId });
-        return ok({ providerMessageId, acceptedAt: this.clock().toISOString() });
+        return ok({
+          providerMessageId,
+          acceptedAt: this.clock().toISOString(),
+          messageIdHeader: `<${providerMessageId}@fake.example>`,
+        });
       },
     });
   }

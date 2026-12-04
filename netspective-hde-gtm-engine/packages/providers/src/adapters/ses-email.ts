@@ -202,6 +202,8 @@ export class SesEmail implements EmailProvider {
         return ok({
           providerMessageId: id,
           acceptedAt: (this.o.now ?? (() => new Date()))().toISOString(),
+          // SES builds the Message-ID header from its message id and the region.
+          messageIdHeader: `<${id}@${this.o.region}.amazonses.com>`,
         });
       },
     });

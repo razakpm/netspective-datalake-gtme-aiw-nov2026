@@ -4,6 +4,8 @@ description: "Task list for Feature 001 — Project Foundation"
 
 # Tasks: Project Foundation
 
+> **Feature 010 note**: US5 (webhooks, T084 to T091) is delivered by feature 010 under its own design (ADR-024): `webhook_source` and `webhook_event` in `0030_webhooks.sql`, the public ingress, HMAC and SNS verification, de-duplication, processing and retention live in `apps/api/src/modules/engagement/` and `packages/domain/src/webhooks/`. See `specs/010-engagement-reply-intelligence/tasks.md` Progress notes.
+>
 > **Feature 004 note**: T096, T098, T100, T103 and T107 are partly built by feature 004 (research/LLM interfaces, fakes, wrapper, gateway). See `specs/004-account-research-hypotheses/tasks.md` Progress notes.
 
 **Input**: Design documents from `/specs/001-project-foundation/`

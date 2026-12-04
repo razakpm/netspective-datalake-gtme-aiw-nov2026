@@ -307,8 +307,15 @@ export class SendService {
       if (result.ok) {
         insertAttempt("sent", result.value.providerMessageId, null);
         tx.prepare(
-          "UPDATE message SET state = 'sent', provider = ?, provider_message_id = ?, sent_at = ?, retry_after = NULL, updated_at = ? WHERE id = ?",
-        ).run(this.provider.name, result.value.providerMessageId, finished, finished, m.id);
+          "UPDATE message SET state = 'sent', provider = ?, provider_message_id = ?, thread_ref = ?, sent_at = ?, retry_after = NULL, updated_at = ? WHERE id = ?",
+        ).run(
+          this.provider.name,
+          result.value.providerMessageId,
+          result.value.messageIdHeader ?? null,
+          finished,
+          finished,
+          m.id,
+        );
         tx.prepare("UPDATE campaign_recipient SET state = 'sent' WHERE id = ?").run(
           prepared.recipientId,
         );

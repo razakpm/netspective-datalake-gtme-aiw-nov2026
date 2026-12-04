@@ -22,3 +22,6 @@ export * from "./interfaces/email.js";
 export * from "./fakes/email.js";
 export * from "./adapters/ses-email.js";
 export * from "./adapters/mailpit-email.js";
+export * from "./interfaces/certificates.js";
+export * from "./fakes/certificates.js";
+export * from "./adapters/https-certificates.js";

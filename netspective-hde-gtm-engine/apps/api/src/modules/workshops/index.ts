@@ -54,3 +54,4 @@ export {
   type HeldWorkshop,
   type WorkshopForQualification,
 } from "./qualification-read.js";
+export { workshopFacts, noShowsSince } from "./engagement-read.js";

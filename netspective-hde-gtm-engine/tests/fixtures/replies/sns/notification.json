@@ -1,0 +1,11 @@
+{
+  "Type": "Notification",
+  "MessageId": "$SNS_MESSAGE_ID",
+  "TopicArn": "arn:aws:sns:us-east-1:000000000000:ses-events",
+  "Message": "$MESSAGE",
+  "Timestamp": "$TIMESTAMP",
+  "SignatureVersion": "2",
+  "Signature": "$SIGNATURE",
+  "SigningCertURL": "https://sns.us-east-1.amazonaws.com/SimpleNotificationService-test.pem",
+  "UnsubscribeURL": "https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe"
+}

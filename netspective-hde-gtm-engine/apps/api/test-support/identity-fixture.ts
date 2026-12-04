@@ -42,7 +42,15 @@ import { buildContentStack, type ContentStack } from "../src/content-stack.js";
 import { registerContentRoutes } from "../src/modules/content/index.js";
 import { buildCampaignsStack, type CampaignsStack } from "../src/campaigns-stack.js";
 import { registerCampaignRoutes } from "../src/modules/campaigns/index.js";
-import { ConsentLookup } from "../src/modules/engagement/index.js";
+import {
+  ConsentLookup,
+  registerDraftRoutes,
+  registerHistoryRoutes,
+  registerReplyRoutes,
+  registerWebhookRoutes,
+} from "../src/modules/engagement/index.js";
+import { buildRepliesStack, type RepliesStack } from "../src/replies-stack.js";
+import { FakeCertificates } from "@gtm/providers";
 import { FakeEmail } from "@gtm/providers";
 import { registerOpportunityRoutes } from "../src/modules/opportunities/index.js";
 import { loadPages, loadScenario } from "./research-harness.js";
@@ -57,6 +65,8 @@ export const AUDIENCE = "gtm-engine";
 export const QUARANTINE_KEY = "quarantine-test-key-0123456789abcdef-not-real";
 
 export interface FixtureOptions {
+  /** Feature 010: switch the Reply Agent off (it is on in the fixture by default). */
+  replyAi?: boolean;
   /** Entry points that hold content for review instead of rejecting it. */
   quarantineEntryPoints?: string[];
   /** Fake-model scenario for the research stack (default northvale). */
@@ -88,6 +98,8 @@ export interface IdentityFixture extends TestServer {
   campaigns: CampaignsStack;
   /** The fake email provider every test sends through. */
   email: FakeEmail;
+  replies: RepliesStack;
+  certificates: FakeCertificates;
   calendar: FakeCalendar;
   /** Push scripted answers for the workshop model calls here. */
   workshopRules: FakeRule[];
@@ -167,6 +179,9 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
   const config = loadConfig({
     NODE_ENV: "test",
     DATABASE_URL: "postgres://gtm:x@localhost:5432/gtm",
+    // Synthetic shared secrets for the fake webhook sources (feature 010 scenarios); never real ones.
+    WEBHOOK_SECRET_FAKE_EVENTS: "w".repeat(40),
+    WEBHOOK_SECRET_FAKE_INBOUND: "w".repeat(40),
   });
   const files = new FakeFileStorage(config.routing.downloadSigningKey);
   await files.put(
@@ -221,6 +236,18 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
     consent: new ConsentLookup(db),
     provider: email,
     sendingOn: () => true,
+    now: () => clock.now,
+  });
+  const certificates = new FakeCertificates();
+  const replies = buildRepliesStack({
+    db,
+    config,
+    jobs,
+    certificates,
+    gateway: workshopGateway,
+    signals,
+    email,
+    ai: options.replyAi ?? true,
     now: () => clock.now,
   });
   const server = await buildTestServer({
@@ -329,6 +356,13 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
         authz,
         now: () => clock.now,
       });
+      await registerWebhookRoutes(app, {
+        db,
+        ingress: replies.ingress,
+        sources: replies.sources,
+        authz,
+        now: () => clock.now,
+      });
       await registerCampaignRoutes(app, {
         db,
         campaigns: campaigns.campaigns,
@@ -370,6 +404,25 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
         authz,
         now: () => clock.now,
       });
+      // Last: its audit-coverage driver sends a campaign message, which must not affect earlier drivers.
+      registerHistoryRoutes(app, {
+        history: replies.history,
+        authz,
+        now: () => clock.now,
+      });
+      registerDraftRoutes(app, {
+        db,
+        drafts: replies.drafts,
+        authz,
+        now: () => clock.now,
+      });
+      await registerReplyRoutes(app, {
+        db,
+        replies: replies.replies,
+        extracts: replies.extracts,
+        authz,
+        now: () => clock.now,
+      });
     },
   });
 
@@ -394,6 +447,8 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
     content,
     campaigns,
     email,
+    replies,
+    certificates,
     calendar,
     workshopRules,
     files,
