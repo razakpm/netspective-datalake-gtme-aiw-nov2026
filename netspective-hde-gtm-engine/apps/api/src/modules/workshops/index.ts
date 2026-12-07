@@ -56,3 +56,14 @@ export {
 } from "./qualification-read.js";
 export { workshopFacts, noShowsSince } from "./engagement-read.js";
 export { accountWorkshops } from "./intent-read.js";
+export {
+  workshopSource,
+  workshopsOfAccount,
+  heldWorkshopsInWindow,
+  latestFinalisedDelaySources,
+  hasFinalisedFindings,
+  deliveryEffortOf,
+  requestToBookingTimes,
+  type WorkshopSource,
+  type DelaySourceFact,
+} from "./pipeline-read.js";

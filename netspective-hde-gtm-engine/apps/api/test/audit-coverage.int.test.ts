@@ -1474,7 +1474,189 @@ DRIVERS["POST /api/v1/next-best-actions/:id/decisions"] = async (f) => {
   };
 };
 
+// Feature 012: the pipeline's manual writes. Each success writes one audit record; a refusal writes one.
+let pipelineSeq = 0;
+const pipelineAccount = (f: IdentityFixture) => {
+  const id = `acc-pipeline-cov-${++pipelineSeq}`;
+  const at = f.clock.now.toISOString();
+  f.db.raw
+    .prepare(
+      "INSERT INTO account (id, name, name_normalised, created_at, updated_at) VALUES (?,?,?,?,?)",
+    )
+    .run(id, `Synthetic ${id}`, `synthetic ${id}`, at, at);
+  return id;
+};
+const pipelineOpportunity = (f: IdentityFixture) => {
+  const accountId = pipelineAccount(f);
+  const id = `opp-cov-${pipelineSeq}`;
+  const at = f.clock.now.toISOString();
+  f.db.raw
+    .prepare(
+      `INSERT INTO opportunity (id, account_id, stage, state, flags_json, opened_by, created_at, updated_at)
+       VALUES (?,?,'target_identified','open','[]','system',?,?)`,
+    )
+    .run(id, accountId, at, at);
+  return { id, accountId };
+};
+DRIVERS["POST /api/v1/opportunities"] = async (f) => ({
+  url: "/api/v1/opportunities",
+  payload: { accountId: pipelineAccount(f), reasonCode: "new_interest" },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/opportunities/:id/stage"] = async (f) => ({
+  url: `/api/v1/opportunities/${pipelineOpportunity(f).id}/stage`,
+  payload: { to: "scoping", reasonCode: "progress" },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/opportunities/:id/value"] = async (f) => {
+  const o = pipelineOpportunity(f);
+  const at = f.clock.now.toISOString();
+  f.db.raw
+    .prepare(
+      `INSERT INTO signal (id, account_id, type_key, taxonomy_version, source_id, source_ref, source_ref_normalised,
+         observation, observed_at, collected_at, reliability, extraction_method, extraction_confidence,
+         evidence_status, review_status, freshness_days, fresh_until, retention_policy, retain_until,
+         sensitivity, content_fingerprint, created_by, created_by_type, created_at, updated_at)
+       VALUES (?,?,'implementation_guide_change',1,'default-source-official_publication',?,?,
+         'The buyer said sender onboarding takes weeks.',?,?,'high','manual','high','buyer_confirmed','pending',180,?,
+         'business_record','2099-01-01T00:00:00.000Z','business_contact',?,'operator-1','human',?,?)`,
+    )
+    .run(
+      "sig-cov-1",
+      o.accountId,
+      "ref-cov",
+      "ref-cov",
+      at,
+      at,
+      "2099-01-01T00:00:00.000Z",
+      "fp-cov",
+      at,
+      at,
+    );
+  return {
+    url: `/api/v1/opportunities/${o.id}/value`,
+    payload: {
+      amountMinor: 100,
+      currency: "USD",
+      evidence: { kind: "buyer_statement", id: "sig-cov-1" },
+    },
+    forbiddenRole: "read_only_executive",
+  };
+};
+
+DRIVERS["POST /api/v1/opportunities/:id/outcomes"] = async (f) => {
+  const o = pipelineOpportunity(f);
+  const at = f.clock.now.toISOString();
+  f.db.raw
+    .prepare("UPDATE opportunity SET stage = 'lost', state = 'closed', closed_at = ? WHERE id = ?")
+    .run(at, o.id);
+  f.db.raw
+    .prepare(
+      `INSERT INTO outcome (id, opportunity_id, result, reason_code, hypotheses_json, recorded_by, recorded_at)
+       VALUES (?,?,'lost','timing','[]','seed',?)`,
+    )
+    .run(`out-cov-${o.id}`, o.id, at);
+  return {
+    url: `/api/v1/opportunities/${o.id}/outcomes`,
+    payload: { correctsId: `out-cov-${o.id}`, correctionReason: "The reason was wrong." },
+    forbiddenRole: "read_only_executive",
+  };
+};
+DRIVERS["POST /api/v1/opportunities/:id/feedback"] = async (f) => ({
+  url: `/api/v1/opportunities/${pipelineOpportunity(f).id}/feedback`,
+  payload: {
+    subjectKind: "offer",
+    subjectId: "offer-1",
+    source: "internal_observation",
+    summary: "The session ran over time.",
+  },
+  forbiddenRole: "read_only_executive",
+});
+
+DRIVERS["POST /api/v1/analytics/targets/:kpiKey"] = async () => ({
+  url: "/api/v1/analytics/targets/offer1.booked_to_held",
+  payload: { value: 75, status: "measured", source: "first cohort" },
+  forbiddenRole: "read_only_executive",
+});
+
+DRIVERS["POST /api/v1/crm/pushes/:id/retry"] = async (f) => {
+  const o = pipelineOpportunity(f);
+  const at = f.clock.now.toISOString();
+  f.db.raw
+    .prepare(
+      `INSERT INTO crm_push (id, opportunity_id, change_id, payload_json, state, attempts, last_error, next_attempt_at, created_at, updated_at)
+       VALUES (?,?,?,'{}','failed',8,'crm_unavailable',?,?,?)`,
+    )
+    .run(`push-cov-${o.id}`, o.id, `change-cov-${o.id}`, at, at, at);
+  return { url: `/api/v1/crm/pushes/push-cov-${o.id}/retry`, payload: {} };
+};
+
+// Feature 012: experiments. Each success writes one audit record; a refusal writes one.
+let experimentSeq = 0;
+const experimentActor = (f: IdentityFixture) => ({
+  userId: "coverage-admin",
+  actorType: "human" as const,
+  correlationId: null,
+  permissions: FOUNDATION_ROLE_PERMISSIONS.administrator,
+  now: () => f.clock.now,
+});
+const experimentInput = (f: IdentityFixture) => {
+  const seed = f.db.raw
+    .prepare(
+      "SELECT design_json, pass_bar_json FROM experiment WHERE key = 'offer1-two-week-validation'",
+    )
+    .get() as { design_json: string; pass_bar_json: string };
+  return {
+    key: `coverage-experiment-${++experimentSeq}`,
+    name: "Coverage experiment",
+    hypothesis: "A synthetic hypothesis.",
+    design: JSON.parse(seed.design_json),
+    passBar: (JSON.parse(seed.pass_bar_json) as { criteria: unknown[] }).criteria,
+  };
+};
+const draftExperiment = (f: IdentityFixture) =>
+  f.pipeline.experiments.create(experimentActor(f), experimentInput(f)).id;
+DRIVERS["POST /api/v1/experiments"] = async (f) => ({
+  url: "/api/v1/experiments",
+  payload: experimentInput(f),
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/experiments/:id/start"] = async (f) => ({
+  url: `/api/v1/experiments/${draftExperiment(f)}/start`,
+  payload: { startedOn: "2026-12-01" },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/experiments/:id/revisions"] = async (f) => ({
+  url: `/api/v1/experiments/${draftExperiment(f)}/revisions`,
+  payload: { endsOn: "2027-01-01" },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/experiments/:id/cohort"] = async (f) => ({
+  url: `/api/v1/experiments/${draftExperiment(f)}/cohort`,
+  payload: { add: [{ accountId: pipelineAccount(f) }] },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/experiments/:id/observations"] = async (f) => ({
+  url: `/api/v1/experiments/${draftExperiment(f)}/observations`,
+  payload: { kind: "note", text: "Called the account lead.", observedOn: "2026-12-02" },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/experiments/:id/decisions"] = async (f) => {
+  const id = draftExperiment(f);
+  f.pipeline.experiments.start(experimentActor(f), id, { startedOn: "2026-12-01" });
+  return {
+    url: `/api/v1/experiments/${id}/decisions`,
+    payload: { decision: "fail", rationale: "Only four sessions were held." },
+    forbiddenRole: "read_only_executive",
+  };
+};
+
 const EXEMPT: Record<string, string> = {
+  // Feature 012: needs only analytics.read, which every reader role holds, so no role is refused; its success audit
+  // record is asserted in analytics-ingest.int.test.ts (V32).
+  "POST /api/v1/analytics/refresh": "needs only the read right every reader holds",
+  // Saving a copy of a report likewise needs only analytics.read; its success is asserted in analytics-reports.int.test.ts.
+  "POST /api/v1/analytics/reports": "needs only the read right every reader holds",
   // Feature 009: runs the content checks and stores nothing, so it writes no success event; a refusal is audited.
   "POST /api/v1/content-checks": "stores nothing",
   // Feature 009: public, unauthenticated unsubscribe; each opt-out writes one `contact.opt_out` system audit

@@ -202,6 +202,12 @@ describe("authentication", () => {
         "buyer_statements.confirm",
         "intent.read",
         "intent.decide",
+        "opportunities.read",
+        "opportunities.edit",
+        "experiments.read",
+        "experiments.manage",
+        "analytics.read",
+        "opportunities.value.read",
       ].sort(),
     );
     const post = await fx.app.inject({

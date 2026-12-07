@@ -18,7 +18,12 @@ const types = Object.keys(valid) as (keyof typeof valid)[];
 
 describe("feature 007 event payloads", () => {
   it("registers the four event types", () => {
-    expect(Object.keys(P).sort()).toEqual([...types].sort());
+    // "workshop.no_show" was added by feature 012 and is tested in feature012.test.ts.
+    expect(
+      Object.keys(P)
+        .filter((k) => k !== "workshop.no_show")
+        .sort(),
+    ).toEqual([...types].sort());
   });
 
   it.each(types)("%s accepts identifiers only", (type) => {

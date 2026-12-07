@@ -23,7 +23,12 @@ import {
   type CapacityStatus,
 } from "../offers/index.js";
 import { auditChange, staleVersion, workshopOr404 } from "./actor.js";
-import { emitWorkshopBooked, emitWorkshopHeld, emitWorkshopRequested } from "./events.js";
+import {
+  emitWorkshopBooked,
+  emitWorkshopHeld,
+  emitWorkshopNoShow,
+  emitWorkshopRequested,
+} from "./events.js";
 import {
   hasOpenWorkshop,
   insertHistory,
@@ -429,6 +434,7 @@ export class WorkshopService {
         this.d.bookings.noShowIn(tx, actor, before.bookingId as string);
         change.state = "no_show";
         change.closedAt = now;
+        emitWorkshopNoShow(tx, actor, { workshopId: before.id, accountId: before.accountId });
         break;
       case "cancel":
         if (before.bookingId) this.d.bookings.cancelIn(tx, actor, before.bookingId);

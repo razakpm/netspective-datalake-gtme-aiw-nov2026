@@ -578,4 +578,54 @@ export const COLUMN_CLASSIFICATION: ClassificationRegistry = {
   ),
   intent_cursor: som("name, last_occurred_at, last_event_id, updated_at"),
   intent_pending: som("account_id, first_seen_at, last_seen_at, reasons_json"),
+  // Feature 012: identifiers, codes, references and short checked texts. The amount and currency of a
+  // buyer-confirmed opportunity value are the only commercial columns.
+  opportunity: som(
+    "id, account_id, stage, state, offer_key, paid_type_key, owner_user_id, previous_id, flags_json, opened_by, created_at, updated_at, closed_at",
+  ),
+  opportunity_stage_history: som(
+    "id, opportunity_id, from_stage, to_stage, mode, actor_type, actor_id, reason_code, notes, source_event_id, occurred_at, recorded_at",
+  ),
+  opportunity_value: mergeFields(
+    cc("amount_minor, currency"),
+    som("id, opportunity_id, evidence_kind, evidence_id, note, recorded_by, recorded_at"),
+  ),
+  outcome: som(
+    "id, opportunity_id, result, reason_code, notes, offer_key, paid_type_key, hypotheses_json, revisit_on, corrects_id, correction_reason, recorded_by, recorded_at",
+  ),
+  feedback: som(
+    "id, opportunity_id, subject_kind, subject_id, source, evidence_status, summary, evidence_refs_json, recorded_by, recorded_at",
+  ),
+  qualification_event: som(
+    "id, opportunity_id, qualification_id, item, old_status, new_status, source_kind, source_id, source_event_id, occurred_at",
+  ),
+  opportunity_cursor: som("name, last_occurred_at, last_event_id, go_live_at, updated_at"),
+  crm_link: som("opportunity_id, crm_ref, updated_at"),
+  crm_push: som(
+    "id, opportunity_id, change_id, payload_json, state, attempts, last_error, next_attempt_at, created_at, updated_at",
+  ),
+  experiment: som(
+    "id, key, name, hypothesis, design_json, pass_bar_json, started_on, ends_on, state, version_no, created_by, created_at, updated_at",
+  ),
+  experiment_revision: som(
+    "id, experiment_id, version_no, before_json, after_json, reason, revised_by, revised_at",
+  ),
+  experiment_cohort_member: som(
+    "id, experiment_id, account_id, contact_id, added_by, added_at, removed_at, removed_reason",
+  ),
+  experiment_observation: som(
+    "id, experiment_id, kind, account_id, contact_id, channel, text, observed_on, recorded_by, recorded_at",
+  ),
+  experiment_decision: som(
+    "id, experiment_id, decision, rationale, fallback, counts_json, new_ends_on, decided_by, decided_at",
+  ),
+  analytics_fact: som(
+    "id, kind, account_id, offer_key, subject_id, contact_id, occurred_at, source_event_id, details_json, ingested_at",
+  ),
+  analytics_account: som("account_id, icp_key, fit_status, updated_at"),
+  analytics_cursor: som("name, last_occurred_at, last_event_id, updated_at"),
+  kpi_target: som(
+    "id, kpi_key, version_no, value, status, source, note, reviewed_at, recorded_by, recorded_at",
+  ),
+  saved_report: som("id, report_key, name, owner_user_id, filters_json, created_at"),
 };

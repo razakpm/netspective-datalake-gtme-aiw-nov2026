@@ -11,6 +11,7 @@ import {
 } from "../../platform/catalogue.js";
 import { heldWorkshopsForOffer, workshopForQualification } from "../workshops/index.js";
 import { auditChange, qualificationOr404, refuse } from "./actor.js";
+import { emitScopingCallRecorded } from "./events.js";
 import {
   accountName,
   hasScopingCall,
@@ -120,6 +121,11 @@ export class ScopingService {
               qualification_id: qualificationId,
             },
           );
+          emitScopingCallRecorded(tx, actor, {
+            scopingCallId: id,
+            qualificationId,
+            accountId: q.accountId,
+          });
           return { id, calledOn: input.calledOn };
         });
       },

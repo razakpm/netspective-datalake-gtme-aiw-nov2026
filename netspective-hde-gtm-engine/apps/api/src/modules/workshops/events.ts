@@ -3,6 +3,7 @@ import {
   toWorkshopBookedPayload,
   toWorkshopFindingsRecordedPayload,
   toWorkshopHeldPayload,
+  toWorkshopNoShowPayload,
   toWorkshopRequestedPayload,
   type ActorType,
 } from "@gtm/domain";
@@ -57,6 +58,19 @@ export const emitWorkshopBooked = (tx: Tx, c: Ctx, s: Subject & { reschedule: bo
 
 export const emitWorkshopHeld = (tx: Tx, c: Ctx, s: Subject): void =>
   emit(tx, c, "workshop.held", toWorkshopHeldPayload(subject(s)));
+
+/** Feature 012 (research R-13): a workshop moved to no_show. Identifiers only. */
+export const emitWorkshopNoShow = (
+  tx: Tx,
+  c: Ctx,
+  s: { workshopId: string; accountId: string },
+): void =>
+  emit(
+    tx,
+    c,
+    "workshop.no_show",
+    toWorkshopNoShowPayload({ workshop_id: s.workshopId, account_id: s.accountId }),
+  );
 
 export const emitWorkshopFindingsRecorded = (
   tx: Tx,

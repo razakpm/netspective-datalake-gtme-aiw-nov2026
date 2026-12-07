@@ -1,0 +1,493 @@
+openapi: 3.1.0
+info:
+  title: GTM Engine API — pipeline, experiments and analytics
+  version: 0.1.0
+  description: |
+    A lightweight pipeline of opportunities with stage history, outcomes, feedback and qualification events;
+    validation experiments whose decisions only a person records; KPIs and saved reports computed from the
+    underlying records, with source targets labelled as hypotheses; and an optional push-only CRM sync.
+    No deal value, forecast or close probability exists. A buyer-confirmed commercial value is returned only to
+    callers holding opportunities.value.read. Events and audit records carry identifiers and codes only.
+    Every list and report accepts format=csv where stated.
+servers:
+  - url: /api/v1
+security:
+  - oidcBearer: []
+paths:
+  /opportunities:
+    get:
+      operationId: listOpportunities
+      summary: "Opportunities (opportunities.read), filterable by state, stage, offer, ICP, owner and flag."
+      parameters:
+        - { in: query, name: state, schema: { type: string, enum: [open, closed] } }
+        - { in: query, name: stage, schema: { $ref: '#/components/schemas/Stage' } }
+        - { in: query, name: offerKey, schema: { type: string } }
+        - { in: query, name: icp, schema: { $ref: '#/components/schemas/IcpFilter' } }
+        - { in: query, name: accountId, schema: { type: string } }
+        - { in: query, name: flag, schema: { type: string, enum: [icp_excluded, trigger_corrected] } }
+        - { $ref: '#/components/parameters/Format' }
+      responses:
+        '200': { description: "Opportunities (or CSV).", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/Opportunity' } } } } }, text/csv: { schema: { type: string } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: openOpportunity
+      summary: "A person opens an opportunity (opportunities.edit): re-engaging a closed one (previousId) or recording an excluded account as disqualified. Refused while the account has an open one."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [accountId, reasonCode], properties: { accountId: { type: string }, previousId: { type: [string, 'null'] }, reasonCode: { type: string }, notes: { type: [string, 'null'], maxLength: 300 } } } } }
+      responses:
+        '201': { description: "Opened.", content: { application/json: { schema: { $ref: '#/components/schemas/Opportunity' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /opportunities/{id}:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: getOpportunity
+      summary: "One opportunity with its stage history, qualification events, outcomes, feedback and (with opportunities.value.read) its current value."
+      responses:
+        '200': { description: "Detail.", content: { application/json: { schema: { $ref: '#/components/schemas/OpportunityDetail' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /opportunities/{id}/stage:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: moveOpportunityStage
+      summary: "A person moves the stage (opportunities.edit). Forward to proposal, backward with a reason, or to a closing stage (which records an outcome). qualified needs the SQL rule met and a qualified outcome; won needs proposal. AI and system actors are refused."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StageMove' } } }
+      responses:
+        '200': { description: "Moved.", content: { application/json: { schema: { $ref: '#/components/schemas/OpportunityDetail' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /opportunities/{id}/outcomes:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: correctOutcome
+      summary: "Record a correction of the closing outcome (opportunities.edit). The first outcome is recorded by the closing stage move."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { allOf: [ { $ref: '#/components/schemas/OutcomeInput' } ], type: object, required: [correctsId, correctionReason], properties: { correctsId: { type: string }, correctionReason: { type: string, minLength: 3, maxLength: 300 } } } } }
+      responses:
+        '201': { description: "Recorded.", content: { application/json: { schema: { $ref: '#/components/schemas/Outcome' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /opportunities/{id}/feedback:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: recordFeedback
+      summary: "Record feedback about an offer, workshop, proposal or outcome (opportunities.edit). PHI- and claim-checked."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/FeedbackInput' } } }
+      responses:
+        '201': { description: "Recorded.", content: { application/json: { schema: { $ref: '#/components/schemas/Feedback' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /opportunities/{id}/value:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: recordOpportunityValue
+      summary: "Record a buyer-confirmed commercial value (opportunities.value.record, restricted). The evidence must resolve and be buyer_confirmed. Each change is a new version."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [amountMinor, currency, evidence], properties: { amountMinor: { type: integer, minimum: 0 }, currency: { type: string, pattern: '^[A-Z]{3}$' }, evidence: { type: object, required: [kind, id], properties: { kind: { type: string, enum: [qualification_evidence, buyer_statement, reply_extract] }, id: { type: string } } }, note: { type: [string, 'null'], maxLength: 300 } } } } }
+      responses:
+        '201': { description: "Recorded.", content: { application/json: { schema: { $ref: '#/components/schemas/Value' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /experiments:
+    get:
+      operationId: listExperiments
+      summary: "Experiments with their state and window (experiments.read)."
+      responses:
+        '200': { description: "Experiments.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/Experiment' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createExperiment
+      summary: "Create an experiment (experiments.manage)."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ExperimentInput' } } }
+      responses:
+        '201': { description: "Created.", content: { application/json: { schema: { $ref: '#/components/schemas/Experiment' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /experiments/{id}:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: getExperiment
+      summary: "One experiment with its cohort (contactability computed now), observations, revisions, decisions and the current evaluation (each criterion met, not_met or incomplete with its counted record ids)."
+      responses:
+        '200': { description: "Detail.", content: { application/json: { schema: { $ref: '#/components/schemas/ExperimentDetail' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /experiments/{id}/start:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: startExperiment
+      summary: "Start a draft experiment on a date (experiments.manage); sets the window."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [startedOn], properties: { startedOn: { type: string, format: date } } } } }
+      responses:
+        '200': { description: "Started.", content: { application/json: { schema: { $ref: '#/components/schemas/Experiment' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /experiments/{id}/revisions:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: reviseExperiment
+      summary: "Change the design, pass bar or end date (experiments.manage). After the contact phase starts a reason is required; the earlier version is kept."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [reason], properties: { design: { type: object }, passBar: { type: array, items: { $ref: '#/components/schemas/Criterion' } }, endsOn: { type: string, format: date }, reason: { type: string, minLength: 10, maxLength: 300 } } } } }
+      responses:
+        '200': { description: "Revised.", content: { application/json: { schema: { $ref: '#/components/schemas/Experiment' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /experiments/{id}/cohort:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: changeExperimentCohort
+      summary: "Add or remove cohort members (experiments.manage). Sends nothing."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, properties: { add: { type: array, maxItems: 100, items: { type: object, required: [accountId], properties: { accountId: { type: string }, contactId: { type: [string, 'null'] } } } }, remove: { type: array, items: { type: object, required: [memberId, reason], properties: { memberId: { type: string }, reason: { type: string, maxLength: 300 } } } } } } } }
+      responses:
+        '200': { description: "Cohort.", content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/CohortMember' } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /experiments/{id}/observations:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: recordExperimentObservation
+      summary: "Record a manual note or contact attempt (experiments.manage). PHI- and claim-checked."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [kind, text, observedOn], properties: { kind: { type: string, enum: [note, contact_attempt] }, accountId: { type: [string, 'null'] }, contactId: { type: [string, 'null'] }, channel: { type: [string, 'null'], enum: [phone, meeting, other, null] }, text: { type: string, maxLength: 500 }, observedOn: { type: string, format: date } } } } }
+      responses:
+        '201': { description: "Recorded.", content: { application/json: { schema: { $ref: '#/components/schemas/Observation' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /experiments/{id}/decisions:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: decideExperiment
+      summary: "A person records the decision (experiments.decide, restricted). pass is refused while any criterion is not_met or incomplete (no override); extend needs a new end date. AI and system actors are refused."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [decision, rationale], properties: { decision: { type: string, enum: [pass, fail, inconclusive, extend] }, rationale: { type: string, minLength: 10, maxLength: 1000 }, fallback: { type: [string, 'null'], enum: [prioritise_offer6_icp2, benchmark_or_program_scoping, null] }, newEndsOn: { type: [string, 'null'], format: date } } } } }
+      responses:
+        '201': { description: "Decided.", content: { application/json: { schema: { $ref: '#/components/schemas/Decision' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /analytics/offers:
+    get:
+      operationId: getOfferFunnels
+      summary: "Offer 1, Offer 6 and Offer 5 funnels (analytics.read): per step the distinct-account count, the conversion from the previous step, and the target beside it."
+      parameters: [ { $ref: '#/components/parameters/From' }, { $ref: '#/components/parameters/To' }, { $ref: '#/components/parameters/Icp' }, { $ref: '#/components/parameters/Offer' }, { $ref: '#/components/parameters/Format' } ]
+      responses:
+        '200': { description: "Funnels.", content: { application/json: { schema: { $ref: '#/components/schemas/FunnelReport' } }, text/csv: { schema: { type: string } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /analytics/qualification:
+    get:
+      operationId: getQualificationAnalytics
+      summary: "Pipeline and qualification KPIs (analytics.read): opportunities by stage, time in stage, stage conversion, closing results and reasons, qualification events, and (with opportunities.value.read) the sum of current buyer-confirmed values."
+      parameters: [ { $ref: '#/components/parameters/From' }, { $ref: '#/components/parameters/To' }, { $ref: '#/components/parameters/Icp' }, { $ref: '#/components/parameters/Offer' }, { $ref: '#/components/parameters/Format' } ]
+      responses:
+        '200': { description: "KPIs.", content: { application/json: { schema: { $ref: '#/components/schemas/KpiReport' } }, text/csv: { schema: { type: string } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /analytics/kpis:
+    get:
+      operationId: getKpis
+      summary: "All KPI groups (analytics.read): ICP and acquisition, the three funnels, pipeline, operations."
+      parameters: [ { $ref: '#/components/parameters/From' }, { $ref: '#/components/parameters/To' }, { $ref: '#/components/parameters/Icp' }, { $ref: '#/components/parameters/Offer' }, { in: query, name: group, schema: { type: string, enum: [icp_acquisition, offer1, offer6, offer5, pipeline, operations] } }, { $ref: '#/components/parameters/Format' } ]
+      responses:
+        '200': { description: "KPIs.", content: { application/json: { schema: { $ref: '#/components/schemas/KpiReport' } }, text/csv: { schema: { type: string } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /analytics/refresh:
+    post:
+      operationId: refreshAnalytics
+      summary: "Run the fact ingestion now (analytics.read). Returns the new computed-at time."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200': { description: "Refreshed.", content: { application/json: { schema: { type: object, required: [computedAt, ingested], properties: { computedAt: { type: string, format: date-time }, ingested: { type: integer } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+  /analytics/targets:
+    get:
+      operationId: listTargets
+      summary: "Current KPI targets with their status, source and review time, and their earlier versions (analytics.read)."
+      responses:
+        '200': { description: "Targets.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/Target' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+  /analytics/targets/{kpiKey}:
+    parameters: [ { in: path, name: kpiKey, required: true, schema: { type: string } } ]
+    post:
+      operationId: updateTarget
+      summary: "Record a new version of a target (analytics.targets.manage, restricted); the earlier value is kept."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [value, status, source], properties: { value: { type: number }, status: { type: string, enum: [hypothesis, measured, replaced] }, source: { type: string, maxLength: 100 }, note: { type: [string, 'null'], maxLength: 300 } } } } }
+      responses:
+        '201': { description: "Recorded.", content: { application/json: { schema: { $ref: '#/components/schemas/Target' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /analytics/reports:
+    get:
+      operationId: listReports
+      summary: "The eight system reports and the caller's saved copies (analytics.read)."
+      responses:
+        '200': { description: "Reports.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/SavedReport' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: saveReportCopy
+      summary: "Save a copy of a report with the caller's filters (analytics.read). The original is unchanged."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [reportKey, name, filters], properties: { reportKey: { type: string }, name: { type: string, maxLength: 100 }, filters: { $ref: '#/components/schemas/Filters' } } } } }
+      responses:
+        '201': { description: "Saved.", content: { application/json: { schema: { $ref: '#/components/schemas/SavedReport' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /analytics/reports/{id}/run:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    get:
+      operationId: runReport
+      summary: "Run a report with its saved filters, overridable by query (analytics.read)."
+      parameters: [ { $ref: '#/components/parameters/From' }, { $ref: '#/components/parameters/To' }, { $ref: '#/components/parameters/Icp' }, { $ref: '#/components/parameters/Offer' }, { $ref: '#/components/parameters/Format' } ]
+      responses:
+        '200': { description: "Result.", content: { application/json: { schema: { $ref: '#/components/schemas/ReportResult' } }, text/csv: { schema: { type: string } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /crm/pushes:
+    get:
+      operationId: listCrmPushes
+      summary: "CRM pushes by state (crm.manage); shows whether the connection is on."
+      parameters: [ { in: query, name: state, schema: { type: string, enum: [pending, sent, failed] } } ]
+      responses:
+        '200': { description: "Pushes.", content: { application/json: { schema: { type: object, required: [provider, items], properties: { provider: { type: string, enum: [none, fake] }, items: { type: array, items: { $ref: '#/components/schemas/CrmPush' } } } } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+  /crm/pushes/{id}/retry:
+    parameters: [ { $ref: '#/components/parameters/Id' } ]
+    post:
+      operationId: retryCrmPush
+      summary: "Return a failed push to pending (crm.manage)."
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200': { description: "Queued.", content: { application/json: { schema: { $ref: '#/components/schemas/CrmPush' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    oidcBearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    IdempotencyKey: { in: header, name: Idempotency-Key, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+    Id: { in: path, name: id, required: true, schema: { type: string } }
+    From: { in: query, name: from, required: true, schema: { type: string, format: date } }
+    To: { in: query, name: to, required: true, schema: { type: string, format: date } }
+    Icp: { in: query, name: icp, schema: { $ref: '#/components/schemas/IcpFilter' } }
+    Offer: { in: query, name: offer, schema: { type: string, enum: [all, offer_1, offer_5, offer_6] } }
+    Format: { in: query, name: format, schema: { type: string, enum: [json, csv] } }
+  responses:
+    Problem:
+      description: "Problem details with stable codes (human_required, reason_required, stage_not_allowed, sql_not_met, proposal_required, opportunity_closed, open_opportunity_exists, evidence_not_buyer_confirmed, pass_bar_not_met, pass_bar_incomplete, end_date_required, reason_required_after_contact, invalid_period, phi_guard, restricted_phrase and others)."
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string }, codes: { type: array, items: { type: string } } }
+    Stage:
+      type: string
+      enum: [target_identified, researched, icp_matched, hypothesis_formed, engaged, offer_requested, session_booked, session_held, problem_validated, qualified, scoping, proposal, won, lost, deferred, disqualified]
+    IcpFilter: { type: string, enum: [all, icp_1, icp_2] }
+    Filters:
+      type: object
+      additionalProperties: false
+      properties: { from: { type: string, format: date }, to: { type: string, format: date }, icp: { $ref: '#/components/schemas/IcpFilter' }, offer: { type: string, enum: [all, offer_1, offer_5, offer_6] } }
+    Opportunity:
+      type: object
+      required: [id, accountId, stage, state, flags, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        accountId: { type: string }
+        accountName: { type: string }
+        stage: { $ref: '#/components/schemas/Stage' }
+        state: { type: string, enum: [open, closed] }
+        offerKey: { type: [string, 'null'] }
+        paidTypeKey: { type: [string, 'null'] }
+        ownerUserId: { type: [string, 'null'] }
+        previousId: { type: [string, 'null'] }
+        flags: { type: array, items: { type: string, enum: [icp_excluded, trigger_corrected] } }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        closedAt: { type: [string, 'null'], format: date-time }
+        value: { description: "Present only for callers with opportunities.value.read.", oneOf: [ { $ref: '#/components/schemas/Value' }, { type: 'null' } ] }
+    HistoryEntry:
+      type: object
+      required: [id, toStage, mode, actorType, occurredAt]
+      properties: { id: { type: string }, fromStage: { oneOf: [ { $ref: '#/components/schemas/Stage' }, { type: 'null' } ] }, toStage: { $ref: '#/components/schemas/Stage' }, mode: { type: string, enum: [auto, inferred, backfilled, manual] }, actorType: { type: string, enum: [human, system] }, actorId: { type: [string, 'null'] }, reasonCode: { type: [string, 'null'] }, notes: { type: [string, 'null'] }, sourceEventId: { type: [string, 'null'] }, occurredAt: { type: string, format: date-time } }
+    QualificationEvent:
+      type: object
+      required: [id, item, newStatus, sourceKind, sourceId, occurredAt]
+      properties: { id: { type: string }, item: { type: string }, oldStatus: { type: [string, 'null'] }, newStatus: { type: string }, sourceKind: { type: string }, sourceId: { type: string }, occurredAt: { type: string, format: date-time } }
+    OpportunityDetail:
+      allOf:
+        - { $ref: '#/components/schemas/Opportunity' }
+        - type: object
+          required: [history, qualificationEvents, outcomes, feedback]
+          properties:
+            history: { type: array, items: { $ref: '#/components/schemas/HistoryEntry' } }
+            qualificationEvents: { type: array, items: { $ref: '#/components/schemas/QualificationEvent' } }
+            outcomes: { type: array, items: { $ref: '#/components/schemas/Outcome' } }
+            feedback: { type: array, items: { $ref: '#/components/schemas/Feedback' } }
+    StageMove:
+      type: object
+      additionalProperties: false
+      required: [to, reasonCode]
+      properties:
+        to: { $ref: '#/components/schemas/Stage' }
+        reasonCode: { type: string }
+        notes: { type: [string, 'null'], maxLength: 300 }
+        outcome: { description: "Required for won, lost, deferred and disqualified.", oneOf: [ { $ref: '#/components/schemas/OutcomeInput' }, { type: 'null' } ] }
+    HypothesisVerdict:
+      type: object
+      required: [hypothesisId, verdict]
+      properties: { hypothesisId: { type: string }, verdict: { type: string, enum: [validated, rejected] } }
+    OutcomeInput:
+      type: object
+      properties:
+        offerKey: { type: [string, 'null'] }
+        paidTypeKey: { type: [string, 'null'] }
+        hypotheses: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/HypothesisVerdict' } }
+        revisitOn: { type: [string, 'null'], format: date }
+        notes: { type: [string, 'null'], maxLength: 300 }
+    Outcome:
+      type: object
+      required: [id, opportunityId, result, reasonCode, hypotheses, recordedBy, recordedAt]
+      properties: { id: { type: string }, opportunityId: { type: string }, result: { type: string, enum: [won, lost, deferred, disqualified] }, reasonCode: { type: string }, notes: { type: [string, 'null'] }, offerKey: { type: [string, 'null'] }, paidTypeKey: { type: [string, 'null'] }, hypotheses: { type: array, items: { $ref: '#/components/schemas/HypothesisVerdict' } }, revisitOn: { type: [string, 'null'], format: date }, correctsId: { type: [string, 'null'] }, correctionReason: { type: [string, 'null'] }, recordedBy: { type: string }, recordedAt: { type: string, format: date-time } }
+    Ref:
+      type: object
+      required: [kind, id]
+      properties: { kind: { type: string }, id: { type: string } }
+    FeedbackInput:
+      type: object
+      additionalProperties: false
+      required: [subjectKind, subjectId, source, summary]
+      properties: { subjectKind: { type: string, enum: [offer, workshop, proposal, outcome] }, subjectId: { type: string }, source: { type: string, enum: [buyer_statement, internal_observation] }, summary: { type: string, minLength: 1, maxLength: 500 }, evidenceRefs: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/Ref' } } }
+    Feedback:
+      type: object
+      required: [id, subjectKind, subjectId, source, summary, evidenceStatus, recordedBy, recordedAt]
+      properties: { id: { type: string }, subjectKind: { type: string, enum: [offer, workshop, proposal, outcome] }, subjectId: { type: string }, source: { type: string, enum: [buyer_statement, internal_observation] }, summary: { type: string, minLength: 1, maxLength: 500 }, evidenceRefs: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/Ref' } }, evidenceStatus: { type: string, enum: [buyer_confirmed, observed] }, recordedBy: { type: string }, recordedAt: { type: string, format: date-time } }
+    Value:
+      type: object
+      required: [id, amountMinor, currency, evidence, recordedBy, recordedAt]
+      properties: { id: { type: string }, amountMinor: { type: integer }, currency: { type: string }, evidence: { $ref: '#/components/schemas/Ref' }, note: { type: [string, 'null'] }, recordedBy: { type: string }, recordedAt: { type: string, format: date-time } }
+    Criterion:
+      type: object
+      required: [key, threshold, status]
+      properties: { key: { type: string, enum: [sessions_held, delay_and_owner, agree_to_scoping, funding_path] }, threshold: { type: integer, minimum: 1 }, status: { type: string, enum: [hypothesis, measured, replaced] } }
+    ExperimentInput:
+      type: object
+      additionalProperties: false
+      required: [key, name, hypothesis, design, passBar]
+      properties: { key: { type: string, pattern: '^[a-z0-9-]{3,60}$' }, name: { type: string, maxLength: 100 }, hypothesis: { type: string, maxLength: 500 }, design: { type: object }, passBar: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Criterion' } } }
+    Experiment:
+      type: object
+      required: [id, key, name, hypothesis, design, passBar, state, versionNo]
+      properties: { id: { type: string }, key: { type: string }, name: { type: string }, hypothesis: { type: string }, design: { type: object }, passBar: { type: array, items: { $ref: '#/components/schemas/Criterion' } }, startedOn: { type: [string, 'null'], format: date }, endsOn: { type: [string, 'null'], format: date }, state: { type: string, enum: [draft, running, awaiting_decision, decided] }, versionNo: { type: integer } }
+    CohortMember:
+      type: object
+      required: [id, accountId, contactable]
+      properties: { id: { type: string }, accountId: { type: string }, contactId: { type: [string, 'null'] }, contactable: { type: boolean }, notContactableReason: { type: [string, 'null'], enum: [suppressed, unsubscribed, no_permission, erased, null] }, removedAt: { type: [string, 'null'], format: date-time } }
+    Observation:
+      type: object
+      required: [id, kind, text, observedOn, recordedBy, recordedAt]
+      properties: { id: { type: string }, kind: { type: string, enum: [note, contact_attempt] }, accountId: { type: [string, 'null'] }, contactId: { type: [string, 'null'] }, channel: { type: [string, 'null'] }, text: { type: string }, observedOn: { type: string, format: date }, recordedBy: { type: string }, recordedAt: { type: string, format: date-time } }
+    CriterionResult:
+      type: object
+      required: [key, threshold, count, state, recordIds]
+      properties: { key: { type: string }, threshold: { type: integer }, count: { type: integer }, state: { type: string, enum: [met, not_met, incomplete] }, missing: { type: array, items: { type: string } }, recordIds: { type: array, items: { type: string } } }
+    Evaluation:
+      type: object
+      required: [contactAttempts, sessionsBooked, criteria, computedAt]
+      properties: { contactAttempts: { type: integer }, contactTarget: { type: object, properties: { min: { type: integer }, max: { type: integer } } }, sessionsBooked: { type: integer }, criteria: { type: array, items: { $ref: '#/components/schemas/CriterionResult' } }, computedAt: { type: string, format: date-time } }
+    Decision:
+      type: object
+      required: [id, decision, rationale, counts, decidedBy, decidedAt]
+      properties: { id: { type: string }, decision: { type: string, enum: [pass, fail, inconclusive, extend] }, rationale: { type: string }, fallback: { type: [string, 'null'] }, counts: { $ref: '#/components/schemas/Evaluation' }, newEndsOn: { type: [string, 'null'], format: date }, decidedBy: { type: string }, decidedAt: { type: string, format: date-time } }
+    ExperimentDetail:
+      allOf:
+        - { $ref: '#/components/schemas/Experiment' }
+        - type: object
+          required: [cohort, observations, revisions, decisions, evaluation]
+          properties: { cohort: { type: array, items: { $ref: '#/components/schemas/CohortMember' } }, observations: { type: array, items: { $ref: '#/components/schemas/Observation' } }, revisions: { type: array, items: { type: object } }, decisions: { type: array, items: { $ref: '#/components/schemas/Decision' } }, evaluation: { $ref: '#/components/schemas/Evaluation' } }
+    Target:
+      type: object
+      required: [kpiKey, versionNo, value, status, source, reviewedAt]
+      properties: { kpiKey: { type: string }, versionNo: { type: integer }, value: { type: number }, status: { type: string, enum: [hypothesis, measured, replaced] }, source: { type: string }, note: { type: [string, 'null'] }, reviewedAt: { type: string, format: date-time }, earlier: { type: array, items: { type: object } } }
+    Figure:
+      type: object
+      required: [key, label, definition, display]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        definition: { type: string }
+        value: { type: [number, 'null'] }
+        display: { type: string, enum: [value, no_data, not_applicable] }
+        unit: { type: string, enum: [count, percent, hours, days, cost_micros, minor_units] }
+        target: { oneOf: [ { $ref: '#/components/schemas/Target' }, { type: 'null' } ], description: "null means \"to be provided\"." }
+        recordIds: { type: array, items: { type: string }, description: "The records counted (account or record ids), for drill-down." }
+    FunnelStep:
+      allOf:
+        - { $ref: '#/components/schemas/Figure' }
+        - type: object
+          properties: { conversion: { $ref: '#/components/schemas/Figure' } }
+    FunnelReport:
+      type: object
+      required: [filters, computedAt, funnels]
+      properties: { filters: { $ref: '#/components/schemas/Filters' }, computedAt: { type: string, format: date-time }, funnels: { type: object, properties: { offer1: { type: array, items: { $ref: '#/components/schemas/FunnelStep' } }, offer6: { type: array, items: { $ref: '#/components/schemas/FunnelStep' } }, offer5: { type: array, items: { $ref: '#/components/schemas/FunnelStep' } } } } }
+    KpiReport:
+      type: object
+      required: [filters, computedAt, groups]
+      properties: { filters: { $ref: '#/components/schemas/Filters' }, computedAt: { type: string, format: date-time }, groups: { type: object, additionalProperties: { type: array, items: { $ref: '#/components/schemas/Figure' } } } }
+    SavedReport:
+      type: object
+      required: [id, reportKey, name, filters, system]
+      properties: { id: { type: string }, reportKey: { type: string }, name: { type: string }, question: { type: string }, filters: { $ref: '#/components/schemas/Filters' }, system: { type: boolean }, ownerUserId: { type: [string, 'null'] } }
+    ReportResult:
+      type: object
+      required: [report, filters, computedAt, rows]
+      properties: { report: { $ref: '#/components/schemas/SavedReport' }, filters: { $ref: '#/components/schemas/Filters' }, computedAt: { type: string, format: date-time }, columns: { type: array, items: { type: string } }, rows: { type: array, items: { type: object } } }
+    CrmPush:
+      type: object
+      required: [id, opportunityId, changeId, state, attempts]
+      properties: { id: { type: string }, opportunityId: { type: string }, changeId: { type: string }, state: { type: string, enum: [pending, sent, failed] }, attempts: { type: integer }, lastError: { type: [string, 'null'] }, nextAttemptAt: { type: [string, 'null'], format: date-time } }

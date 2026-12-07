@@ -725,3 +725,35 @@ describe("feature 011 configuration (hypotheses, open question #60)", () => {
     expect(() => loadConfig({ ...baseEnv, INTENT_NIGHTLY_AT: "2am" })).toThrow();
   });
 });
+
+describe("feature 012 configuration (hypotheses, open question #61)", () => {
+  it("has the documented defaults", () => {
+    expect(loadConfig({ ...baseEnv }).pipeline).toEqual({
+      watchEverySeconds: 30,
+      ingestEverySeconds: 60,
+      crmProvider: "none",
+      crmMaxAttempts: 8,
+    });
+  });
+  it("reads overrides", () => {
+    expect(
+      loadConfig({
+        ...baseEnv,
+        CRM_PROVIDER: "fake",
+        CRM_MAX_ATTEMPTS: "3",
+        PIPELINE_WATCH_EVERY_SECONDS: "15",
+        ANALYTICS_INGEST_EVERY_SECONDS: "120",
+      }).pipeline,
+    ).toEqual({
+      watchEverySeconds: 15,
+      ingestEverySeconds: 120,
+      crmProvider: "fake",
+      crmMaxAttempts: 3,
+    });
+  });
+  it("refuses an unknown CRM provider and out-of-range numbers", () => {
+    expect(() => loadConfig({ ...baseEnv, CRM_PROVIDER: "hubspot" })).toThrow();
+    expect(() => loadConfig({ ...baseEnv, CRM_MAX_ATTEMPTS: "0" })).toThrow();
+    expect(() => loadConfig({ ...baseEnv, PIPELINE_WATCH_EVERY_SECONDS: "1" })).toThrow();
+  });
+});

@@ -27,12 +27,18 @@ export const ScopeRequestedPayload = z
   })
   .strict();
 
+/** Added by feature 012 (research R-13): a scoping call was recorded. Identifiers only. */
+export const ScopingCallRecordedPayload = z
+  .object({ scoping_call_id: id, qualification_id: id, account_id: id })
+  .strict();
+
 export const FEATURE008_EVENT_PAYLOADS = {
   "problem.validated": ProblemValidatedPayload,
   "economic_buyer.identified": EconomicBuyerIdentifiedPayload,
   "funding_path.confirmed": FundingPathConfirmedPayload,
   "qualification.updated": QualificationUpdatedPayload,
   "scope.requested": ScopeRequestedPayload,
+  "scoping_call.recorded": ScopingCallRecordedPayload,
 } as const;
 
 export type ProblemValidated = z.infer<typeof ProblemValidatedPayload>;
@@ -51,3 +57,6 @@ export const toQualificationUpdatedPayload = (p: QualificationUpdated): Qualific
 export type ScopeRequested = z.infer<typeof ScopeRequestedPayload>;
 export const toScopeRequestedPayload = (p: ScopeRequested): ScopeRequested =>
   ScopeRequestedPayload.parse(p);
+export type ScopingCallRecorded = z.infer<typeof ScopingCallRecordedPayload>;
+export const toScopingCallRecordedPayload = (p: ScopingCallRecorded): ScopingCallRecorded =>
+  ScopingCallRecordedPayload.parse(p);

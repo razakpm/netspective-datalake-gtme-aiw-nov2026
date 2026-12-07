@@ -36,3 +36,7 @@ export * from "./engagement/index.js";
 export * from "./events/feature010.js";
 export * from "./intent/index.js";
 export * from "./events/feature011.js";
+export * from "./pipeline/index.js";
+export * from "./experiments/index.js";
+export * from "./analytics/index.js";
+export * from "./events/feature012.js";

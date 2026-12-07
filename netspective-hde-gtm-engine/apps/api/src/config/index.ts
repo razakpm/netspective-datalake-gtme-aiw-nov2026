@@ -263,6 +263,12 @@ const EnvSchema = z.object({
     .string()
     .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
     .default("02:00"),
+  // Feature 012 (hypotheses, open question #61): pipeline, experiments and analytics.
+  // No real CRM adapter exists yet (open question #15); "fake" is for tests.
+  CRM_PROVIDER: z.enum(["none", "fake"]).default("none"),
+  CRM_MAX_ATTEMPTS: int(8, 1, 50),
+  PIPELINE_WATCH_EVERY_SECONDS: int(30, 5, 3600),
+  ANALYTICS_INGEST_EVERY_SECONDS: int(60, 5, 3600),
 });
 
 type Env = z.infer<typeof EnvSchema>;
@@ -412,6 +418,13 @@ export interface AppConfig {
     batchSeconds: number;
     /** HH:MM, business time. */
     nightlyAt: string;
+  };
+  /** Feature 012 pipeline, experiments and analytics (hypotheses, open question #61). */
+  pipeline: {
+    watchEverySeconds: number;
+    ingestEverySeconds: number;
+    crmProvider: "none" | "fake";
+    crmMaxAttempts: number;
   };
   /** Feature 007 calendar. The Google credentials are present only with the google provider. */
   calendar: {
@@ -793,6 +806,12 @@ export function loadConfig(source: Record<string, string | undefined> = process.
       watchEverySeconds: env.INTENT_WATCH_EVERY_SECONDS,
       batchSeconds: env.INTENT_BATCH_SECONDS,
       nightlyAt: env.INTENT_NIGHTLY_AT,
+    },
+    pipeline: {
+      watchEverySeconds: env.PIPELINE_WATCH_EVERY_SECONDS,
+      ingestEverySeconds: env.ANALYTICS_INGEST_EVERY_SECONDS,
+      crmProvider: env.CRM_PROVIDER,
+      crmMaxAttempts: env.CRM_MAX_ATTEMPTS,
     },
     calendar: {
       provider: env.CALENDAR_PROVIDER,

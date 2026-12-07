@@ -13,11 +13,15 @@ export const WorkshopFindingsRecordedPayload = z
   .object({ ...workshop, version_no: z.number().int().min(1), waived: z.boolean() })
   .strict();
 
+/** Added by feature 012 (research R-13): a workshop moved to no_show. Identifiers only. */
+export const WorkshopNoShowPayload = z.object({ workshop_id: id, account_id: id }).strict();
+
 export const FEATURE007_EVENT_PAYLOADS = {
   "workshop.requested": WorkshopRequestedPayload,
   "workshop.booked": WorkshopBookedPayload,
   "workshop.held": WorkshopHeldPayload,
   "workshop.findings_recorded": WorkshopFindingsRecordedPayload,
+  "workshop.no_show": WorkshopNoShowPayload,
 } as const;
 
 export type WorkshopRequested = z.infer<typeof WorkshopRequestedPayload>;
@@ -33,3 +37,6 @@ export type WorkshopFindingsRecorded = z.infer<typeof WorkshopFindingsRecordedPa
 export const toWorkshopFindingsRecordedPayload = (
   p: WorkshopFindingsRecorded,
 ): WorkshopFindingsRecorded => WorkshopFindingsRecordedPayload.parse(p);
+export type WorkshopNoShow = z.infer<typeof WorkshopNoShowPayload>;
+export const toWorkshopNoShowPayload = (p: WorkshopNoShow): WorkshopNoShow =>
+  WorkshopNoShowPayload.parse(p);

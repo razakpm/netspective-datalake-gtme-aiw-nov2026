@@ -74,3 +74,4 @@ export {
 export { paidEngagementType, type PaidEngagementTypeFacts } from "./paid-type-read.js";
 export { capacityOf, latestRecommendation, type LatestRecommendation } from "./content-read.js";
 export { offerIdsByKey } from "./intent-read.js";
+export { offerKeyById, offerKeys, recommendationOffer } from "./pipeline-read.js";

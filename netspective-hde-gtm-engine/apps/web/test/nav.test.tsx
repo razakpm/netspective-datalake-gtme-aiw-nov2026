@@ -96,6 +96,42 @@ describe("no access page", () => {
     );
   });
 
+  it("shows Pipeline, Experiments and Analytics only with their read permissions (feature 012)", () => {
+    expect(visibleNavItems(["opportunities.read"]).map((i) => i.label)).toEqual(["Pipeline"]);
+    expect(visibleNavItems(["experiments.read"]).map((i) => i.label)).toEqual(["Experiments"]);
+    expect(visibleNavItems(["analytics.read"]).map((i) => i.label)).toEqual(["Analytics"]);
+    // Rights that are not read rights add no link.
+    expect(
+      visibleNavItems([
+        "opportunities.edit",
+        "opportunities.value.read",
+        "experiments.decide",
+        "analytics.targets.manage",
+        "crm.manage",
+      ]),
+    ).toEqual([]);
+    render(<Nav permissions={["opportunities.read", "experiments.read", "analytics.read"]} />);
+    expect(screen.getByRole("link", { name: "Pipeline" }).getAttribute("href")).toBe("/pipeline");
+    expect(screen.getByRole("link", { name: "Experiments" }).getAttribute("href")).toBe(
+      "/experiments",
+    );
+    expect(screen.getByRole("link", { name: "Analytics" }).getAttribute("href")).toBe("/analytics");
+  });
+
+  it("gives the read-only executive the three links and no edit control to follow", () => {
+    const executive = [
+      "opportunities.read",
+      "opportunities.value.read",
+      "experiments.read",
+      "analytics.read",
+    ];
+    expect(visibleNavItems(executive).map((i) => i.label)).toEqual([
+      "Pipeline",
+      "Experiments",
+      "Analytics",
+    ]);
+  });
+
   it("shows Next best actions only with intent.read (feature 011)", () => {
     expect(visibleNavItems(["intent.read"]).map((i) => i.label)).toEqual(["Next best actions"]);
     expect(visibleNavItems(["intent.decide"]).map((i) => i.label)).toEqual([]);

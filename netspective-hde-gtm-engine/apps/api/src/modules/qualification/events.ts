@@ -4,6 +4,7 @@ import {
   toFundingPathConfirmedPayload,
   toProblemValidatedPayload,
   toQualificationUpdatedPayload,
+  toScopingCallRecordedPayload,
   type ActorType,
 } from "@gtm/domain";
 import { writeOutbox } from "../../platform/events/outbox.js";
@@ -71,5 +72,22 @@ export const emitQualificationUpdated = (
       sql_met: s.sqlMet,
       outcome: s.outcome,
       rule_version_no: s.ruleVersionNo,
+    }),
+  );
+
+/** Feature 012 (research R-13): a scoping call was recorded. Identifiers only. */
+export const emitScopingCallRecorded = (
+  tx: Tx,
+  c: Ctx,
+  s: { scopingCallId: string; qualificationId: string; accountId: string },
+): void =>
+  emit(
+    tx,
+    c,
+    "scoping_call.recorded",
+    toScopingCallRecordedPayload({
+      scoping_call_id: s.scopingCallId,
+      qualification_id: s.qualificationId,
+      account_id: s.accountId,
     }),
   );

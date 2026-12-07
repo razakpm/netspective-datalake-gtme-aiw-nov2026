@@ -93,6 +93,17 @@ export const PERMISSIONS = [
   "intent.read",
   "intent.decide",
   "intent.approve",
+  // Feature 012 (pipeline, experiments, analytics). Role mapping is a hypothesis (open question #61).
+  "opportunities.read",
+  "opportunities.edit",
+  "opportunities.value.read",
+  "opportunities.value.record",
+  "experiments.read",
+  "experiments.manage",
+  "experiments.decide",
+  "analytics.read",
+  "analytics.targets.manage",
+  "crm.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -124,6 +135,9 @@ const READERS = [
   "engagement.read",
   "replies.read",
   "intent.read",
+  "opportunities.read",
+  "experiments.read",
+  "analytics.read",
 ] as const;
 
 // Feature 010: operators, service leads and analysts triage replies and confirm buyer statements.
@@ -159,6 +173,16 @@ const SERVICE_LEAD_QUALIFICATION = [
   "qualification.rules.manage",
 ] as const;
 
+// Feature 012: operators and the service lead move opportunities and run experiments; only the service
+// lead (and administrators) record a buyer-confirmed value, decide an experiment and manage targets.
+const PIPELINE_EDIT = ["opportunities.edit", "experiments.manage"] as const;
+const PIPELINE_LEAD = [
+  "opportunities.value.read",
+  "opportunities.value.record",
+  "experiments.decide",
+  "analytics.targets.manage",
+] as const;
+
 export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Permission[]>> = {
   gtm_operator: [
     "jobs.read",
@@ -183,6 +207,7 @@ export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Perm
     "campaigns.send",
     ...REPLY_TRIAGE,
     "intent.decide",
+    ...PIPELINE_EDIT,
   ],
   research_analyst: [
     ...READERS,
@@ -215,6 +240,8 @@ export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Perm
     "replies.approve",
     "intent.decide",
     "intent.approve",
+    ...PIPELINE_EDIT,
+    ...PIPELINE_LEAD,
   ],
   campaign_approver: [
     "claims.read",
@@ -233,7 +260,13 @@ export const FOUNDATION_ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Perm
     "replies.approve",
   ],
   administrator: [...PERMISSIONS],
-  read_only_executive: ["audit.read", "jobs.read", "ai_invocations.read", ...READERS],
+  read_only_executive: [
+    "audit.read",
+    "jobs.read",
+    "ai_invocations.read",
+    ...READERS,
+    "opportunities.value.read",
+  ],
 };
 
 export function isPermission(value: string): value is Permission {
@@ -254,7 +287,11 @@ export function isRestrictedPermission(key: string): boolean {
     key === "hypotheses.review" ||
     key === "routing.rules.manage" ||
     key === "qualification.confirm" ||
-    key === "webhooks.manage"
+    key === "webhooks.manage" ||
+    key === "opportunities.value.record" ||
+    key === "experiments.decide" ||
+    key === "analytics.targets.manage" ||
+    key === "crm.manage"
   );
 }
 
