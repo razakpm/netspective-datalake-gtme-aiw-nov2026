@@ -67,6 +67,12 @@ describe("effective permissions", () => {
         "buyer_statements.confirm",
         "intent.read",
         "intent.decide",
+        "opportunities.read",
+        "opportunities.edit",
+        "opportunities.value.read",
+        "experiments.read",
+        "experiments.manage",
+        "analytics.read",
       ].sort(),
     );
   });
@@ -134,6 +140,35 @@ describe("effective permissions", () => {
     expect(holders("intent.approve")).toEqual(["sales_service_lead", "administrator"]);
     expect(isRestrictedPermission("intent.approve")).toBe(true);
     expect(isRestrictedPermission("intent.decide")).toBe(false);
+  });
+
+  it("keeps pipeline, experiment and analytics permissions with the right roles (feature 012)", () => {
+    const holders = (p: string) =>
+      ROLE_KEYS.filter((r) => (FOUNDATION_ROLE_PERMISSIONS[r] as readonly string[]).includes(p));
+    const readers = ROLE_KEYS.filter((r) => r !== "campaign_approver");
+    for (const key of ["opportunities.read", "experiments.read", "analytics.read"]) {
+      expect(holders(key)).toEqual(readers);
+    }
+    expect(holders("opportunities.value.read")).toEqual([
+      "sales_service_lead",
+      "administrator",
+      "read_only_executive",
+    ]);
+    for (const key of ["opportunities.edit", "experiments.manage"]) {
+      expect(holders(key)).toEqual(["gtm_operator", "sales_service_lead", "administrator"]);
+    }
+    for (const key of [
+      "opportunities.value.record",
+      "experiments.decide",
+      "analytics.targets.manage",
+    ]) {
+      expect(holders(key)).toEqual(["sales_service_lead", "administrator"]);
+      expect(isRestrictedPermission(key)).toBe(true);
+    }
+    expect(holders("crm.manage")).toEqual(["administrator"]);
+    expect(isRestrictedPermission("crm.manage")).toBe(true);
+    expect(isRestrictedPermission("opportunities.edit")).toBe(false);
+    expect(isRestrictedPermission("experiments.manage")).toBe(false);
   });
 
   it("keeps routing, notice and wait-list permissions with the right roles (feature 006)", () => {

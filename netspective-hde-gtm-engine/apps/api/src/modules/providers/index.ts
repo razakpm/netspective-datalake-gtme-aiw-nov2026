@@ -7,3 +7,4 @@ export {
   type GatewayResult,
   type ModelInput,
 } from "./llm-gateway.js";
+export { aiCostByAccount } from "./pipeline-read.js";

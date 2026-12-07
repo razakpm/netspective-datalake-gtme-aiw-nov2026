@@ -57,6 +57,7 @@ Persistence is the interim SQLite adapter behind `Tx` (ADR-015); migrations `002
 | `funding_path.confirmed` | `qualification_id`, `account_id`, `offer_id` |
 | `qualification.updated` | `qualification_id`, `offer_id`, `sql_met` (boolean), `outcome` (null or one of the three), `rule_version_no` |
 | `scope.requested` | `scope_request_id`, `qualification_id`, `offer_id`, `engagement_type_key` |
+| `scoping_call.recorded` | `scoping_call_id`, `qualification_id`, `account_id` (added by feature 012 so the pipeline and the experiment can see a scoping call; published in the same transaction as the call) |
 
 No name, note, reason, statement, text, date or amount appears in any event.
 

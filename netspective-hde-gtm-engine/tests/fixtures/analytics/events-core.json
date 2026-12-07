@@ -1,0 +1,300 @@
+{
+  "description": "Fixed, ordered synthetic event script (feature 012). Day offsets from the harness start.",
+  "accounts": {
+    "northvale-hie": "Scenario A: reaches scoping",
+    "riverbend-health": "Scenario B: held, then deferred",
+    "harbor-clinic-group": "Scenario C: Offer 5 download, then an Offer 1 request",
+    "helixbio": "Excluded ICP: no opportunity",
+    "metro-health-partners": "Confirmed problem, no economic buyer, deferred",
+    "coastal-hie": "Confirmed funding path"
+  },
+  "steps": [
+    {
+      "day": 0,
+      "account": "northvale-hie",
+      "step": "account_created"
+    },
+    {
+      "day": 0,
+      "account": "riverbend-health",
+      "step": "account_created"
+    },
+    {
+      "day": 0,
+      "account": "helixbio",
+      "step": "account_created"
+    },
+    {
+      "day": 0,
+      "account": "metro-health-partners",
+      "step": "account_created"
+    },
+    {
+      "day": 0,
+      "account": "coastal-hie",
+      "step": "account_created"
+    },
+    {
+      "day": 1,
+      "account": "northvale-hie",
+      "step": "researched"
+    },
+    {
+      "day": 1,
+      "account": "northvale-hie",
+      "step": "icp_assessed",
+      "fit": "strong",
+      "icp": 1
+    },
+    {
+      "day": 1,
+      "account": "riverbend-health",
+      "step": "researched"
+    },
+    {
+      "day": 1,
+      "account": "harbor-clinic-group",
+      "step": "account_created"
+    },
+    {
+      "day": 1,
+      "account": "helixbio",
+      "step": "icp_assessed",
+      "fit": "excluded",
+      "icp": null
+    },
+    {
+      "day": 2,
+      "account": "northvale-hie",
+      "step": "hypothesis_created"
+    },
+    {
+      "day": 2,
+      "account": "riverbend-health",
+      "step": "icp_assessed",
+      "fit": "strong",
+      "icp": 2
+    },
+    {
+      "day": 2,
+      "account": "harbor-clinic-group",
+      "step": "icp_assessed",
+      "fit": "possible",
+      "icp": 1
+    },
+    {
+      "day": 2,
+      "account": "helixbio",
+      "step": "researched"
+    },
+    {
+      "day": 2,
+      "account": "metro-health-partners",
+      "step": "icp_assessed",
+      "fit": "strong",
+      "icp": 1
+    },
+    {
+      "day": 2,
+      "account": "coastal-hie",
+      "step": "icp_assessed",
+      "fit": "strong",
+      "icp": 1
+    },
+    {
+      "day": 3,
+      "account": "northvale-hie",
+      "step": "invitation_accepted",
+      "offer": 1
+    },
+    {
+      "day": 3,
+      "account": "riverbend-health",
+      "step": "hypothesis_created"
+    },
+    {
+      "day": 3,
+      "account": "metro-health-partners",
+      "step": "hypothesis_created"
+    },
+    {
+      "day": 3,
+      "account": "coastal-hie",
+      "step": "hypothesis_created"
+    },
+    {
+      "day": 4,
+      "account": "harbor-clinic-group",
+      "step": "lead_magnet_downloaded",
+      "offer": 5
+    },
+    {
+      "day": 5,
+      "account": "northvale-hie",
+      "step": "reply_received",
+      "kind": "interested"
+    },
+    {
+      "day": 5,
+      "account": "riverbend-health",
+      "step": "offer_requested",
+      "offer": 6
+    },
+    {
+      "day": 5,
+      "account": "coastal-hie",
+      "step": "offer_requested",
+      "offer": 1
+    },
+    {
+      "day": 6,
+      "account": "northvale-hie",
+      "step": "offer_requested",
+      "offer": 1
+    },
+    {
+      "day": 6,
+      "account": "metro-health-partners",
+      "step": "offer_requested",
+      "offer": 1
+    },
+    {
+      "day": 7,
+      "account": "northvale-hie",
+      "step": "workshop_booked",
+      "offer": 1
+    },
+    {
+      "day": 8,
+      "account": "riverbend-health",
+      "step": "workshop_booked",
+      "offer": 6
+    },
+    {
+      "day": 8,
+      "account": "coastal-hie",
+      "step": "workshop_booked",
+      "offer": 1
+    },
+    {
+      "day": 9,
+      "account": "harbor-clinic-group",
+      "step": "offer_requested",
+      "offer": 1
+    },
+    {
+      "day": 9,
+      "account": "metro-health-partners",
+      "step": "workshop_booked",
+      "offer": 1
+    },
+    {
+      "day": 12,
+      "account": "northvale-hie",
+      "step": "workshop_held",
+      "offer": 1
+    },
+    {
+      "day": 12,
+      "account": "northvale-hie",
+      "step": "findings_recorded",
+      "delay": "sender_onboarding",
+      "owner": "named",
+      "confirmation": "confirmed"
+    },
+    {
+      "day": 13,
+      "account": "northvale-hie",
+      "step": "qualification_recorded",
+      "funding": "confirmed",
+      "economic_buyer": true,
+      "problem": "validated",
+      "sql": true,
+      "outcome": "qualified"
+    },
+    {
+      "day": 14,
+      "account": "riverbend-health",
+      "step": "workshop_held",
+      "offer": 6
+    },
+    {
+      "day": 14,
+      "account": "riverbend-health",
+      "step": "findings_recorded",
+      "delay": "vendor_input_quality",
+      "owner": "unknown",
+      "confirmation": "hypothesised",
+      "offer": 6
+    },
+    {
+      "day": 15,
+      "account": "northvale-hie",
+      "step": "scoping_call_recorded"
+    },
+    {
+      "day": 15,
+      "account": "riverbend-health",
+      "step": "qualification_recorded",
+      "funding": "none",
+      "economic_buyer": false,
+      "problem": "validated",
+      "sql": false,
+      "outcome": "not_yet",
+      "offer": 6
+    },
+    {
+      "day": 16,
+      "account": "metro-health-partners",
+      "step": "workshop_held",
+      "offer": 1
+    },
+    {
+      "day": 16,
+      "account": "metro-health-partners",
+      "step": "findings_recorded",
+      "delay": "mapping_backlog",
+      "owner": "named",
+      "confirmation": "confirmed"
+    },
+    {
+      "day": 17,
+      "account": "metro-health-partners",
+      "step": "qualification_recorded",
+      "funding": "hypothesised",
+      "economic_buyer": false,
+      "problem": "validated",
+      "sql": false,
+      "outcome": "not_yet"
+    },
+    {
+      "day": 18,
+      "account": "coastal-hie",
+      "step": "workshop_held",
+      "offer": 1
+    },
+    {
+      "day": 18,
+      "account": "coastal-hie",
+      "step": "findings_recorded",
+      "delay": "routing_rules",
+      "owner": "named",
+      "confirmation": "confirmed"
+    },
+    {
+      "day": 19,
+      "account": "coastal-hie",
+      "step": "qualification_recorded",
+      "funding": "confirmed",
+      "economic_buyer": true,
+      "problem": "validated",
+      "sql": true,
+      "outcome": "qualified"
+    },
+    {
+      "day": 20,
+      "account": "coastal-hie",
+      "step": "scoping_call_recorded"
+    }
+  ]
+}

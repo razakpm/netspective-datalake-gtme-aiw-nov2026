@@ -50,6 +50,7 @@ A booking row with source `workshop` is changed only through the workshop: featu
 | `workshop.booked` | `workshop_id`, `offer_id`, `reschedule` (boolean) |
 | `workshop.held` | `workshop_id`, `offer_id` |
 | `workshop.findings_recorded` | `workshop_id`, `offer_id`, `version_no`, `waived` (boolean) |
+| `workshop.no_show` | `workshop_id`, `account_id` (added by feature 012 so the pipeline can tell a held session was corrected; published in the same transaction as the move to `no_show`) |
 
 No name, note, finding, title, text, link or date appears in any event.
 

@@ -16,3 +16,4 @@ export { type HypothesisActor } from "./refusal.js";
 export { registerHypothesisRoutes, type HypothesisRouteDeps } from "./routes.js";
 export { hypothesisForContent, type HypothesisForContent } from "./content-read.js";
 export { hypothesisTexts } from "./intent-read.js";
+export { hypothesisSource, hypothesisExists, statusDecisionsInWindow } from "./pipeline-read.js";

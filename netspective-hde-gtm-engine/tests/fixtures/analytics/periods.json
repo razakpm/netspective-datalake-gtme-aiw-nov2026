@@ -1,0 +1,40 @@
+{
+  "description": "Periods and filters for the reconciliation tests. Dates are day offsets from the harness start (inclusive).",
+  "periods": [
+    {
+      "key": "all",
+      "fromDay": 0,
+      "toDay": 365,
+      "icp": "all",
+      "offer": "all"
+    },
+    {
+      "key": "first-two-weeks",
+      "fromDay": 0,
+      "toDay": 14,
+      "icp": "all",
+      "offer": "all"
+    },
+    {
+      "key": "icp2-offer6",
+      "fromDay": 0,
+      "toDay": 365,
+      "icp": "2",
+      "offer": "6"
+    },
+    {
+      "key": "icp1-offer1",
+      "fromDay": 0,
+      "toDay": 365,
+      "icp": "1",
+      "offer": "1"
+    },
+    {
+      "key": "empty",
+      "fromDay": 400,
+      "toDay": 420,
+      "icp": "all",
+      "offer": "all"
+    }
+  ]
+}

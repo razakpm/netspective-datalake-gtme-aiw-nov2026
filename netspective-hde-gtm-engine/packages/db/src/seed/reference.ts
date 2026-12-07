@@ -11,6 +11,7 @@ import { seedFeature003 } from "./feature003.js";
 import { seedFeature004 } from "./feature004.js";
 import { seedFeature005 } from "./feature005.js";
 import { seedFeature006 } from "./feature006.js";
+import { seedFeature012 } from "./feature012.js";
 
 // Reference data seed (task T040): the seven roles, seven permissions and the foundation matrix.
 // Idempotent, and run in every environment (it is not synthetic prospect data).
@@ -117,6 +118,17 @@ const PERMISSION_DESCRIPTIONS: Readonly<Record<Permission, string>> = {
   "intent.read": "View intent assessments and next best actions",
   "intent.decide": "Accept, reject or snooze next best actions and request evaluations",
   "intent.approve": "Accept next best actions that need approval (restricted)",
+  "opportunities.read": "View the pipeline, stage history, outcomes and feedback",
+  "opportunities.edit": "Open and move opportunities, close them, record outcomes and feedback",
+  "opportunities.value.read": "View buyer-confirmed commercial values",
+  "opportunities.value.record":
+    "Record a buyer-confirmed commercial value on an opportunity (restricted)",
+  "experiments.read": "View validation experiments and their evaluation",
+  "experiments.manage": "Create experiments, manage cohorts and record observations",
+  "experiments.decide": "Record a validation experiment decision (restricted)",
+  "analytics.read": "View GTM analytics, funnels, KPIs and saved reports",
+  "analytics.targets.manage": "Change KPI targets (restricted)",
+  "crm.manage": "View and retry CRM pushes (restricted)",
   "qualification.rules.approve":
     "Approve a qualification rule set version proposed by someone else (restricted)",
 };
@@ -145,4 +157,5 @@ export function seedReference(tx: Tx): void {
   seedFeature004(tx);
   seedFeature005(tx);
   seedFeature006(tx);
+  seedFeature012(tx);
 }

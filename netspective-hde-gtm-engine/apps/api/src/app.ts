@@ -53,6 +53,9 @@ import {
 import { buildRepliesStack, type RepliesStack } from "./replies-stack.js";
 import { buildIntentStack, type IntentStack } from "./intent-stack.js";
 import { registerIntentRoutes } from "./modules/intent/index.js";
+import { buildPipelineStack, type PipelineStack } from "./pipeline-stack.js";
+import { registerPipelineRoutes } from "./modules/opportunities/index.js";
+import { registerAnalyticsRoutes } from "./modules/analytics/index.js";
 
 // Composition root: builds the database, services and routes from configuration. The persistence is
 // SQLite for the first version (ADR-015); the Postgres adapter replaces `SqliteDatabase` here.
@@ -76,6 +79,7 @@ export interface Services {
   campaigns: CampaignsStack;
   replies: RepliesStack;
   intent: IntentStack;
+  pipeline: PipelineStack;
   /** One per process, so operator alerts are rate limited across every path. */
   phiNotifier: PhiNotifier;
 }
@@ -183,6 +187,7 @@ export function buildServices(config: AppConfig, db: SqliteDatabase): Services {
       gateway: research.gateway,
       notifier: phiNotifier,
     }),
+    pipeline: buildPipelineStack({ db, settings: config.pipeline, capacity: catalogue.capacity }),
   };
 }
 
@@ -316,6 +321,21 @@ export async function buildHttpApp(config: AppConfig, logger: Logger, services: 
       });
       registerHistoryRoutes(app, { history: services.replies.history, authz });
       registerDraftRoutes(app, { db: services.db, drafts: services.replies.drafts, authz });
+      registerAnalyticsRoutes(app, {
+        db: services.db,
+        experiments: services.pipeline.experiments,
+        kpis: services.pipeline.kpis,
+        reports: services.pipeline.reports,
+        authz,
+      });
+      registerPipelineRoutes(app, {
+        db: services.db,
+        pipeline: services.pipeline.pipeline,
+        outcomes: services.pipeline.outcomes,
+        crm: services.pipeline.crmSync,
+        reader: services.pipeline.reader,
+        authz,
+      });
       registerIntentRoutes(app, {
         db: services.db,
         actions: services.intent.actions,

@@ -1,0 +1,237 @@
+{
+  "description": "Offer 1 validation cohorts (synthetic).",
+  "cohorts": [
+    {
+      "name": "four-held",
+      "members": [
+        {
+          "account": "cohort-four-held-1",
+          "contact": "buyer1@cohort-four-held.example"
+        },
+        {
+          "account": "cohort-four-held-2",
+          "contact": "buyer2@cohort-four-held.example"
+        },
+        {
+          "account": "cohort-four-held-3",
+          "contact": "buyer3@cohort-four-held.example"
+        },
+        {
+          "account": "cohort-four-held-4",
+          "contact": "buyer4@cohort-four-held.example"
+        },
+        {
+          "account": "cohort-four-held-5",
+          "contact": "buyer5@cohort-four-held.example"
+        }
+      ],
+      "sessions": [
+        {
+          "account": "cohort-four-held-1",
+          "day": 4,
+          "held": true,
+          "findings": "recorded"
+        },
+        {
+          "account": "cohort-four-held-2",
+          "day": 5,
+          "held": true,
+          "findings": "recorded"
+        },
+        {
+          "account": "cohort-four-held-3",
+          "day": 6,
+          "held": true,
+          "findings": "recorded"
+        },
+        {
+          "account": "cohort-four-held-4",
+          "day": 7,
+          "held": true,
+          "findings": "recorded"
+        },
+        {
+          "account": "cohort-four-held-5",
+          "day": 8,
+          "held": false,
+          "findings": null
+        }
+      ]
+    },
+    {
+      "name": "five-held",
+      "members": [
+        {
+          "account": "cohort-five-held-1",
+          "contact": "buyer1@cohort-five-held.example"
+        },
+        {
+          "account": "cohort-five-held-2",
+          "contact": "buyer2@cohort-five-held.example"
+        },
+        {
+          "account": "cohort-five-held-3",
+          "contact": "buyer3@cohort-five-held.example"
+        },
+        {
+          "account": "cohort-five-held-4",
+          "contact": "buyer4@cohort-five-held.example"
+        },
+        {
+          "account": "cohort-five-held-5",
+          "contact": "buyer5@cohort-five-held.example"
+        }
+      ],
+      "sessions": [
+        {
+          "account": "cohort-five-held-1",
+          "day": 4,
+          "held": true,
+          "findings": "recorded"
+        },
+        {
+          "account": "cohort-five-held-2",
+          "day": 5,
+          "held": true,
+          "findings": "recorded"
+        },
+        {
+          "account": "cohort-five-held-3",
+          "day": 6,
+          "held": true,
+          "findings": "recorded"
+        },
+        {
+          "account": "cohort-five-held-4",
+          "day": 7,
+          "held": true,
+          "findings": "recorded"
+        },
+        {
+          "account": "cohort-five-held-5",
+          "day": 8,
+          "held": true,
+          "findings": "recorded"
+        }
+      ]
+    },
+    {
+      "name": "five-held-two-missing",
+      "members": [
+        {
+          "account": "cohort-five-held-two-missing-1",
+          "contact": "buyer1@cohort-five-held-two-missing.example"
+        },
+        {
+          "account": "cohort-five-held-two-missing-2",
+          "contact": "buyer2@cohort-five-held-two-missing.example"
+        },
+        {
+          "account": "cohort-five-held-two-missing-3",
+          "contact": "buyer3@cohort-five-held-two-missing.example"
+        },
+        {
+          "account": "cohort-five-held-two-missing-4",
+          "contact": "buyer4@cohort-five-held-two-missing.example"
+        },
+        {
+          "account": "cohort-five-held-two-missing-5",
+          "contact": "buyer5@cohort-five-held-two-missing.example"
+        }
+      ],
+      "sessions": [
+        {
+          "account": "cohort-five-held-two-missing-1",
+          "day": 4,
+          "held": true,
+          "findings": "recorded"
+        },
+        {
+          "account": "cohort-five-held-two-missing-2",
+          "day": 5,
+          "held": true,
+          "findings": "recorded"
+        },
+        {
+          "account": "cohort-five-held-two-missing-3",
+          "day": 6,
+          "held": true,
+          "findings": "recorded"
+        },
+        {
+          "account": "cohort-five-held-two-missing-4",
+          "day": 7,
+          "held": true,
+          "findings": "missing"
+        },
+        {
+          "account": "cohort-five-held-two-missing-5",
+          "day": 8,
+          "held": true,
+          "findings": "missing"
+        }
+      ]
+    },
+    {
+      "name": "suppressed-contact",
+      "members": [
+        {
+          "account": "cohort-suppressed-contact-1",
+          "contact": "buyer1@cohort-suppressed-contact.example"
+        },
+        {
+          "account": "cohort-suppressed-contact-2",
+          "contact": "buyer2@cohort-suppressed-contact.example"
+        },
+        {
+          "account": "cohort-suppressed-contact-3",
+          "contact": "buyer3@cohort-suppressed-contact.example"
+        },
+        {
+          "account": "cohort-suppressed-contact-4",
+          "contact": "buyer4@cohort-suppressed-contact.example"
+        },
+        {
+          "account": "cohort-suppressed-contact-5",
+          "contact": "buyer5@cohort-suppressed-contact.example"
+        }
+      ],
+      "sessions": [
+        {
+          "account": "cohort-suppressed-contact-1",
+          "day": 4,
+          "held": true,
+          "findings": "recorded"
+        },
+        {
+          "account": "cohort-suppressed-contact-2",
+          "day": 5,
+          "held": true,
+          "findings": "recorded"
+        },
+        {
+          "account": "cohort-suppressed-contact-3",
+          "day": 6,
+          "held": true,
+          "findings": "recorded"
+        },
+        {
+          "account": "cohort-suppressed-contact-4",
+          "day": 7,
+          "held": true,
+          "findings": "recorded"
+        },
+        {
+          "account": "cohort-suppressed-contact-5",
+          "day": 8,
+          "held": true,
+          "findings": "recorded"
+        }
+      ],
+      "suppressed": {
+        "account": "cohort-suppressed-contact-1",
+        "contact": "pat.unsubscribed@example.org"
+      }
+    }
+  ]
+}

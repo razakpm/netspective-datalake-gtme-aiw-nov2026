@@ -52,6 +52,9 @@ import {
 import { buildRepliesStack, type RepliesStack } from "../src/replies-stack.js";
 import { buildIntentStack, type IntentStack } from "../src/intent-stack.js";
 import { registerIntentRoutes } from "../src/modules/intent/index.js";
+import { buildPipelineStack, type PipelineStack } from "../src/pipeline-stack.js";
+import { registerPipelineRoutes } from "../src/modules/opportunities/index.js";
+import { registerAnalyticsRoutes } from "../src/modules/analytics/index.js";
 import { FakeCertificates } from "@gtm/providers";
 import { FakeEmail } from "@gtm/providers";
 import { registerOpportunityRoutes } from "../src/modules/opportunities/index.js";
@@ -105,6 +108,8 @@ export interface IdentityFixture extends TestServer {
   replies: RepliesStack;
   /** Feature 011: the intent stack (assistant off unless `intentAi`; scripted through `workshopRules`). */
   intent: IntentStack;
+  /** Feature 012: the pipeline, experiments and analytics stack (grows by story). */
+  pipeline: PipelineStack;
   certificates: FakeCertificates;
   calendar: FakeCalendar;
   /** Push scripted answers for the workshop model calls here. */
@@ -267,6 +272,12 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
     ai: options.intentAi ?? false,
     now: () => clock.now,
   });
+  const pipeline = buildPipelineStack({
+    db,
+    settings: config.pipeline,
+    capacity: catalogue.capacity,
+    now: () => clock.now,
+  });
   const server = await buildTestServer({
     phiGuardSink: createPhiGuardSink(db, notifier),
     ...(options.quarantineEntryPoints
@@ -421,6 +432,23 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
         authz,
         now: () => clock.now,
       });
+      registerAnalyticsRoutes(app, {
+        db,
+        experiments: pipeline.experiments,
+        kpis: pipeline.kpis,
+        reports: pipeline.reports,
+        authz,
+        now: () => clock.now,
+      });
+      registerPipelineRoutes(app, {
+        db,
+        pipeline: pipeline.pipeline,
+        outcomes: pipeline.outcomes,
+        crm: pipeline.crmSync,
+        reader: pipeline.reader,
+        authz,
+        now: () => clock.now,
+      });
       registerIntentRoutes(app, {
         db,
         actions: intent.actions,
@@ -473,6 +501,7 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
     email,
     replies,
     intent,
+    pipeline,
     certificates,
     calendar,
     workshopRules,

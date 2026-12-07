@@ -59,6 +59,7 @@ describe("migrations", () => {
       "0031_engagement_events.sql",
       "0032_replies.sql",
       "0033_intent.sql",
+      "0034_pipeline_analytics.sql",
     ]);
     expect(migrate(db)).toEqual([]);
     const tables = (
@@ -170,6 +171,11 @@ describe("reference seed", () => {
         "buyer_statements.confirm",
         "intent.read",
         "intent.decide",
+        "opportunities.read",
+        "opportunities.edit",
+        "experiments.read",
+        "experiments.manage",
+        "analytics.read",
       ].sort(),
     );
     expect(byRole["read_only_executive"]).toEqual(
@@ -193,9 +199,13 @@ describe("reference seed", () => {
         "engagement.read",
         "replies.read",
         "intent.read",
+        "opportunities.read",
+        "experiments.read",
+        "analytics.read",
+        "opportunities.value.read",
       ].sort(),
     );
-    expect(byRole["administrator"]).toHaveLength(81);
+    expect(byRole["administrator"]).toHaveLength(91);
     expect(byRole["campaign_approver"]).toEqual(
       [
         "claims.approve",

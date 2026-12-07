@@ -35,3 +35,4 @@ export {
   recipientAddress,
   type SentMessageRef,
 } from "./engagement-read.js";
+export { campaignOfMessage, messagesSentTo } from "./pipeline-read.js";

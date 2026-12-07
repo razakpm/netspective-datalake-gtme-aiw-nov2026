@@ -26,3 +26,4 @@ export {
   accountOfSignal,
   type IntentSignalFact,
 } from "./intent-read.js";
+export { approvedSignalsBefore, isBuyerConfirmedSignal } from "./pipeline-read.js";

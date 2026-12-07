@@ -10,6 +10,7 @@ import { registerWorkshopHandlers } from "./worker/workshop-handlers.js";
 import { registerCampaignHandlers } from "./worker/campaign-handlers.js";
 import { registerEngagementHandlers } from "./worker/engagement-handlers.js";
 import { registerIntentHandlers } from "./worker/intent-handlers.js";
+import { registerPipelineHandlers } from "./worker/pipeline-handlers.js";
 import { nightlyDue } from "./modules/intent/index.js";
 
 // Entry point. One codebase runs the HTTP role, the worker role, or both: `--role http|worker|both`
@@ -62,6 +63,7 @@ async function main(): Promise<void> {
     registerCampaignHandlers(registry, { send: services.campaigns.send });
     registerEngagementHandlers(registry, { stack: services.replies });
     registerIntentHandlers(registry, { stack: services.intent });
+    registerPipelineHandlers(registry, { stack: services.pipeline });
     worker = new Worker({ service: services.jobs, registry, logger });
     worker.start();
     // Recurring jobs: the research schedule tick (hourly) and the hypothesis staleness check (daily).
@@ -88,6 +90,21 @@ async function main(): Promise<void> {
             name: "intent.watch",
             queue: "intent.watch",
             everySeconds: config.intent.watchEverySeconds,
+          },
+          // Feature 012: the pipeline reads the outbox for stage changes (the other jobs are added by their tasks).
+          {
+            name: "opportunities.watch",
+            queue: "opportunities.watch",
+            everySeconds: config.pipeline.watchEverySeconds,
+          },
+          // The CRM push runs only when a provider is configured (none is the default; nothing is ever sent).
+          ...(config.pipeline.crmProvider !== "none"
+            ? [{ name: "crm.push", queue: "crm.push", everySeconds: 60 }]
+            : []),
+          {
+            name: "analytics.ingest",
+            queue: "analytics.ingest",
+            everySeconds: config.pipeline.ingestEverySeconds,
           },
           ...(nightlyDue(config.intent.nightlyAt)
             ? [{ name: "intent.nightly", queue: "intent.nightly", everySeconds: 86_400 }]

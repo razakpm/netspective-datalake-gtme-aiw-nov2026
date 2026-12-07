@@ -25,3 +25,5 @@ export * from "./adapters/mailpit-email.js";
 export * from "./interfaces/certificates.js";
 export * from "./fakes/certificates.js";
 export * from "./adapters/https-certificates.js";
+export * from "./interfaces/crm.js";
+export * from "./fakes/crm.js";
