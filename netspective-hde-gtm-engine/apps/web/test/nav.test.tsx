@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { Nav, visibleNavItems } from "../src/components/nav.js";
+import { Nav, visibleNavItems } from "../src/components/shell/nav.js";
 import NoAccessPage from "../src/app/no-access/page.js";
 
 afterEach(cleanup);
@@ -139,5 +139,27 @@ describe("no access page", () => {
     expect(screen.getByRole("link", { name: "Next best actions" }).getAttribute("href")).toBe(
       "/next-best-actions",
     );
+  });
+});
+
+describe("grouped navigation (feature 013)", () => {
+  it("shows one group for one read right and no empty group", () => {
+    const { container } = render(<Nav permissions={["signals.read"]} />);
+    expect(container.querySelectorAll("nav > ul > li")).toHaveLength(1);
+    expect(screen.getByText("Signal Feed")).toBeTruthy();
+    expect(screen.queryByText("Offer")).toBeNull();
+  });
+
+  it("groups by workspace in manifest order", () => {
+    render(<Nav permissions={["claims.read", "signals.read", "qualification.read"]} />);
+    const groups = Array.from(document.querySelectorAll("nav > ul > li > span")).map(
+      (s) => s.textContent,
+    );
+    expect(groups).toEqual(["Signal Feed", "Offer", "Qualification / Opportunity"]);
+  });
+
+  it("is a labelled main navigation landmark", () => {
+    render(<Nav permissions={["signals.read"]} />);
+    expect(screen.getByRole("navigation", { name: "Main" })).toBeTruthy();
   });
 });

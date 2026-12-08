@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { Nav } from "../components/nav.js";
+import "./globals.css";
+import { Nav } from "../components/shell/nav.js";
+import { SkipLink } from "../components/shell/SkipLink.js";
 import NoAccessPage from "./no-access/page.js";
 import { serverIdToken } from "../auth/token.js";
 import { fetchCurrentUser } from "../lib/server-api.js";
@@ -15,8 +17,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="en">
       <body>
+        <SkipLink />
         <Nav permissions={permissions} />
-        {typeof me === "object" && permissions.length === 0 ? <NoAccessPage /> : children}
+        <main id="main" tabIndex={-1}>
+          {typeof me === "object" && permissions.length === 0 ? <NoAccessPage /> : children}
+        </main>
       </body>
     </html>
   );

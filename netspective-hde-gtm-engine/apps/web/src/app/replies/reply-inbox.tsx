@@ -1,4 +1,7 @@
 "use client";
+import { PageShell } from "../../components/shell/PageShell.js";
+import { TILE_FILTERS } from "../../lib/dashboard-queries.js";
+import { PresetButton } from "../../components/shell/PresetButton.js";
 import { useEffect, useState } from "react";
 import { describeCatalogueError } from "../../lib/catalogue-http.js";
 import {
@@ -18,6 +21,7 @@ const FILTERS: [ReplyFilter, string][] = [
   ["held", "Held"],
   ["unmatched", "Unmatched"],
   ["optout_review", "Opt-out to confirm"],
+  ["awaiting_approval", "Draft awaiting approval"],
 ];
 
 export function ReplyInbox({ api = browserRepliesApi }: { api?: RepliesApi }) {
@@ -37,8 +41,8 @@ export function ReplyInbox({ api = browserRepliesApi }: { api?: RepliesApi }) {
     };
   }, [api, filter, category]);
   return (
-    <main>
-      <h1>Replies</h1>
+    <PageShell title="Replies" purpose="Replies to sent messages, newest first.">
+      <PresetButton onApply={() => setFilter(TILE_FILTERS.repliesFilter)} />
       <label>
         Show
         <select value={filter} onChange={(e) => setFilter(e.target.value as ReplyFilter)}>
@@ -86,6 +90,6 @@ export function ReplyInbox({ api = browserRepliesApi }: { api?: RepliesApi }) {
           </li>
         ))}
       </ul>
-    </main>
+    </PageShell>
   );
 }

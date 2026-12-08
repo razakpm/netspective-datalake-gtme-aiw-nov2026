@@ -46,7 +46,7 @@ export function UnsubscribeForm({
     }
   };
   return (
-    <main>
+    <div>
       <h1>Unsubscribe{organisation ? ` from ${organisation}` : ""}</h1>
       {error ? <p role="alert">{error}</p> : null}
       {done ? (
@@ -56,6 +56,6 @@ export function UnsubscribeForm({
           Unsubscribe me
         </button>
       )}
-    </main>
+    </div>
   );
 }

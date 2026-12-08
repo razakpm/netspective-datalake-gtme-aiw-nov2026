@@ -1,4 +1,7 @@
 "use client";
+import { PageShell } from "../../components/shell/PageShell.js";
+import { ExportCsvLink } from "../../components/data/export-csv-link.js";
+import { HypothesisLabel } from "../../components/evidence/hypothesis-label.js";
 import { useCallback, useEffect, useState } from "react";
 import { describeCatalogueError } from "../../lib/catalogue-http.js";
 import {
@@ -50,13 +53,20 @@ function show(f: Figure): string {
 function TargetNote({ f }: { f: Figure }) {
   if (f.target === undefined) return null;
   return f.target === null ? (
-    <span> · target: to be provided</span>
+    <span>
+      {" "}
+      · target: <HypothesisLabel status="hypothesis" provided={false} />
+    </span>
   ) : (
     <span>
       {" "}
       · target {f.target.value}
-      {f.unit === "percent" ? "%" : ""} ({f.target.status}, reviewed{" "}
-      {f.target.reviewedAt.slice(0, 10)})
+      {f.unit === "percent" ? "%" : ""}{" "}
+      <HypothesisLabel
+        status={f.target.status}
+        source={f.target.source}
+        reviewedAt={f.target.reviewedAt.slice(0, 10)}
+      />
     </span>
   );
 }
@@ -114,8 +124,7 @@ export function KpiView({
       setFilters((f) => ({ ...f, [k]: e.target.value as Filters[K] }));
   const shown = funnels?.filters ?? filters;
   return (
-    <main>
-      <h1>Analytics</h1>
+    <PageShell title="Analytics" purpose="Funnels and key figures, with their targets labelled.">
       <div aria-label="Filters">
         <label>
           From
@@ -142,8 +151,8 @@ export function KpiView({
             <option value="offer_6">Offer 6</option>
           </select>
         </label>
-        <a href={csvUrl("/analytics/kpis", filters)}>Export KPIs as CSV</a>
-        <a href={csvUrl("/analytics/offers", filters)}>Export funnels as CSV</a>
+        <ExportCsvLink href={csvUrl("/analytics/kpis", filters)} label="KPIs" />
+        <ExportCsvLink href={csvUrl("/analytics/offers", filters)} label="funnels" />
       </div>
       {error ? <p role="alert">{error}</p> : null}
       {funnels ? (
@@ -214,6 +223,7 @@ export function KpiView({
             <input value={source} maxLength={100} onChange={(e) => setSource(e.target.value)} />
           </label>
           <button
+            data-mutates="true"
             type="button"
             disabled={value === "" || Number.isNaN(Number(value)) || source === ""}
             onClick={() =>
@@ -231,6 +241,6 @@ export function KpiView({
           {saved ? <p role="status">{saved}</p> : null}
         </section>
       ) : null}
-    </main>
+    </PageShell>
   );
 }

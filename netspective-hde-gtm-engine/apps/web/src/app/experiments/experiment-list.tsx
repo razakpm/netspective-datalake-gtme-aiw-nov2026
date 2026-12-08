@@ -1,4 +1,5 @@
 "use client";
+import { PageShell } from "../../components/shell/PageShell.js";
 import { useEffect, useState } from "react";
 import { describeCatalogueError } from "../../lib/catalogue-http.js";
 import { browserPipelineApi, type Experiment, type PipelineApi } from "../../lib/pipeline-api.js";
@@ -18,8 +19,7 @@ export function ExperimentList({ api = browserPipelineApi }: { api?: PipelineApi
     };
   }, [api]);
   return (
-    <main>
-      <h1>Experiments</h1>
+    <PageShell title="Experiments" purpose="Validation experiments and where each stands.">
       {error ? <p role="alert">{error}</p> : null}
       {items === null && !error ? <p>Loading…</p> : null}
       <ul>
@@ -30,6 +30,6 @@ export function ExperimentList({ api = browserPipelineApi }: { api?: PipelineApi
           </li>
         ))}
       </ul>
-    </main>
+    </PageShell>
   );
 }

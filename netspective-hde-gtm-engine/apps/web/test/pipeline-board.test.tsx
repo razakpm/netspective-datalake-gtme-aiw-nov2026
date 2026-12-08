@@ -31,7 +31,7 @@ describe("the pipeline board", () => {
         flag: "icp_excluded",
       }),
     );
-    expect(screen.getByRole("link", { name: "Export CSV" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: "Export pipeline as CSV" }).getAttribute("href")).toBe(
       "/api/v1/opportunities?state=open&flag=icp_excluded&format=csv",
     );
   });

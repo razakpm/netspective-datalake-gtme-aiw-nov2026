@@ -23,7 +23,7 @@ const findings = () => {
 test("an intake becomes a workshop with an approved one-page output", async ({ page, request }) => {
   await page.goto(`/public/offers/${SLUG}`);
   await page.waitForLoadState("networkidle");
-  await page.getByLabel("Work email").fill("sam.integration@northvale-hie.example");
+  await page.getByLabel("Work email").fill("sam.workshop@northvale-hie.example");
   await page.getByLabel("Your role").fill("Integration Lead");
   await page
     .getByLabel("Organisation", { exact: true })
@@ -63,7 +63,12 @@ test("an intake becomes a workshop with an approved one-page output", async ({ p
   };
 
   const inbox = await ok(await operator("get", "/offer-requests?kind=intake"));
-  const requestId = inbox.items[0].id as string;
+  // Other synthetic organisations are seeded for the screens, so pick this visitor's own request by email.
+  const mine = inbox.items.find(
+    (r: { state: string; email?: string }) =>
+      r.state === "received" && r.email === "sam.workshop@northvale-hie.example",
+  );
+  const requestId = mine.id as string;
   await ok(await operator("post", `/offer-requests/${requestId}/review`, { action: "link" }));
   const workshop = await ok(await operator("post", "/workshops", { requestId }));
   const id = workshop.id as string;

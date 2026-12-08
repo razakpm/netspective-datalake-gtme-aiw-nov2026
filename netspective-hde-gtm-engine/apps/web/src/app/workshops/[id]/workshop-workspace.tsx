@@ -169,6 +169,7 @@ function Participants({
                       await onChanged();
                     })
                   }
+                  data-mutates="true"
                 >
                   Remove {p.displayName}
                 </button>
@@ -215,7 +216,7 @@ function Participants({
             <input value={role} maxLength={120} onChange={(e) => setRole(e.target.value)} />
           </label>
           <PhiWarning value={`${name} ${role}`} />
-          <button type="submit" disabled={busy}>
+          <button type="submit" disabled={busy} data-mutates="true">
             Add participant
           </button>
         </form>
@@ -301,10 +302,10 @@ export function WorkshopWorkspace({
 
   if (!workshop) {
     return (
-      <main>
+      <div>
         <h1>Workshop</h1>
         {error ? <p role="alert">{error}</p> : <p>Loading…</p>}
-      </main>
+      </div>
     );
   }
   const can = (p: string) => permissions.includes(p);
@@ -314,7 +315,7 @@ export function WorkshopWorkspace({
   const Findings = workshop.offerId === "offer-6" ? FindingsOffer6 : FindingsOffer1;
 
   return (
-    <main>
+    <div>
       <h1>
         {workshop.accountName} · {OFFER_TEXT[workshop.offerKey] ?? workshop.offerKey}
       </h1>
@@ -416,6 +417,6 @@ export function WorkshopWorkspace({
           ))}
         </ol>
       </section>
-    </main>
+    </div>
   );
 }

@@ -58,7 +58,9 @@ interface AnalysisRow {
 
 const Filter = z
   .object({
-    filter: z.enum(["all", "unread", "held", "unmatched", "optout_review"]).optional(),
+    filter: z
+      .enum(["all", "unread", "held", "unmatched", "optout_review", "awaiting_approval"])
+      .optional(),
     category: z.enum(REPLY_CLASSIFICATION_CATEGORIES).optional(),
   })
   .strict();
@@ -214,6 +216,9 @@ export class ReplyService {
         unmatched: "r.match_method = 'none'",
         optout_review:
           "EXISTS (SELECT 1 FROM optout_review o WHERE o.reply_id = r.id AND o.status = 'pending')",
+        // Feature 013: a reply with a draft that a person has not yet approved.
+        awaiting_approval:
+          "EXISTS (SELECT 1 FROM reply_draft d WHERE d.reply_id = r.id AND d.state = 'draft')",
       };
       const tx = this.db.raw;
       const rows = tx

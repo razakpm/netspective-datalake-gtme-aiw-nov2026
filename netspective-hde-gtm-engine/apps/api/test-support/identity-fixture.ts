@@ -52,6 +52,7 @@ import {
 import { buildRepliesStack, type RepliesStack } from "../src/replies-stack.js";
 import { buildIntentStack, type IntentStack } from "../src/intent-stack.js";
 import { registerIntentRoutes } from "../src/modules/intent/index.js";
+import { registerContactRoutes } from "../src/modules/contacts/index.js";
 import { buildPipelineStack, type PipelineStack } from "../src/pipeline-stack.js";
 import { registerPipelineRoutes } from "../src/modules/opportunities/index.js";
 import { registerAnalyticsRoutes } from "../src/modules/analytics/index.js";
@@ -449,6 +450,7 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
         authz,
         now: () => clock.now,
       });
+      registerContactRoutes(app, { db, authz, now: () => clock.now });
       registerIntentRoutes(app, {
         db,
         actions: intent.actions,

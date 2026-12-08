@@ -1,4 +1,7 @@
 "use client";
+import { PageShell } from "../../components/shell/PageShell.js";
+import { TILE_FILTERS } from "../../lib/dashboard-queries.js";
+import { PresetButton } from "../../components/shell/PresetButton.js";
 import { useCallback, useEffect, useState } from "react";
 import { PhiWarning } from "../../components/phi-warning.js";
 import { describeCatalogueError, newKey } from "../../lib/catalogue-http.js";
@@ -109,8 +112,8 @@ export function ClaimsView({
     detail !== null && (detail.status === "draft" || detail.status === "in_review");
 
   return (
-    <main>
-      <h1>Claim review queue</h1>
+    <PageShell title="Claim review queue" purpose="Claims that need a review before they are used.">
+      <PresetButton onApply={() => setStatus(TILE_FILTERS.claimsStatus)} />
       {error ? <p role="alert">{error}</p> : null}
       <label>
         Show claims
@@ -169,7 +172,7 @@ export function ClaimsView({
               <li key={`${m.ruleId}-${m.start}`}>
                 {label(m.class)}: “{m.text}” ({m.ruleId}). {m.covered ? "Covered." : "Not covered."}
                 {can("claims.approve") && !m.covered ? (
-                  <button type="button" onClick={() => falsePositive(m)}>
+                  <button type="button" onClick={() => falsePositive(m)} data-mutates="true">
                     Mark as false positive
                   </button>
                 ) : null}
@@ -205,10 +208,10 @@ export function ClaimsView({
                   <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
                 </label>
                 <PhiWarning value={note} />
-                <button type="button" onClick={() => review("approve")}>
+                <button type="button" onClick={() => review("approve")} data-mutates="true">
                   Approve
                 </button>
-                <button type="button" onClick={() => review("reject")}>
+                <button type="button" onClick={() => review("reject")} data-mutates="true">
                   Reject
                 </button>
               </div>
@@ -216,6 +219,6 @@ export function ClaimsView({
           ) : null}
         </section>
       ) : null}
-    </main>
+    </PageShell>
   );
 }

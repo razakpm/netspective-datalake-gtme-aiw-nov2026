@@ -111,7 +111,7 @@ export function PublicForm({
 
   if (receipt) {
     return (
-      <main>
+      <div>
         <h1>{form.title}</h1>
         <p role="status">Thank you. We have received your request.</p>
         {receipt.flags.includes("personal_email") ? (
@@ -141,12 +141,12 @@ export function PublicForm({
             contacted.
           </p>
         )}
-      </main>
+      </div>
     );
   }
 
   return (
-    <main>
+    <div>
       <h1>{form.title}</h1>
       {form.kinds.length > 1 ? (
         <fieldset>
@@ -293,6 +293,6 @@ export function PublicForm({
           {KIND_TEXT[kind]}
         </button>
       </form>
-    </main>
+    </div>
   );
 }

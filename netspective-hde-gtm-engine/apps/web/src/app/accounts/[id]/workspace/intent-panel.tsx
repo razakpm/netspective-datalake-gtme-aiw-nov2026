@@ -1,4 +1,5 @@
 "use client";
+import { EvidenceDrawer } from "../../../../components/evidence/evidence-drawer.js";
 import { useCallback, useEffect, useState } from "react";
 import { describeCatalogueError } from "../../../../lib/catalogue-http.js";
 import {
@@ -38,6 +39,8 @@ const DIMENSION_LABEL: Record<string, string> = {
 };
 const refs = (list: Ref[]) =>
   list.length ? list.map((r) => `${r.kind}:${r.id}`).join(", ") : "none";
+const asRefs = (list: Ref[], role: "supporting" | "contradicting") =>
+  list.map((r) => ({ ...r, role }));
 const words = (s: string) => s.replaceAll("_", " ");
 
 export function IntentPanel({
@@ -82,7 +85,7 @@ export function IntentPanel({
       {data === null && !error ? <p>Loading…</p> : null}
       {data && !a ? <p>Not evaluated yet.</p> : null}
       {permissions.includes("intent.decide") ? (
-        <button type="button" onClick={() => void evaluate()}>
+        <button type="button" onClick={() => void evaluate()} data-mutates="true">
           Re-evaluate now
         </button>
       ) : null}
@@ -100,7 +103,14 @@ export function IntentPanel({
                 <div key={k}>
                   <dt>{DIMENSION_LABEL[k] ?? k}</dt>
                   <dd>
-                    {d.value ?? "unknown"} · {words(d.status)} · {refs(d.refs)}
+                    {d.value ?? "unknown"} ·{" "}
+                    <EvidenceDrawer
+                      status={d.status}
+                      valueLabel={DIMENSION_LABEL[k] ?? k}
+                      refs={asRefs(d.refs, "supporting")}
+                      permissions={permissions}
+                    />
+                    <span className="sr-only"> {refs(d.refs)}</span>
                   </dd>
                 </div>
               ))}
@@ -136,7 +146,18 @@ export function IntentPanel({
             <dt>What would change it</dt>
             <dd>{act.why.wouldChange}</dd>
           </dl>
-          <p>Supporting evidence: {refs(act.evidenceRefs)}</p>
+          <p>
+            Supporting evidence: {refs(act.evidenceRefs)}{" "}
+            <EvidenceDrawer
+              status={act.contradictingRefs.length > 0 ? "contradictory" : "derived_interpretation"}
+              valueLabel={`the action ${words(act.action)}`}
+              refs={[
+                ...asRefs(act.evidenceRefs, "supporting"),
+                ...asRefs(act.contradictingRefs, "contradicting"),
+              ]}
+              permissions={permissions}
+            />
+          </p>
           <p>Contradictory evidence: {refs(act.contradictingRefs)}</p>
           {act.earlierRejection ? (
             <p>

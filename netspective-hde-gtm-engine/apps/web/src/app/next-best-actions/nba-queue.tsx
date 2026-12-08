@@ -1,4 +1,7 @@
 "use client";
+import { PageShell } from "../../components/shell/PageShell.js";
+import { TILE_FILTERS } from "../../lib/dashboard-queries.js";
+import { PresetButton } from "../../components/shell/PresetButton.js";
 import { useCallback, useEffect, useState } from "react";
 import { describeCatalogueError } from "../../lib/catalogue-http.js";
 import {
@@ -41,8 +44,11 @@ export function NbaQueue({
   const set = (k: keyof QueueFilter) => (e: { target: { value: string } }) =>
     setFilter((f) => ({ ...f, [k]: e.target.value || undefined }));
   return (
-    <main>
-      <h1>Next best actions</h1>
+    <PageShell
+      title="Next best actions"
+      purpose="The next step for each account, ranked by urgency."
+    >
+      <PresetButton onApply={() => setFilter({ ...TILE_FILTERS.nba })} />
       <div aria-label="Filters">
         <label>
           Action
@@ -129,6 +135,6 @@ export function NbaQueue({
           </li>
         ))}
       </ul>
-    </main>
+    </PageShell>
   );
 }

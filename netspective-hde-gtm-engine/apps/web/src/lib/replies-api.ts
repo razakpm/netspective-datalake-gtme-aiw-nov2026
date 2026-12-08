@@ -110,7 +110,8 @@ export interface Draft {
   sends: { attemptNo: number; outcome: string; errorCode: string | null }[];
   refusal: string | null;
 }
-export type ReplyFilter = "all" | "unread" | "held" | "unmatched" | "optout_review";
+export type ReplyFilter =
+  "all" | "unread" | "held" | "unmatched" | "optout_review" | "awaiting_approval";
 
 export interface RepliesApi {
   list(filter: { filter?: ReplyFilter; category?: string }): Promise<{ items: ReplySummary[] }>;

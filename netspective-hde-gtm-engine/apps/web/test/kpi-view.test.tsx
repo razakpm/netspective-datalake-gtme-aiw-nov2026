@@ -29,10 +29,10 @@ describe("the KPI view", () => {
     const held = within(funnel).getByText("Offer 1: Held").closest("li")!;
     expect(held.textContent).toMatch(/Offer 1: Held: 3/);
     expect(held.textContent).toMatch(
-      /booked to held: 75% · target 70% \(hypothesis, reviewed 2026-12-04\)/,
+      /booked to held: 75% · target 70%\s*hypothesis\s*Source: .+, reviewed 2026-12-04/,
     );
     const requested = within(funnel).getByText("Offer 1: Requested").closest("li")!;
-    expect(requested.textContent).toMatch(/target: to be provided/);
+    expect(requested.textContent).toMatch(/target:\s*to be provided/);
   });
   it("shows 'no data' and 'not applicable' instead of a number", async () => {
     render(<KpiView permissions={READER} api={fakePipelineApi()} initial={FILTERS} />);

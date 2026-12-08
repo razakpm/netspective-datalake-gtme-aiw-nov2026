@@ -1,4 +1,6 @@
 "use client";
+import { PageShell } from "../../../components/shell/PageShell.js";
+import { TILE_FILTERS } from "../../../lib/dashboard-queries.js";
 import { useEffect, useState } from "react";
 import { describeCatalogueError } from "../../../lib/catalogue-http.js";
 import {
@@ -64,13 +66,19 @@ function Item({
             Reason (needed to reject)
             <input value={reason} onChange={(e) => setReason(e.target.value)} />
           </label>
-          <button type="button" disabled={isAuthor} onClick={() => void decide("approve")}>
+          <button
+            type="button"
+            disabled={isAuthor}
+            onClick={() => void decide("approve")}
+            data-mutates="true"
+          >
             Approve
           </button>
           <button
             type="button"
             disabled={isAuthor || reason.trim().length < 3}
             onClick={() => void decide("reject")}
+            data-mutates="true"
           >
             Reject
           </button>
@@ -95,7 +103,7 @@ export function ApprovalQueue({
   useEffect(() => {
     let current = true;
     api
-      .list({ state: "awaiting_approval" })
+      .list({ ...TILE_FILTERS.campaigns })
       .then((r) => current && setItems(r.items))
       .catch((e: unknown) => current && setError(describeCatalogueError(e)));
     return () => {
@@ -103,8 +111,7 @@ export function ApprovalQueue({
     };
   }, [api, reload]);
   return (
-    <main>
-      <h1>Approvals</h1>
+    <PageShell title="Approvals" purpose="Campaigns waiting for an approver.">
       {error ? <p role="alert">{error}</p> : null}
       {items === null && !error ? <p>Loading…</p> : null}
       {items?.length === 0 ? <p>Nothing is waiting for approval.</p> : null}
@@ -120,6 +127,6 @@ export function ApprovalQueue({
           />
         ))}
       </ul>
-    </main>
+    </PageShell>
   );
 }

@@ -117,6 +117,7 @@ export function OutcomePanel({
                 await onChanged();
               })
             }
+            data-mutates="true"
           >
             Record outcome
           </button>
@@ -151,6 +152,7 @@ export function OutcomePanel({
                 await onChanged();
               })
             }
+            data-mutates="true"
           >
             Record scoping call
           </button>

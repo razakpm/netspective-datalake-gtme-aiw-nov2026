@@ -1,4 +1,5 @@
 "use client";
+import { PageShell } from "../../components/shell/PageShell.js";
 import { useEffect, useState } from "react";
 import { describeCatalogueError } from "../../lib/catalogue-http.js";
 import {
@@ -93,8 +94,10 @@ export function QualificationsView({ api = browserQualificationApi }: { api?: Qu
   }, [api, offerId, sqlMet, outcome]);
 
   return (
-    <main>
-      <h1>Qualification</h1>
+    <PageShell
+      title="Qualification"
+      purpose="Qualification records and the Offer 6 scoping calls that are due."
+    >
       <DuePanel api={api} />
       {error ? <p role="alert">{error}</p> : null}
       <label>
@@ -144,6 +147,6 @@ export function QualificationsView({ api = browserQualificationApi }: { api?: Qu
           </li>
         ))}
       </ul>
-    </main>
+    </PageShell>
   );
 }

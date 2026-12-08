@@ -1,4 +1,6 @@
 "use client";
+import { TILE_FILTERS } from "../../lib/dashboard-queries.js";
+import { PresetButton } from "../../components/shell/PresetButton.js";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { PhiWarning } from "../../components/phi-warning.js";
 import { SignalRow } from "../../components/SignalTimeline.js";
@@ -75,6 +77,7 @@ export function SignalsView({
   return (
     <section>
       <h1>Signal Feed</h1>
+      <PresetButton onApply={() => setFilters({ ...TILE_FILTERS.signals })} />
       <p>Signals are observations, not conclusions. Defaults shown here are hypotheses.</p>
       {error ? <p role="alert">{error}</p> : null}
       <form aria-label="Filters" onSubmit={(e) => e.preventDefault()}>
@@ -129,13 +132,17 @@ export function SignalsView({
           <SignalRow signal={s} />
           {canReview ? (
             <div role="group" aria-label={`Decisions for ${s.typeKey}`}>
-              <button type="button" onClick={() => decide(s.id, { decision: "approve" })}>
+              <button
+                type="button"
+                onClick={() => decide(s.id, { decision: "approve" })}
+                data-mutates="true"
+              >
                 Approve
               </button>
-              <button type="button" onClick={() => setRejecting(s.id)}>
+              <button type="button" onClick={() => setRejecting(s.id)} data-mutates="true">
                 Reject
               </button>
-              <button type="button" onClick={() => setContradicting(s.id)}>
+              <button type="button" onClick={() => setContradicting(s.id)} data-mutates="true">
                 Mark contradictory
               </button>
               {s.flags.newProvenanceSinceReview ? (
@@ -169,7 +176,9 @@ export function SignalsView({
                     />
                   </label>
                   <PhiWarning value={reason} />
-                  <button type="submit">Save decision</button>
+                  <button type="submit" data-mutates="true">
+                    Save decision
+                  </button>
                 </form>
               ) : null}
               {contradicting === s.id ? (
@@ -196,7 +205,9 @@ export function SignalsView({
                         ))}
                     </select>
                   </label>
-                  <button type="submit">Save decision</button>
+                  <button type="submit" data-mutates="true">
+                    Save decision
+                  </button>
                 </form>
               ) : null}
             </div>
@@ -279,7 +290,9 @@ function RecordForm({ api, onRecorded }: { api: SignalsApi; onRecorded: () => vo
         <textarea maxLength={1000} value={form.excerpt} onChange={set("excerpt")} />
       </label>
       <PhiWarning value={form.excerpt} />
-      <button type="submit">Record signal</button>
+      <button type="submit" data-mutates="true">
+        Record signal
+      </button>
     </form>
   );
 }

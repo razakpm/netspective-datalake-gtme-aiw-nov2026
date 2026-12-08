@@ -162,6 +162,7 @@ export function OutputPanel({
                   lines(form.inScope).length === 0 ||
                   lines(form.outOfScope).length === 0
                 }
+                data-mutates="true"
               >
                 Save as a new revision
               </button>
@@ -180,6 +181,7 @@ export function OutputPanel({
               type="button"
               disabled={busy || dirty || latest.problems.length > 0}
               onClick={() => void act(() => api.approveOutput(workshopId))}
+              data-mutates="true"
             >
               Approve and make the PDF
             </button>
@@ -219,7 +221,7 @@ export function OutputPanel({
                     <input value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} />
                   </label>
                   <PhiWarning value={note} />
-                  <button type="submit" disabled={busy}>
+                  <button type="submit" disabled={busy} data-mutates="true">
                     Record sharing
                   </button>
                 </form>

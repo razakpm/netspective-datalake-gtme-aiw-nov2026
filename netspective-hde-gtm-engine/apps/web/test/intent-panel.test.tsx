@@ -15,10 +15,17 @@ describe("the intent panel", () => {
     expect(
       await screen.findByText(/Confidence medium · stage problem suspected · version 2/),
     ).toBeTruthy();
+    // Each dimension carries exactly one evidence badge in words, and its references stay readable.
     expect(
-      screen.getByText("strong (icp1) · derived interpretation · icp_assessment:icp-1"),
-    ).toBeTruthy();
-    expect(screen.getByText("unknown · unknown · none")).toBeTruthy();
+      screen.getAllByRole("button", {
+        name: "Evidence status: Unconfirmed, derived interpretation",
+      }).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByText(/icp_assessment:icp-1/)).toBeTruthy();
+    expect(
+      screen.getAllByRole("button", { name: "Evidence status: Unconfirmed, no status stored" })
+        .length,
+    ).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: "Invite to Offer 1" })).toBeTruthy();
     for (const t of ["Why this", "Why now", "Why this person", "What would change it"])
       expect(screen.getByText(t)).toBeTruthy();

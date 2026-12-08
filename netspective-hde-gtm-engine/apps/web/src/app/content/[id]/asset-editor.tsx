@@ -1,4 +1,5 @@
 "use client";
+import { PageShell } from "../../../components/shell/PageShell.js";
 import { useEffect, useState } from "react";
 import { describeCatalogueError } from "../../../lib/catalogue-http.js";
 import {
@@ -120,8 +121,7 @@ export function AssetEditor({
     }
   };
   return (
-    <main>
-      <h1>{asset.title}</h1>
+    <PageShell title={asset.title} purpose="Edit the content and see what must be approved.">
       <p>
         Version {v.versionNo} ·{" "}
         {v.source === "assistant" ? "Drafted by the assistant" : "Written by a person"} ·{" "}
@@ -162,6 +162,7 @@ export function AssetEditor({
             type="button"
             onClick={() => void save()}
             disabled={!draftText.trim() || changeReason.trim().length < 3}
+            data-mutates="true"
           >
             Save version
           </button>
@@ -183,6 +184,7 @@ export function AssetEditor({
             type="button"
             disabled={isAuthor || blocking}
             onClick={() => void review("approved")}
+            data-mutates="true"
           >
             Approve version
           </button>
@@ -190,11 +192,12 @@ export function AssetEditor({
             type="button"
             disabled={isAuthor || reason.trim().length < 3}
             onClick={() => void review("rejected")}
+            data-mutates="true"
           >
             Reject version
           </button>
         </section>
       ) : null}
-    </main>
+    </PageShell>
   );
 }

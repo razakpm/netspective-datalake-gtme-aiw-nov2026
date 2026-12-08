@@ -72,7 +72,11 @@ export function QuarantineReview({ api = browserQuarantineApi }: { api?: Quarant
             Reason
             <input value={reason} onChange={(e) => setReason(e.target.value)} />
           </label>
-          <button type="button" onClick={() => void decide(selected, "release")}>
+          <button
+            type="button"
+            onClick={() => void decide(selected, "release")}
+            data-mutates="true"
+          >
             Release
           </button>
           <button type="button" onClick={() => void decide(selected, "discard")}>

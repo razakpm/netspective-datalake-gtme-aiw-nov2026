@@ -1,4 +1,5 @@
 "use client";
+import { PageShell } from "../../../components/shell/PageShell.js";
 import { useCallback, useEffect, useState } from "react";
 import { describeCatalogueError } from "../../../lib/catalogue-http.js";
 import {
@@ -54,12 +55,14 @@ export function ReplyPage({
       setBusy(false);
     }
   };
-  if (!reply) return <main>{error ? <p role="alert">{error}</p> : <p>Loading…</p>}</main>;
+  if (!reply) return <div>{error ? <p role="alert">{error}</p> : <p>Loading…</p>}</div>;
   const suggestion = [...reply.analyses].reverse().find((a) => a.source === "assistant");
   const set = [...reply.analyses].reverse().find((a) => a.source === "operator");
   return (
-    <main>
-      <h1>Reply from {reply.accountName ?? "an unmatched sender"}</h1>
+    <PageShell
+      title={`Reply from ${reply.accountName ?? "an unmatched sender"}`}
+      purpose="Read the reply, review what the buyer said and decide the next step."
+    >
       {error ? <p role="alert">{error}</p> : null}
       <p>
         {MATCH_TEXT[reply.matchMethod]}
@@ -85,7 +88,12 @@ export function ReplyPage({
         </section>
       ) : null}
       {can("replies.triage") && !reply.read ? (
-        <button type="button" disabled={busy} onClick={() => void act(() => api.markRead(id))}>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void act(() => api.markRead(id))}
+          data-mutates="true"
+        >
           Mark read
         </button>
       ) : null}
@@ -132,6 +140,7 @@ export function ReplyPage({
               type="button"
               disabled={busy}
               onClick={() => void act(() => api.classify(id, category))}
+              data-mutates="true"
             >
               Save category
             </button>
@@ -149,6 +158,7 @@ export function ReplyPage({
                 type="button"
                 disabled={busy}
                 onClick={() => void act(() => api.decideOptOut(id, "confirm"))}
+                data-mutates="true"
               >
                 Confirm opt-out
               </button>
@@ -156,6 +166,7 @@ export function ReplyPage({
                 type="button"
                 disabled={busy}
                 onClick={() => void act(() => api.decideOptOut(id, "dismiss"))}
+                data-mutates="true"
               >
                 Dismiss
               </button>
@@ -171,6 +182,6 @@ export function ReplyPage({
         onChange={load}
       />
       <DraftPanel reply={reply} permissions={permissions} api={api} onChange={load} />
-    </main>
+    </PageShell>
   );
 }

@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation.js";
+import { redirectToSignIn } from "../../../../lib/sign-in-redirect.js";
 import { serverIdToken } from "../../../../auth/token.js";
 import { fetchCurrentUser } from "../../../../lib/server-api.js";
 import { WorkspaceView } from "./workspace-view.js";
@@ -8,18 +8,18 @@ import { WorkspaceView } from "./workspace-view.js";
 export default async function WorkspacePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const idToken = await serverIdToken();
-  if (!idToken) redirect("/api/auth/signin");
+  if (!idToken) return redirectToSignIn();
   const me = await fetchCurrentUser(idToken);
-  if (me === "unauthenticated") redirect("/api/auth/signin");
+  if (me === "unauthenticated") return redirectToSignIn();
   if (
     me === "forbidden" ||
     !(me.permissions.includes("research.read") || me.permissions.includes("hypotheses.read"))
   ) {
     return (
-      <main>
+      <div>
         <h1>Forbidden</h1>
         <p>You do not have permission to view this workspace.</p>
-      </main>
+      </div>
     );
   }
   return <WorkspaceView accountId={id} permissions={me.permissions} />;

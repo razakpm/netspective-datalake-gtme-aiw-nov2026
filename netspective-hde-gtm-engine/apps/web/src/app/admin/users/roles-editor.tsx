@@ -28,7 +28,12 @@ export function RolesEditor({
           {ROLE_LABELS[role]}
         </label>
       ))}
-      <button type="button" disabled={disabled} onClick={() => void onSave(selected)}>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => void onSave(selected)}
+        data-mutates="true"
+      >
         Save roles
       </button>
     </div>

@@ -34,3 +34,6 @@ apps/web/AGENTS.md
 apps/web/e2e/.runtime/
 apps/web/test-results/
 apps/web/playwright-report/
+
+# Playwright runtime artefacts (feature 013)
+apps/web/e2e/.runtime/

@@ -4,7 +4,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SignalTimeline } from "../src/components/SignalTimeline.js";
 import { SignalsView } from "../src/app/signals/signals-view.js";
-import { visibleNavItems } from "../src/components/nav.js";
+import { visibleNavItems } from "../src/components/shell/nav.js";
 import type { SignalSummary, SignalsApi } from "../src/lib/signals-api.js";
 
 afterEach(cleanup);
@@ -219,5 +219,14 @@ describe("navigation", () => {
   it("shows Signals only with signals.read", () => {
     expect(visibleNavItems(["signals.read"]).map((i) => i.label)).toEqual(["Signals"]);
     expect(visibleNavItems(["jobs.read"]).map((i) => i.label)).toEqual(["Jobs"]);
+  });
+});
+
+describe("evidence badges on the signal feed (feature 013)", () => {
+  it("shows exactly one evidence badge per signal, matching its stored status", async () => {
+    render(<SignalsView api={apiWith([signal({ evidenceStatus: "ai_hypothesis" })])} />);
+    const badges = await screen.findAllByRole("button", { name: /^Evidence status:/ });
+    expect(badges).toHaveLength(1);
+    expect(badges[0]!.getAttribute("aria-label")).toBe("Evidence status: AI hypothesis");
   });
 });

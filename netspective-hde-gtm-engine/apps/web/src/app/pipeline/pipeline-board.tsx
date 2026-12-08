@@ -1,4 +1,6 @@
 "use client";
+import { PageShell } from "../../components/shell/PageShell.js";
+import { ExportCsvLink } from "../../components/data/export-csv-link.js";
 import { useCallback, useEffect, useState } from "react";
 import { describeCatalogueError } from "../../lib/catalogue-http.js";
 import {
@@ -40,8 +42,7 @@ export function PipelineBoard({
   const set = (k: keyof OpportunityFilter) => (e: { target: { value: string } }) =>
     setFilter((f) => ({ ...f, [k]: e.target.value || undefined }));
   return (
-    <main>
-      <h1>Pipeline</h1>
+    <PageShell title="Pipeline" purpose="Opportunities by stage.">
       <div aria-label="Filters">
         <label>
           State
@@ -78,7 +79,7 @@ export function PipelineBoard({
             <option value="icp_2">ICP 2</option>
           </select>
         </label>
-        <a href={csvUrl("/opportunities", filter)}>Export CSV</a>
+        <ExportCsvLink href={csvUrl("/opportunities", filter)} label="pipeline" />
       </div>
       {error ? <p role="alert">{error}</p> : null}
       {items === null && !error ? <p>Loading…</p> : null}
@@ -105,6 +106,6 @@ export function PipelineBoard({
             </section>
           ))
         : null}
-    </main>
+    </PageShell>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { PageShell } from "../../components/shell/PageShell.js";
 import { useCallback, useEffect, useState } from "react";
 import { PhiWarning } from "../../components/phi-warning.js";
 import { describeCatalogueError, newKey } from "../../lib/catalogue-http.js";
@@ -122,8 +123,7 @@ export function OffersView({
   };
 
   return (
-    <main>
-      <h1>Offers</h1>
+    <PageShell title="Offers" purpose="Offers, their versions, limitations and capacity.">
       {error ? <p role="alert">{error}</p> : null}
       <ul aria-label="Offers">
         {offers.map((o) => (
@@ -240,7 +240,9 @@ export function OffersView({
                   onChange={(e) => setLimit(e.target.value)}
                 />
               </label>
-              <button type="submit">Save limit</button>
+              <button type="submit" data-mutates="true">
+                Save limit
+              </button>
             </form>
           ) : null}
 
@@ -284,7 +286,9 @@ export function OffersView({
                   onChange={(e) => setSessionDate(e.target.value)}
                 />
               </label>
-              <button type="submit">Record session</button>
+              <button type="submit" data-mutates="true">
+                Record session
+              </button>
             </form>
           ) : null}
 
@@ -305,6 +309,6 @@ export function OffersView({
           </ul>
         </section>
       ) : null}
-    </main>
+    </PageShell>
   );
 }
