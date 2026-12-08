@@ -28,7 +28,12 @@ export function SendPanel({
       <h2>Send</h2>
       {campaign.notices.includes("sending_off") ? <p>{NOTICE_TEXT["sending_off"]}</p> : null}
       {error ? <p role="alert">{error}</p> : null}
-      <button type="button" disabled={campaign.state !== "approved"} onClick={() => void queue()}>
+      <button
+        type="button"
+        data-mutates="true"
+        disabled={campaign.state !== "approved"}
+        onClick={() => void queue()}
+      >
         Queue for sending
       </button>
     </section>

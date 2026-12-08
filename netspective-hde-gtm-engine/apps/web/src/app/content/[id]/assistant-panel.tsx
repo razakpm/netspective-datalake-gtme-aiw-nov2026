@@ -39,7 +39,7 @@ export function AssistantPanel({
       <p>
         The assistant drafts from approved claims only. Its draft needs review and cannot be sent.
       </p>
-      <button type="button" onClick={() => void draft()} disabled={busy}>
+      <button type="button" onClick={() => void draft()} disabled={busy} data-mutates="true">
         Ask for a draft
       </button>
       {notice ? <p role="status">{notice}</p> : null}

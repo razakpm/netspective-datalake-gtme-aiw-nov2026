@@ -200,6 +200,7 @@ export function ScopePanel({
                     await load();
                   })
                 }
+                data-mutates="true"
               >
                 Withdraw request
               </button>

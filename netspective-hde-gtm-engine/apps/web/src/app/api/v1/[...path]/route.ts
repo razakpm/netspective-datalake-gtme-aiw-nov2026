@@ -24,7 +24,10 @@ async function forward(request: Request, context: { params: Promise<{ path: stri
       method: request.method,
       headers: {
         authorization: `Bearer ${token.idToken}`,
-        ...(body ? { "content-type": "application/json" } : {}),
+        // the body keeps its own type, so a CSV import reaches the API as text/csv
+        ...(body
+          ? { "content-type": request.headers.get("content-type") ?? "application/json" }
+          : {}),
         ...(idempotencyKey ? { "idempotency-key": idempotencyKey } : {}),
       },
       ...(body ? { body } : {}),
@@ -47,4 +50,4 @@ async function forward(request: Request, context: { params: Promise<{ path: stri
   });
 }
 
-export { forward as GET, forward as POST, forward as PUT, forward as DELETE };
+export { forward as GET, forward as POST, forward as PUT, forward as PATCH, forward as DELETE };

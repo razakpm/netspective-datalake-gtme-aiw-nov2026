@@ -1,4 +1,5 @@
 "use client";
+import { PageShell } from "../../components/shell/PageShell.js";
 import { useCallback, useEffect, useState } from "react";
 import { describeCatalogueError } from "../../lib/catalogue-http.js";
 import {
@@ -72,7 +73,7 @@ export function OpportunityView({
       .then((d) => (setDetail(d), setError(null)))
       .catch((e: unknown) => setError(describeCatalogueError(e)));
 
-  if (!detail) return <main>{error ? <p role="alert">{error}</p> : <p>Loading…</p>}</main>;
+  if (!detail) return <div>{error ? <p role="alert">{error}</p> : <p>Loading…</p>}</div>;
   const closing = to !== "" && CLOSING.includes(to);
   const closed = detail.state === "closed";
   const submitMove = () => {
@@ -93,8 +94,10 @@ export function OpportunityView({
     void run(() => api.moveOpportunityStage(id, body));
   };
   return (
-    <main>
-      <h1>{detail.accountName}</h1>
+    <PageShell
+      title={detail.accountName}
+      purpose="One opportunity: its stage, outcomes and the evidence behind them."
+    >
       <p>
         Stage: <strong>{STAGE_LABEL(detail.stage)}</strong> ({detail.state})
         {detail.offerKey ? ` · ${detail.offerKey}` : ""}
@@ -342,11 +345,12 @@ export function OpportunityView({
                 }),
               )
             }
+            data-mutates="true"
           >
             Record value
           </button>
         </section>
       ) : null}
-    </main>
+    </PageShell>
   );
 }

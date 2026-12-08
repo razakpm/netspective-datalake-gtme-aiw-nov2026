@@ -15,3 +15,4 @@ docs/
 
 # Deliberate lint violations (task T032)
 tools/lint-fixtures/
+apps/web/src/lib/api/generated/

@@ -1474,6 +1474,49 @@ DRIVERS["POST /api/v1/next-best-actions/:id/decisions"] = async (f) => {
   };
 };
 
+// Feature 013: stakeholder roles and evidence, served for the operator interface (contacts.openapi.yaml).
+const contactRelationship = (f: IdentityFixture) => {
+  const raw = f.db.raw;
+  raw
+    .prepare(
+      "INSERT OR IGNORE INTO account (id, name, name_normalised, created_at, updated_at) VALUES ('acc-contacts-cov','Coverage Health','coverage health','2026-01-01','2026-01-01')",
+    )
+    .run();
+  raw
+    .prepare(
+      "INSERT OR IGNORE INTO contact (id, full_name, business_email, email_hash, created_at, updated_at) VALUES ('c-contacts-cov','Pat Example','pat@coverage.example','h-cov','2026-01-01','2026-01-01')",
+    )
+    .run();
+  raw
+    .prepare(
+      "INSERT OR IGNORE INTO account_contact_relationship (id, account_id, contact_id, title_stated, started_at) VALUES ('r-contacts-cov','acc-contacts-cov','c-contacts-cov','Director','2026-01-01')",
+    )
+    .run();
+};
+DRIVERS["PUT /api/v1/relationships/:id/roles"] = async (f) => {
+  contactRelationship(f);
+  return {
+    url: "/api/v1/relationships/r-contacts-cov/roles",
+    payload: { roleInferred: "champion" },
+    forbiddenRole: "read_only_executive",
+  };
+};
+DRIVERS["POST /api/v1/evidence"] = async (f) => {
+  contactRelationship(f);
+  return {
+    url: "/api/v1/evidence",
+    payload: {
+      accountId: "acc-contacts-cov",
+      topic: "other",
+      what: "Said onboarding is slow",
+      whereRef: "call notes",
+      observedAt: "2026-02-01T10:00:00.000Z",
+      status: "observed",
+    },
+    forbiddenRole: "read_only_executive",
+  };
+};
+
 // Feature 012: the pipeline's manual writes. Each success writes one audit record; a refusal writes one.
 let pipelineSeq = 0;
 const pipelineAccount = (f: IdentityFixture) => {

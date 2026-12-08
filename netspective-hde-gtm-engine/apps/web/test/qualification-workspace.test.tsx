@@ -20,7 +20,8 @@ describe("the checklist", () => {
     expect(screen.getByText(/Missing: nothing is recorded yet/)).toBeTruthy();
     expect(screen.getByText(/What would meet it: Record the economic buyer/)).toBeTruthy();
     expect(screen.getByText("Met", { selector: "strong" })).toBeTruthy();
-    expect(screen.getByText(/Rule version 1 \(a hypothesis/)).toBeTruthy();
+    expect(screen.getByText(/Rule version 1/)).toBeTruthy();
+    expect(screen.getByLabelText("Target status: hypothesis")).toBeTruthy();
     expect(
       screen.getByText(/The rules decide; a draft or an opinion cannot change this result/),
     ).toBeTruthy();

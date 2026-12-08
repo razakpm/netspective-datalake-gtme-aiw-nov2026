@@ -157,7 +157,9 @@ export function RecommendationPanel({
                           />
                         </label>
                         <PhiWarning value={waitReason} />
-                        <button type="submit">Add to the wait-list</button>
+                        <button type="submit" data-mutates="true">
+                          Add to the wait-list
+                        </button>
                       </form>
                     ) : null}
                   </li>
@@ -176,6 +178,7 @@ export function RecommendationPanel({
                     setMessage("Accepted. Nothing was sent.");
                   })
                 }
+                data-mutates="true"
               >
                 Accept
               </button>
@@ -193,6 +196,7 @@ export function RecommendationPanel({
                     setMessage("Dismissed.");
                   })
                 }
+                data-mutates="true"
               >
                 Dismiss
               </button>

@@ -59,6 +59,7 @@ export function UsersAdmin({ api = browserUsersApi }: { api?: UsersApi }) {
             {user.status === "deactivated" ? (
               <button
                 type="button"
+                data-mutates="true"
                 disabled={busy}
                 onClick={() => void run(() => api.reactivate(user.id, newIdempotencyKey()))}
               >
@@ -67,6 +68,7 @@ export function UsersAdmin({ api = browserUsersApi }: { api?: UsersApi }) {
             ) : (
               <button
                 type="button"
+                data-mutates="true"
                 disabled={busy}
                 onClick={() => void run(() => api.deactivate(user.id, newIdempotencyKey()))}
               >

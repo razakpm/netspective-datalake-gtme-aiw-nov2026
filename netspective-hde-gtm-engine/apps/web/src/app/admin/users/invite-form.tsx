@@ -40,7 +40,7 @@ export function InviteForm({
           </label>
         ))}
       </fieldset>
-      <button type="submit" disabled={disabled}>
+      <button type="submit" disabled={disabled} data-mutates="true">
         Invite
       </button>
     </form>

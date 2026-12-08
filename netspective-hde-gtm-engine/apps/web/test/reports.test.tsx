@@ -31,7 +31,9 @@ describe("the reports", () => {
       /2026-12-01 to 2026-12-31 · ICP all · offer all · computed 2026-12-05 09:00/,
     );
     expect(within(result).getByText("no budget".replace(" ", "_"))).toBeTruthy();
-    expect(within(result).getByRole("link", { name: "Export as CSV" }).getAttribute("href")).toBe(
+    expect(
+      within(result).getByRole("link", { name: "Export report as CSV" }).getAttribute("href"),
+    ).toBe(
       "/api/v1/analytics/reports/report-loss_defer_reasons/run?from=2026-12-01&to=2026-12-31&icp=all&offer=all&format=csv",
     );
   });

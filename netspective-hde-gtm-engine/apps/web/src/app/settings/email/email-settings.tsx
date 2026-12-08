@@ -1,4 +1,5 @@
 "use client";
+import { PageShell } from "../../../components/shell/PageShell.js";
 import { useEffect, useState } from "react";
 import { describeCatalogueError } from "../../../lib/catalogue-http.js";
 import {
@@ -49,8 +50,7 @@ export function EmailSettings({
     }
   };
   return (
-    <main>
-      <h1>Email settings</h1>
+    <PageShell title="Email settings" purpose="Sender identity and email compliance settings.">
       {error ? <p role="alert">{error}</p> : null}
       {status ? (
         <section aria-label="Status">
@@ -94,7 +94,11 @@ export function EmailSettings({
                 />
               </label>
             ))}
-            <button type="button" onClick={() => void act(() => api.saveIdentity(form))}>
+            <button
+              type="button"
+              onClick={() => void act(() => api.saveIdentity(form))}
+              data-mutates="true"
+            >
               Save identity
             </button>
             <button
@@ -119,6 +123,7 @@ export function EmailSettings({
                   type="button"
                   disabled={p.proposedBy === userId}
                   onClick={() => void act(() => api.approvePolicy(p.id))}
+                  data-mutates="true"
                 >
                   Approve version {p.versionNo}
                 </button>
@@ -169,6 +174,6 @@ export function EmailSettings({
           </div>
         ) : null}
       </section>
-    </main>
+    </PageShell>
   );
 }

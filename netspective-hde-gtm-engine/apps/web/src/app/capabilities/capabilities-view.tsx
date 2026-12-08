@@ -1,4 +1,5 @@
 "use client";
+import { PageShell } from "../../components/shell/PageShell.js";
 import { useCallback, useEffect, useState } from "react";
 import { PhiWarning } from "../../components/phi-warning.js";
 import { describeCatalogueError, newKey } from "../../lib/catalogue-http.js";
@@ -61,8 +62,10 @@ export function CapabilitiesView({
   };
 
   return (
-    <main>
-      <h1>Service capabilities</h1>
+    <PageShell
+      title="Service capabilities"
+      purpose="What Netspective can do, and the examples that support it."
+    >
       {error ? <p role="alert">{error}</p> : null}
       <ul aria-label="Capabilities">
         {items.map((c) => (
@@ -153,7 +156,7 @@ export function CapabilitiesView({
           {can("claims.approve") ? (
             <div>
               {detail.publicClaimStatus === "approved" ? (
-                <button type="button" onClick={() => setStatus("not_approved")}>
+                <button type="button" onClick={() => setStatus("not_approved")} data-mutates="true">
                   Withdraw public approval
                 </button>
               ) : (
@@ -171,6 +174,7 @@ export function CapabilitiesView({
                     type="button"
                     onClick={() => setStatus("approved")}
                     disabled={claimId.trim() === ""}
+                    data-mutates="true"
                   >
                     Approve for public claims
                   </button>
@@ -180,6 +184,6 @@ export function CapabilitiesView({
           ) : null}
         </section>
       ) : null}
-    </main>
+    </PageShell>
   );
 }

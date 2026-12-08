@@ -1,4 +1,7 @@
 "use client";
+import { PageShell } from "../../../../components/shell/PageShell.js";
+import { RelatedLinks } from "../../../../components/shell/related-links.js";
+import { EvidenceBadge } from "../../../../components/evidence/evidence-badge.js";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { PhiWarning } from "../../../../components/phi-warning.js";
 import { SignalTimeline } from "../../../../components/SignalTimeline.js";
@@ -144,8 +147,11 @@ export function WorkspaceView({
     proposed.some((h) => h.notForPrioritisation);
 
   return (
-    <main>
-      <h1>{profile?.name ?? "Account workspace"}</h1>
+    <PageShell
+      title={profile?.name ?? "Account workspace"}
+      purpose="Everything known about this account, labelled by how well it is evidenced."
+    >
+      <RelatedLinks accountId={accountId} permissions={permissions} />
       {error ? <p role="alert">{error}</p> : null}
       {excluded ? (
         <p role="status">
@@ -194,19 +200,21 @@ export function WorkspaceView({
             {proposed.map((h) => (
               <article key={h.id} aria-label={`Proposal ${h.id}`}>
                 <p>
-                  <strong>{h.label}</strong> {h.statement}
+                  <EvidenceBadge status="ai_hypothesis" /> {h.statement}
                 </p>
                 {can("hypotheses.edit") ? (
                   <>
                     <button
                       type="button"
                       onClick={() => act(() => api.hypotheses.accept(h.id, newKey()))}
+                      data-mutates="true"
                     >
                       Accept
                     </button>
                     <button
                       type="button"
                       onClick={() => act(() => api.hypotheses.dismiss(h.id, newKey()))}
+                      data-mutates="true"
                     >
                       Dismiss
                     </button>
@@ -223,6 +231,9 @@ export function WorkspaceView({
               <button type="button" onClick={() => open(h.id)}>
                 {h.statement}
               </button>{" "}
+              <EvidenceBadge
+                status={h.origin === "ai" ? "ai_hypothesis" : "unverified_assumption"}
+              />{" "}
               <span>{h.effectiveStatus}</span>
               {h.effectiveStatus === "stale" && h.status !== "stale" ? (
                 <span> (stale by rule)</span>
@@ -324,7 +335,7 @@ export function WorkspaceView({
           {...(intentApi ? { api: intentApi } : {})}
         />
       ) : null}
-    </main>
+    </PageShell>
   );
 }
 
@@ -424,7 +435,9 @@ function StartRun({ onStart }: { onStart: (body: StartRunBody) => void }) {
         Defaults are hypotheses: 10 sources and a cost cap of 2.00 per run; each account also has a
         monthly cap.
       </p>
-      <button type="submit">Start run</button>
+      <button type="submit" data-mutates="true">
+        Start run
+      </button>
     </form>
   );
 }
@@ -454,9 +467,9 @@ function HypothesisDetail({
       <ul>
         {items.map((s) => (
           <li key={s.signalId}>
-            {s.observation}{" "}
+            {s.observation} <EvidenceBadge status={s.evidenceStatus} />{" "}
             <small>
-              [{s.evidenceStatus}; {s.reviewStatus}
+              [{s.reviewStatus}
               {s.isCurrent ? "; counts as current evidence" : "; not counted as current evidence"}]
             </small>
           </li>
@@ -505,7 +518,9 @@ function HypothesisDetail({
             />
           </label>
           <PhiWarning value={assumption} />
-          <button type="submit">Add assumption</button>
+          <button type="submit" data-mutates="true">
+            Add assumption
+          </button>
         </form>
       ) : null}
       <h4>Status history</h4>
@@ -542,7 +557,9 @@ function HypothesisDetail({
           </label>
           <PhiWarning value={note} />
           {message ? <p role="alert">{message}</p> : null}
-          <button type="submit">Save status</button>
+          <button type="submit" data-mutates="true">
+            Save status
+          </button>
         </form>
       ) : null}
     </article>

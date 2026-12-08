@@ -59,16 +59,17 @@ export function DecisionControls({
         <button
           type="button"
           onClick={() => void run(api.decide(action.id, { decision: "accept" }))}
+          data-mutates="true"
         >
           Accept
         </button>
       ) : (
         <p>Needs approval by a service lead.</p>
       )}
-      <button type="button" onClick={() => setMode("reject")}>
+      <button type="button" onClick={() => setMode("reject")} data-mutates="true">
         Reject
       </button>
-      <button type="button" onClick={() => setMode("snooze")}>
+      <button type="button" onClick={() => setMode("snooze")} data-mutates="true">
         Snooze
       </button>
       {mode === "reject" ? (
@@ -88,7 +89,9 @@ export function DecisionControls({
             <textarea value={notes} maxLength={300} onChange={(e) => setNotes(e.target.value)} />
           </label>
           <PhiWarning value={notes} />
-          <button type="submit">Confirm rejection</button>
+          <button type="submit" data-mutates="true">
+            Confirm rejection
+          </button>
         </form>
       ) : null}
       {mode === "snooze" ? (
@@ -98,7 +101,9 @@ export function DecisionControls({
             <input type="date" value={until} onChange={(e) => setUntil(e.target.value)} />
           </label>
           <p>At most 30 days ahead.</p>
-          <button type="submit">Confirm snooze</button>
+          <button type="submit" data-mutates="true">
+            Confirm snooze
+          </button>
         </form>
       ) : null}
       {error ? <p role="alert">{error}</p> : null}

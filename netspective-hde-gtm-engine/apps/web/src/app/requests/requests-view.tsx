@@ -1,4 +1,5 @@
 "use client";
+import { PageShell } from "../../components/shell/PageShell.js";
 import { useCallback, useEffect, useState } from "react";
 import { PhiWarning } from "../../components/phi-warning.js";
 import { describeCatalogueError, newKey } from "../../lib/catalogue-http.js";
@@ -126,8 +127,10 @@ export function RequestsView({
   const settled = detail ? detail.state === "linked" || detail.state === "closed" : false;
 
   return (
-    <main>
-      <h1>Requests</h1>
+    <PageShell
+      title="Requests"
+      purpose="Requests from the lead magnet and the notices that govern them."
+    >
       {error ? <p role="alert">{error}</p> : null}
 
       {can("requests.read") ? (
@@ -234,6 +237,7 @@ export function RequestsView({
                     type="button"
                     disabled={detail.state !== "received"}
                     onClick={() => void review({ action: "mark_reviewed" })}
+                    data-mutates="true"
                   >
                     Mark reviewed
                   </button>
@@ -266,6 +270,7 @@ export function RequestsView({
                         ...(businessEmail ? { businessEmail } : {}),
                       })
                     }
+                    data-mutates="true"
                   >
                     Link
                   </button>
@@ -312,6 +317,7 @@ export function RequestsView({
                         await loadNotices();
                       })
                     }
+                    data-mutates="true"
                   >
                     Approve version {n.version}
                   </button>
@@ -353,11 +359,13 @@ export function RequestsView({
                 />
               </label>
               <PhiWarning value={`${noticeText} ${consentText}`} />
-              <button type="submit">Save draft</button>
+              <button type="submit" data-mutates="true">
+                Save draft
+              </button>
             </form>
           ) : null}
         </section>
       ) : null}
-    </main>
+    </PageShell>
   );
 }

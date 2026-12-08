@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/* Design tokens (feature 013, research R-02). Every text pair is at least 4.5:1 and every component edge at
+   least 3:1; test/tokens.test.ts computes the ratios from these values. No dark mode. */
+@theme {
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f4f6;
+  --color-text: #111827;
+  --color-text-muted: #4b5563;
+  --color-link: #1d4ed8;
+  --color-border: #d1d5db;
+  --color-border-strong: #6b7280;
+  --color-accent: #1e40af;
+  --color-accent-text: #ffffff;
+  --color-danger: #b91c1c;
+  --color-danger-text: #ffffff;
+  --color-focus-ring: #1d4ed8;
+
+  /* Evidence labels: background, text and edge, each with its own pattern class below. */
+  --color-ai-bg: #fef3c7;
+  --color-ai-text: #78350f;
+  --color-ai-edge: #92400e;
+  --color-confirmed-bg: #dcfce7;
+  --color-confirmed-text: #14532d;
+  --color-confirmed-edge: #166534;
+  --color-observed-bg: #dbeafe;
+  --color-observed-text: #1e3a8a;
+  --color-observed-edge: #1d4ed8;
+  --color-unconfirmed-bg: #f3f4f6;
+  --color-unconfirmed-text: #374151;
+  --color-unconfirmed-edge: #4b5563;
+
+  --focus-ring-width: 3px;
+  --target-min: 24px;
+  --target-primary-tablet: 44px;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* One visible focus style for every interactive element (WCAG 2.4.7, 2.4.11, 2.4.13). */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+a,
+button,
+input,
+select,
+textarea,
+[role="tab"],
+[role="button"] {
+  min-height: var(--target-min);
+  min-width: var(--target-min);
+}
+
+@media (max-width: 1024px) {
+  .primary-action {
+    min-height: var(--target-primary-tablet);
+    min-width: var(--target-primary-tablet);
+  }
+}
+
+/* Evidence badges: a pattern per label, so colour is never the only cue (WCAG 1.4.1). */
+.evidence-ai {
+  background-color: var(--color-ai-bg);
+  color: var(--color-ai-text);
+  border: 2px dashed var(--color-ai-edge);
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 4px,
+    rgb(146 64 14 / 0.12) 4px 6px
+  );
+}
+.evidence-confirmed {
+  background-color: var(--color-confirmed-bg);
+  color: var(--color-confirmed-text);
+  border: 2px solid var(--color-confirmed-edge);
+}
+.evidence-observed {
+  background-color: var(--color-observed-bg);
+  color: var(--color-observed-text);
+  border: 2px dotted var(--color-observed-edge);
+}
+.evidence-unconfirmed {
+  background-color: var(--color-unconfirmed-bg);
+  color: var(--color-unconfirmed-text);
+  border: 1px solid var(--color-unconfirmed-edge);
+}
+
+/* Preformatted text wraps instead of forcing the page to scroll sideways at tablet width (feature 013, FR-019). */
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

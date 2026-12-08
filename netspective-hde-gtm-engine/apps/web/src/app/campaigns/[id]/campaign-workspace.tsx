@@ -1,4 +1,5 @@
 "use client";
+import { PageShell } from "../../../components/shell/PageShell.js";
 import { useEffect, useState } from "react";
 import { describeCatalogueError } from "../../../lib/catalogue-http.js";
 import {
@@ -52,8 +53,7 @@ export function CampaignWorkspace({
   if (!campaign) return <p>Loading…</p>;
   const canEdit = permissions.includes("campaigns.edit") && campaign.state === "draft";
   return (
-    <main>
-      <h1>{campaign.name}</h1>
+    <PageShell title={campaign.name} purpose="A campaign: its recipients, messages and approval.">
       <p>
         {STATE_TEXT[campaign.state]} ·{" "}
         {campaign.kind === "first_time" ? "First campaign for this offer and ICP" : "Repeat"} ·
@@ -87,7 +87,7 @@ export function CampaignWorkspace({
           </p>
         ) : null}
         {canEdit ? (
-          <button type="button" onClick={() => void act(() => api.submit(id))}>
+          <button type="button" onClick={() => void act(() => api.submit(id))} data-mutates="true">
             Submit for approval
           </button>
         ) : null}
@@ -117,6 +117,7 @@ export function CampaignWorkspace({
                 }),
               )
             }
+            data-mutates="true"
           >
             Add
           </button>
@@ -136,6 +137,6 @@ export function CampaignWorkspace({
       {permissions.includes("campaigns.send") ? (
         <SendPanel api={api} campaign={campaign} onChange={() => void refresh()} />
       ) : null}
-    </main>
+    </PageShell>
   );
 }

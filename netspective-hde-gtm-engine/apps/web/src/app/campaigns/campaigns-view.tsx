@@ -1,4 +1,5 @@
 "use client";
+import { PageShell } from "../../components/shell/PageShell.js";
 import { useEffect, useState } from "react";
 import { describeCatalogueError } from "../../lib/catalogue-http.js";
 import {
@@ -49,8 +50,7 @@ export function CampaignsView({
     }
   };
   return (
-    <main>
-      <h1>Campaigns</h1>
+    <PageShell title="Campaigns" purpose="Draft, approve and follow campaigns.">
       <p>
         <a href="/campaigns/approvals">Approval queue</a>
       </p>
@@ -99,6 +99,7 @@ export function CampaignsView({
             type="button"
             onClick={() => void create()}
             disabled={form.name.trim().length < 3 || !form.assetId}
+            data-mutates="true"
           >
             Create campaign
           </button>
@@ -135,6 +136,6 @@ export function CampaignsView({
           </li>
         ))}
       </ul>
-    </main>
+    </PageShell>
   );
 }

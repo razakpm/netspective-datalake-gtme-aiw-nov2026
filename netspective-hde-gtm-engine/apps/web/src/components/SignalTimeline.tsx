@@ -1,3 +1,4 @@
+import { EvidenceDrawer } from "./evidence/evidence-drawer.js";
 import {
   CONFIDENCE_DEFINITIONS,
   RELIABILITY_DEFINITIONS,
@@ -50,8 +51,13 @@ export function SignalRow({ signal }: { signal: SignalSummary }) {
           : ""}
       </p>
       <p>
-        Observed {signal.observedAt.slice(0, 10)} · Review: {signal.reviewStatus} · Evidence status:{" "}
-        {signal.evidenceStatus}
+        Observed {signal.observedAt.slice(0, 10)} · Review: {signal.reviewStatus} ·{" "}
+        <EvidenceDrawer
+          status={signal.evidenceStatus}
+          valueLabel={signal.observation}
+          refs={[{ kind: "signal", id: signal.id, role: "supporting" }]}
+          permissions={["signals.read"]}
+        />
       </p>
       <p title={RELIABILITY_DEFINITIONS[signal.reliability]}>
         Reliability: {signal.reliability} — {RELIABILITY_DEFINITIONS[signal.reliability]}

@@ -53,6 +53,7 @@ import {
 import { buildRepliesStack, type RepliesStack } from "./replies-stack.js";
 import { buildIntentStack, type IntentStack } from "./intent-stack.js";
 import { registerIntentRoutes } from "./modules/intent/index.js";
+import { registerContactRoutes } from "./modules/contacts/index.js";
 import { buildPipelineStack, type PipelineStack } from "./pipeline-stack.js";
 import { registerPipelineRoutes } from "./modules/opportunities/index.js";
 import { registerAnalyticsRoutes } from "./modules/analytics/index.js";
@@ -336,6 +337,7 @@ export async function buildHttpApp(config: AppConfig, logger: Logger, services: 
         reader: services.pipeline.reader,
         authz,
       });
+      registerContactRoutes(app, { db: services.db, authz });
       registerIntentRoutes(app, {
         db: services.db,
         actions: services.intent.actions,

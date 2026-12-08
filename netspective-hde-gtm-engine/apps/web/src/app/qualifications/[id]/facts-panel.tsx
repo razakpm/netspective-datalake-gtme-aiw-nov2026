@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { EvidenceBadge } from "../../../components/evidence/evidence-badge.js";
+import { qualificationFactLabel } from "../../../lib/evidence-status.js";
 import { PhiWarning } from "../../../components/phi-warning.js";
 import {
   DIMENSION_TEXT,
@@ -86,7 +88,7 @@ function EvidenceForm({
         attest that someone at the buyer organisation said this
       </label>
       {error ? <p role="alert">{error}</p> : null}
-      <button type="button" disabled={busy} onClick={submit}>
+      <button type="button" disabled={busy} onClick={submit} data-mutates="true">
         Add note
       </button>
     </details>
@@ -297,7 +299,8 @@ function FactCard({
   return (
     <article aria-label={label}>
       <h3>
-        {label} · {STATUS_TEXT[fact.status]}
+        {label} · {STATUS_TEXT[fact.status]}{" "}
+        <EvidenceBadge display={qualificationFactLabel(fact.status)} />
       </h3>
       {fact.needsReview ? (
         <p role="note">Needs review: some evidence was flagged or contradicted.</p>
@@ -415,12 +418,12 @@ function FactCard({
           ) : null}
           {error ? <p role="alert">{error}</p> : null}
           {canEdit ? (
-            <button type="button" disabled={busy} onClick={record}>
+            <button type="button" disabled={busy} onClick={record} data-mutates="true">
               Record
             </button>
           ) : null}
           {canConfirm ? (
-            <button type="button" disabled={busy} onClick={confirm}>
+            <button type="button" disabled={busy} onClick={confirm} data-mutates="true">
               Confirm
             </button>
           ) : null}
@@ -475,6 +478,7 @@ export function FactsPanel({
                   await onChanged();
                 })
               }
+              data-mutates="true"
             >
               Add statement
             </button>

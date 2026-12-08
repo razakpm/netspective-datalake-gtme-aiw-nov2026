@@ -120,6 +120,7 @@ export function BriefPanel({
                   await load();
                 })
               }
+              data-mutates="true"
             >
               Mark reviewed
             </button>

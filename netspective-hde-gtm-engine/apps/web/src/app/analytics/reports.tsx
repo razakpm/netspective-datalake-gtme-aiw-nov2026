@@ -1,4 +1,5 @@
 "use client";
+import { ExportCsvLink } from "../../components/data/export-csv-link.js";
 import { useEffect, useState } from "react";
 import { describeCatalogueError } from "../../lib/catalogue-http.js";
 import {
@@ -64,7 +65,12 @@ export function Reports({
             <strong>{r.name}</strong>
             {r.system ? "" : " (your copy)"}
             {r.question ? ` · ${r.question}` : ""}{" "}
-            <button type="button" onClick={() => void run(r)} aria-label={`Run ${r.name}`}>
+            <button
+              type="button"
+              onClick={() => void run(r)}
+              aria-label={`Run ${r.name}`}
+              data-mutates="true"
+            >
               Run
             </button>
           </li>
@@ -100,12 +106,13 @@ export function Reports({
               </tbody>
             </table>
           )}
-          <a href={reportCsvUrl(result.report.id, result.filters)}>Export as CSV</a>
+          <ExportCsvLink href={reportCsvUrl(result.report.id, result.filters)} label="report" />
           <label>
             Name for a copy
             <input value={copyName} maxLength={100} onChange={(e) => setCopyName(e.target.value)} />
           </label>
           <button
+            data-mutates="true"
             type="button"
             disabled={copyName === ""}
             onClick={() =>

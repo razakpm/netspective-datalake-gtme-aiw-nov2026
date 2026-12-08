@@ -1,4 +1,5 @@
 "use client";
+import { HypothesisLabel } from "../../../components/evidence/hypothesis-label.js";
 import { CONDITION_TEXT, WHY_TEXT, type Qualification } from "../../../lib/qualification-api.js";
 
 // The condition checklist (feature 008, spec FR-013): each condition met or unmet with the plain reason and
@@ -27,8 +28,10 @@ export function ConditionsPanel({ qualification }: { qualification: Qualificatio
         ))}
       </ul>
       <p>
-        Rule version {e.ruleVersionNo} (a hypothesis, changed only by a proposal that someone else
-        approves). The rules decide; a draft or an opinion cannot change this result.
+        Rule version {e.ruleVersionNo}{" "}
+        <HypothesisLabel status="hypothesis" source="Qualification rule set" /> (changed only by a
+        proposal that someone else approves). The rules decide; a draft or an opinion cannot change
+        this result.
       </p>
     </section>
   );

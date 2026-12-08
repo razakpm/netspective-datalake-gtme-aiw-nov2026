@@ -1,4 +1,5 @@
 "use client";
+import { PageShell } from "../../../components/shell/PageShell.js";
 import { useCallback, useEffect, useState } from "react";
 import { describeCatalogueError } from "../../../lib/catalogue-http.js";
 import {
@@ -48,8 +49,7 @@ export function WebhookSources({
     }
   };
   return (
-    <main>
-      <h1>Webhooks</h1>
+    <PageShell title="Webhooks" purpose="Inbound sources and their delivery state.">
       {error ? <p role="alert">{error}</p> : null}
       {sources === null && !error ? <p>Loading…</p> : null}
       <section aria-label="Sources">
@@ -69,6 +69,7 @@ export function WebhookSources({
                   <button
                     type="button"
                     onClick={() => void act(() => api.updateSource(s.key, { enabled: !s.enabled }))}
+                    data-mutates="true"
                   >
                     {s.enabled ? `Disable ${s.key}` : `Enable ${s.key}`}
                   </button>
@@ -93,6 +94,7 @@ export function WebhookSources({
                             }),
                           )
                         }
+                        data-mutates="true"
                       >
                         Save topics for {s.key}
                       </button>
@@ -116,6 +118,7 @@ export function WebhookSources({
                   <button
                     type="button"
                     onClick={() => void act(() => api.decideSubscription(s.id, "confirm"))}
+                    data-mutates="true"
                   >
                     Confirm
                   </button>
@@ -145,6 +148,6 @@ export function WebhookSources({
           ))}
         </ul>
       </section>
-    </main>
+    </PageShell>
   );
 }

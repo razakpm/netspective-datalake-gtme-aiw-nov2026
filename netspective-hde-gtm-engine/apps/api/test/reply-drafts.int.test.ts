@@ -59,6 +59,17 @@ const outbox = (x: EngagementHarness, type: string) =>
   ).map((e) => JSON.parse(e.payload));
 
 describe("reply drafts", () => {
+  it("013: the awaiting_approval filter lists replies whose draft has not been approved", async () => {
+    const x = await buildEngagementHarness();
+    const id = await classified(x);
+    expect(
+      x.replies.replies.list(x.h.actor("operator"), { filter: "awaiting_approval" }),
+    ).toHaveLength(0);
+    await x.replies.drafts.create(x.h.actor("operator"), id, { statements: HAND });
+    const rows = x.replies.replies.list(x.h.actor("operator"), { filter: "awaiting_approval" });
+    expect(rows.map((r: { id: string }) => r.id)).toEqual([id]);
+  });
+
   it("V28: drafts are offered only for matched, readable replies in four categories", async () => {
     const x = await buildEngagementHarness();
     for (const category of [

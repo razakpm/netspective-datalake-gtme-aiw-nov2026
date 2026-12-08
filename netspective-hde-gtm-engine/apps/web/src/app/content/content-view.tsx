@@ -1,4 +1,5 @@
 "use client";
+import { PageShell } from "../../components/shell/PageShell.js";
 import { useEffect, useState } from "react";
 import { describeCatalogueError } from "../../lib/catalogue-http.js";
 import {
@@ -109,6 +110,7 @@ function CreateForm({ api, onCreated }: { api: ContentApi; onCreated: (o: Opport
         type="button"
         onClick={() => void submit()}
         disabled={point.trim().length < 10 || !refs.trim()}
+        data-mutates="true"
       >
         Create opportunity
       </button>
@@ -144,8 +146,7 @@ export function ContentView({
     };
   }, [api, status, offerId, reload]);
   return (
-    <main>
-      <h1>Content</h1>
+    <PageShell title="Content" purpose="Content assets and the approvals they need.">
       {permissions.includes("content.edit") ? (
         <CreateForm api={api} onCreated={() => setReload((n) => n + 1)} />
       ) : null}
@@ -182,6 +183,6 @@ export function ContentView({
           </li>
         ))}
       </ul>
-    </main>
+    </PageShell>
   );
 }

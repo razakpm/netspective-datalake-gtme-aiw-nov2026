@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation.js";
+import { redirectToSignIn } from "../../../lib/sign-in-redirect.js";
 import { serverIdToken } from "../../../auth/token.js";
 import { fetchCurrentUser } from "../../../lib/server-api.js";
 import { AssetEditor } from "./asset-editor.js";
@@ -7,15 +7,15 @@ import { AssetEditor } from "./asset-editor.js";
 // permission regardless.
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const idToken = await serverIdToken();
-  if (!idToken) redirect("/api/auth/signin");
+  if (!idToken) return redirectToSignIn();
   const me = await fetchCurrentUser(idToken);
-  if (me === "unauthenticated") redirect("/api/auth/signin");
+  if (me === "unauthenticated") return redirectToSignIn();
   if (me === "forbidden" || !me.permissions.includes("content.read")) {
     return (
-      <main>
+      <div>
         <h1>Forbidden</h1>
         <p>You do not have permission to view this page.</p>
-      </main>
+      </div>
     );
   }
   const { id } = await params;

@@ -27,8 +27,8 @@ describe("one experiment", () => {
     render(<ExperimentView id={ID} permissions={READER} api={fakePipelineApi()} />);
     const design = await screen.findByRole("region", { name: "Design" });
     expect(within(design).getByText(/Prepare the cohort and the script: days 1 to 3/)).toBeTruthy();
-    expect(within(design).getByText(/Contacts: 15 to 20 \(hypothesis\)/)).toBeTruthy();
-    expect(within(design).getByText(/Sessions: 5 to 6 \(hypothesis\)/)).toBeTruthy();
+    expect(within(design).getByText(/Contacts: 15 to 20/)).toBeTruthy();
+    expect(within(design).getByText(/Sessions: 5 to 6/)).toBeTruthy();
     expect(
       within(design).getByText(/Interview script: Buyer Review question set — input required/),
     ).toBeTruthy();

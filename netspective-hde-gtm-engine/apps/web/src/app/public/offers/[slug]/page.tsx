@@ -17,18 +17,18 @@ export default async function PublicOfferPage({ params }: { params: Promise<{ sl
   ).catch(() => null);
   if (!response || response.status === 404) {
     return (
-      <main>
+      <div>
         <h1>Page not found</h1>
         <p>We could not find that page.</p>
-      </main>
+      </div>
     );
   }
   if (!response.ok) {
     return (
-      <main>
+      <div>
         <h1>This form is not available yet</h1>
         <p>This form is not available yet. Please try again later.</p>
-      </main>
+      </div>
     );
   }
   return <PublicForm form={(await response.json()) as FormDefinition} />;

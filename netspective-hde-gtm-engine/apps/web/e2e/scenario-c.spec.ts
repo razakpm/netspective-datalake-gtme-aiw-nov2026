@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { signInAs } from "./support/session.js";
 
 // Scenario C in a browser (feature 006, task T071): a visitor downloads the CCDA-to-FHIR Mapping Decision
 // Register from the hosted page, and the follow-up recommendation is then waiting for a person. Nothing is
@@ -17,6 +18,7 @@ const operatorToken = () =>
   readFileSync(join(import.meta.dirname, ".runtime", "operator-token.txt"), "utf8").trim();
 
 test("a visitor downloads the register and a follow-up waits for a person", async ({
+  context,
   page,
   request,
 }) => {
@@ -61,14 +63,42 @@ test("a visitor downloads the register and a follow-up waits for a person", asyn
   const queue = await (
     await request.get(`${API}/offer-recommendations?state=pending`, { headers })
   ).json();
-  expect(queue.items).toHaveLength(1);
-  expect(queue.items[0]).toMatchObject({
+  // Other synthetic organisations may have recommendations waiting too; this download's is the one tied to it.
+  const waiting = queue.items.filter((q: { trigger: string }) => q.trigger === "offer5_download");
+  expect(waiting).toHaveLength(1);
+  expect(waiting[0]).toMatchObject({
     trigger: "offer5_download",
     outcome: "offer",
     outreach: "allowed",
     offerKey: "sender-onboarding-friction-map",
     reviewState: "pending",
   });
+
+  // The same operator steps through the screens (feature 013, T060): the inbox, the first-party label, the
+  // routing explanation and the home dashboard counting the follow-up as waiting. Nothing was sent.
+  await signInAs(context, "operator");
+  await page.goto("/requests");
+  const inbox = page.getByRole("region", { name: "Request inbox" });
+  await expect(inbox).toContainText("Northvale");
+  await inbox
+    .getByRole("button", { name: /Northvale/ })
+    .first()
+    .click();
+  const detail = page.getByRole("article", { name: "Request detail" });
+  await expect(detail).toContainText("first-party engagement, not buying intent");
+  await page.goto("/accounts/acc-northvale/workspace");
+  await expect(page.getByText(/Recommended: Offer 1, by rule/).first()).toBeVisible();
+  await page.goto("/");
+  const nba = page.getByRole("region", { name: "Next best actions", exact: true });
+  await expect(nba.getByRole("status", { name: "Loading" })).toHaveCount(0, { timeout: 15_000 });
+  await expect(nba).toBeVisible();
+  // Nothing was approved or sent for this download: its follow-up is still waiting for a person.
+  const after = await (
+    await request.get(`${API}/offer-recommendations?state=pending`, { headers })
+  ).json();
+  expect(
+    after.items.filter((q: { trigger: string }) => q.trigger === "offer5_download"),
+  ).toHaveLength(1);
 });
 
 test("a form sent straight away is refused with a plain message and creates nothing", async ({

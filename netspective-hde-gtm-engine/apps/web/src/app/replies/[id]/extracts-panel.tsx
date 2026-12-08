@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { EvidenceBadge } from "../../../components/evidence/evidence-badge.js";
+import { replyExtractLabel } from "../../../lib/evidence-status.js";
 import { PhiWarning } from "../../../components/phi-warning.js";
 import { describeCatalogueError } from "../../../lib/catalogue-http.js";
 import { EXTRACT_TEXT, type Extract, type RepliesApi } from "../../../lib/replies-api.js";
@@ -44,7 +46,10 @@ export function ExtractsPanel({
       <ul>
         {extracts.map((e) => (
           <li key={e.id}>
-            <strong>{EXTRACT_TEXT[e.kind] ?? e.kind}:</strong> {e.confirmedText ?? e.text}
+            <strong>{EXTRACT_TEXT[e.kind] ?? e.kind}:</strong> {e.confirmedText ?? e.text}{" "}
+            {e.status === "rejected" ? null : (
+              <EvidenceBadge display={replyExtractLabel(e.status)} />
+            )}
             <blockquote>“{e.quote}”</blockquote>
             {e.status === "confirmed" ? <p>Confirmed as buyer evidence.</p> : null}
             {e.status === "rejected" ? <p>Rejected.</p> : null}
@@ -58,7 +63,7 @@ export function ExtractsPanel({
                   />
                 </label>
                 <PhiWarning value={edits[e.id] ?? ""} />
-                <button type="button" onClick={() => void decide(e, "confirm")}>
+                <button type="button" onClick={() => void decide(e, "confirm")} data-mutates="true">
                   Confirm
                 </button>
                 <label>
@@ -69,7 +74,7 @@ export function ExtractsPanel({
                   />
                 </label>
                 <PhiWarning value={reasons[e.id] ?? ""} />
-                <button type="button" onClick={() => void decide(e, "reject")}>
+                <button type="button" onClick={() => void decide(e, "reject")} data-mutates="true">
                   Reject
                 </button>
               </div>

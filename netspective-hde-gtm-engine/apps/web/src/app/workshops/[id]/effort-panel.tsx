@@ -71,7 +71,7 @@ export function EffortPanel({
           {field("Preparation hours", prep, setPrep, { min: 0, max: 80, step: 0.25 })}
           {field("Session hours", session, setSession, { min: 0, max: 24, step: 0.25 })}
           {field("People", people, setPeople, { min: 1, max: 20, step: 1 })}
-          <button type="submit" disabled={busy}>
+          <button type="submit" disabled={busy} data-mutates="true">
             Record effort
           </button>
         </form>

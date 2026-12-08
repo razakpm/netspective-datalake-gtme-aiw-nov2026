@@ -1,4 +1,6 @@
 "use client";
+import { PageShell } from "../../components/shell/PageShell.js";
+import { HypothesisLabel, type TargetStatus } from "../../components/evidence/hypothesis-label.js";
 import { useCallback, useEffect, useState } from "react";
 import { describeCatalogueError } from "../../lib/catalogue-http.js";
 import {
@@ -27,6 +29,9 @@ const WHY: Record<string, string> = {
   not_met: "a criterion is not met",
   incomplete: "records needed to count a criterion are missing",
 };
+
+const targetStatus = (s: string): TargetStatus =>
+  s === "measured" || s === "replaced" ? s : "hypothesis";
 
 export function ExperimentView({
   id,
@@ -62,7 +67,7 @@ export function ExperimentView({
       .then((d) => (setDetail(d), setError(null)))
       .catch((e: unknown) => setError(describeCatalogueError(e)));
 
-  if (!detail) return <main>{error ? <p role="alert">{error}</p> : <p>Loading…</p>}</main>;
+  if (!detail) return <div>{error ? <p role="alert">{error}</p> : <p>Loading…</p>}</div>;
   const criteria = detail.evaluation.criteria;
   const blocked = criteria.find((c) => c.state !== "met");
   const decidable = detail.state === "running" || detail.state === "awaiting_decision";
@@ -77,8 +82,10 @@ export function ExperimentView({
       }),
     );
   return (
-    <main>
-      <h1>{detail.name}</h1>
+    <PageShell
+      title={detail.name}
+      purpose="One validation experiment: its design, evidence and decision."
+    >
       <p>
         {detail.state.replace(/_/g, " ")}
         {detail.startedOn ? ` · ${detail.startedOn} to ${detail.endsOn ?? "?"}` : " · not started"}
@@ -95,12 +102,18 @@ export function ExperimentView({
             </li>
           ))}
           <li>
-            Contacts: {detail.design.contactTarget.min} to {detail.design.contactTarget.max} (
-            {detail.design.contactTarget.status})
+            Contacts: {detail.design.contactTarget.min} to {detail.design.contactTarget.max}{" "}
+            <HypothesisLabel
+              status={targetStatus(detail.design.contactTarget.status)}
+              source="Experiment design"
+            />
           </li>
           <li>
-            Sessions: {detail.design.sessionTarget.min} to {detail.design.sessionTarget.max} (
-            {detail.design.sessionTarget.status})
+            Sessions: {detail.design.sessionTarget.min} to {detail.design.sessionTarget.max}{" "}
+            <HypothesisLabel
+              status={targetStatus(detail.design.sessionTarget.status)}
+              source="Experiment design"
+            />
           </li>
           <li>Interview script: {detail.design.interviewScript.text}</li>
         </ul>
@@ -262,11 +275,12 @@ export function ExperimentView({
               (decision === "pass" && !canPass)
             }
             onClick={submit}
+            data-mutates="true"
           >
             Record decision
           </button>
         </section>
       ) : null}
-    </main>
+    </PageShell>
   );
 }

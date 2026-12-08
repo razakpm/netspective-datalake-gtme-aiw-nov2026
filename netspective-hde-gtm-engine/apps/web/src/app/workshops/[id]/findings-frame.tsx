@@ -231,7 +231,12 @@ export function FindingsFrame<F>({
                 </label>
               ) : null}
               <PhiWarning value={`${waiver} ${correction}`} />
-              <button type="button" disabled={busy || dirty} onClick={() => void finalise()}>
+              <button
+                type="button"
+                disabled={busy || dirty}
+                onClick={() => void finalise()}
+                data-mutates="true"
+              >
                 Finalise
               </button>
             </>

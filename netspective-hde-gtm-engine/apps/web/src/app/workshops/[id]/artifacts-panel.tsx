@@ -178,7 +178,7 @@ export function ArtifactsPanel({
             />
           </label>
           <PhiWarning value={`${title} ${reference} ${suppliedBy} ${file?.text ?? ""}`} />
-          <button type="submit" disabled={busy || (!reference && !file)}>
+          <button type="submit" disabled={busy || (!reference && !file)} data-mutates="true">
             Record artifact
           </button>
         </form>

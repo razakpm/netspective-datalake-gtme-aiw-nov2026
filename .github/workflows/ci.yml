@@ -108,6 +108,28 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
 
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: netspective-hde-gtm-engine/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: netspective-hde-gtm-engine/.nvmrc
+          cache: pnpm
+          cache-dependency-path: netspective-hde-gtm-engine/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @gtm/web exec playwright install --with-deps chromium
+      # Scenarios A to C, RBAC, session, accessibility, keyboard, PHI, CSV and tablet (desktop and tablet projects).
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-test-results
+          path: netspective-hde-gtm-engine/apps/web/test-results
+
   dependency-audit:
     runs-on: ubuntu-latest
     steps:

@@ -96,6 +96,7 @@ export function DraftPanel({
               type="button"
               disabled={busy}
               onClick={() => void act(() => api.approveDraft(draft.id, draft.currentVersionNo))}
+              data-mutates="true"
             >
               Approve this version
             </button>
@@ -105,6 +106,7 @@ export function DraftPanel({
               type="button"
               disabled={busy}
               onClick={() => void act(() => api.sendDraft(draft.id))}
+              data-mutates="true"
             >
               Send
             </button>
@@ -126,6 +128,7 @@ export function DraftPanel({
             type="button"
             disabled={busy}
             onClick={() => void act(() => api.createDraft(reply.id))}
+            data-mutates="true"
           >
             Ask the assistant for a draft
           </button>
@@ -138,6 +141,7 @@ export function DraftPanel({
             type="button"
             disabled={busy || statements().length === 0}
             onClick={() => void act(() => api.createDraft(reply.id, statements()))}
+            data-mutates="true"
           >
             Save draft
           </button>

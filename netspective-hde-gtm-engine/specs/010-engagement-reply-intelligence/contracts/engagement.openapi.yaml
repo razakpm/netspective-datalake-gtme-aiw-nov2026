@@ -100,8 +100,8 @@ paths:
   /replies:
     get:
       operationId: listReplies
-      summary: "The reply inbox, newest first. Filter by unread, category, held, unmatched or an opt-out waiting for confirmation."
-      parameters: [ { in: query, name: filter, schema: { type: string, enum: [all, unread, held, unmatched, optout_review] } }, { in: query, name: category, schema: { type: string } } ]
+      summary: "The reply inbox, newest first. Filter by unread, category, held, unmatched or an opt-out waiting for confirmation, or a reply whose draft awaits approval."
+      parameters: [ { in: query, name: filter, schema: { type: string, enum: [all, unread, held, unmatched, optout_review, awaiting_approval] } }, { in: query, name: category, schema: { type: string } } ]
       responses:
         '200': { description: "Replies.", content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/ReplySummary' } } } } } } }
         '403': { $ref: '#/components/responses/Problem' }

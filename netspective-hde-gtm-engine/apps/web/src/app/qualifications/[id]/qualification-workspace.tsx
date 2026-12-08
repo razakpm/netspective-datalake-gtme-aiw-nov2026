@@ -43,20 +43,20 @@ export function QualificationWorkspace({
 
   if (error) {
     return (
-      <main>
+      <div>
         <p role="alert">{error}</p>
-      </main>
+      </div>
     );
   }
   if (!qualification) {
     return (
-      <main>
+      <div>
         <p>Loading…</p>
-      </main>
+      </div>
     );
   }
   return (
-    <main>
+    <div>
       <h1>
         {qualification.accountName ?? qualification.accountId} ·{" "}
         {OFFER_NAME[qualification.offerId] ?? qualification.offerId}
@@ -97,6 +97,6 @@ export function QualificationWorkspace({
         onChanged={load}
       />
       <ScopePanel qualification={qualification} api={api} permissions={permissions} />
-    </main>
+    </div>
   );
 }

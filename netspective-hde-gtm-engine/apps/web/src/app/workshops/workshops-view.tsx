@@ -1,4 +1,7 @@
 "use client";
+import { PageShell } from "../../components/shell/PageShell.js";
+import { TILE_FILTERS } from "../../lib/dashboard-queries.js";
+import { PresetButton } from "../../components/shell/PresetButton.js";
 import { useEffect, useState } from "react";
 import { describeCatalogueError } from "../../lib/catalogue-http.js";
 import {
@@ -73,8 +76,8 @@ export function WorkshopsView({ api = browserWorkshopsApi }: { api?: WorkshopsAp
   }, [api, state, offerId]);
 
   return (
-    <main>
-      <h1>Workshops</h1>
+    <PageShell title="Workshops" purpose="Workshops by state, with effort and capacity.">
+      <PresetButton onApply={() => setState(TILE_FILTERS.workshopsState)} />
       {error ? <p role="alert">{error}</p> : null}
       <label>
         State
@@ -109,6 +112,6 @@ export function WorkshopsView({ api = browserWorkshopsApi }: { api?: WorkshopsAp
         ))}
       </ul>
       <EffortSummary api={api} />
-    </main>
+    </PageShell>
   );
 }

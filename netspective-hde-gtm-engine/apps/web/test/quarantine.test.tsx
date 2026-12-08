@@ -4,7 +4,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { QuarantineReview } from "../src/app/admin/quarantine/quarantine-review.js";
 import { looksLikePhi, PhiWarning } from "../src/components/phi-warning.js";
-import { visibleNavItems } from "../src/components/nav.js";
+import { visibleNavItems } from "../src/components/shell/nav.js";
 import type { QuarantineApi, QuarantineItemView } from "../src/lib/quarantine-api.js";
 
 afterEach(cleanup);

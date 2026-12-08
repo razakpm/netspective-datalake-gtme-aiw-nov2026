@@ -75,6 +75,7 @@ export function AssistantPanel({
             await load();
           })
         }
+        data-mutates="true"
       >
         Ask for a draft
       </button>
@@ -129,6 +130,7 @@ export function AssistantPanel({
                     await onAccepted();
                   })
                 }
+                data-mutates="true"
               >
                 Accept chosen values as hypotheses
               </button>
@@ -141,6 +143,7 @@ export function AssistantPanel({
                     await load();
                   })
                 }
+                data-mutates="true"
               >
                 Dismiss draft
               </button>

@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuditViewer } from "../src/app/admin/audit/audit-viewer.js";
-import { visibleNavItems } from "../src/components/nav.js";
+import { visibleNavItems } from "../src/components/shell/nav.js";
 import type { AuditApi, AuditEventView } from "../src/lib/audit-api.js";
 
 afterEach(cleanup);
