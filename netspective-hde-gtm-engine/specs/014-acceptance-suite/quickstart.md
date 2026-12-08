@@ -42,10 +42,11 @@ See [contracts/acceptance-suite.md](contracts/acceptance-suite.md) for the file 
 
 ## Confirming the required check (V16)
 
-The `acceptance` job is defined in `.github/workflows/ci.yml`. Marking it required is a repository setting a file cannot hold: a maintainer adds `acceptance` under Settings, Branches, the `main` rule, "Require status checks to pass". To confirm it is required:
+The `acceptance` job is defined in `.github/workflows/ci.yml`. Marking it required is a repository setting a file cannot hold. This repository uses a ruleset ("Require status checks to pass", Settings, Rules, Rulesets) on the default branch, not classic branch protection, so the classic `branches/main/protection` endpoint answers 404. To confirm it is required:
 
 ```bash
-gh api repos/{owner}/{repo}/branches/main/protection/required_status_checks --jq '.contexts, (.checks[].context)'
+gh api repos/{owner}/{repo}/rules/branches/main \
+  --jq '.[] | select(.type=="required_status_checks") | [.parameters.required_status_checks[].context]'
 ```
 
 The output must list `acceptance`. A pull request that breaks an acceptance step then shows the job red and merge blocked.
