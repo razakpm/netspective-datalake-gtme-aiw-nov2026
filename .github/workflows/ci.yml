@@ -130,6 +130,57 @@ jobs:
           name: e2e-test-results
           path: netspective-hde-gtm-engine/apps/web/test-results
 
+  # Cross-feature acceptance suite (feature 014): Scenarios A-G and the guardrail matrices and corpora.
+  # Register this job's name, "acceptance", as a required status check on main (see specs/014-acceptance-suite/quickstart.md).
+  acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The scope guard diffs against origin/main, so the full history is needed.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: netspective-hde-gtm-engine/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: netspective-hde-gtm-engine/.nvmrc
+          cache: pnpm
+          cache-dependency-path: netspective-hde-gtm-engine/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Run the acceptance suite
+        id: run
+        run: |
+          start=$(date +%s)
+          status=0
+          CI=true pnpm test:acceptance || status=$?
+          elapsed=$(( $(date +%s) - start ))
+          echo "elapsed=$elapsed" >> "$GITHUB_OUTPUT"
+          exit $status
+      - name: Report run time
+        if: always()
+        run: |
+          elapsed="${{ steps.run.outputs.elapsed }}"
+          if [ -n "$elapsed" ]; then
+            echo "Acceptance suite run time: ${elapsed}s" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$elapsed" -gt 900 ]; then
+              echo "::warning::Acceptance suite took ${elapsed}s, over the 15 minute budget"
+              echo "WARNING: over the 15 minute budget" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+      - name: Render the failure report
+        if: failure()
+        run: pnpm acceptance:report
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: acceptance-results
+          if-no-files-found: ignore
+          path: |
+            netspective-hde-gtm-engine/acceptance-results.json
+            netspective-hde-gtm-engine/acceptance-report.txt
+            netspective-hde-gtm-engine/apps/web/test-results
+
   dependency-audit:
     runs-on: ubuntu-latest
     steps:

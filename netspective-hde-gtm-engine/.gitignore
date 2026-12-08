@@ -37,3 +37,6 @@ apps/web/playwright-report/
 
 # Playwright runtime artefacts (feature 013)
 apps/web/e2e/.runtime/
+acceptance-results.json
+acceptance-report.txt
+tests/acceptance/scenarios/zz-mutated-*.ts

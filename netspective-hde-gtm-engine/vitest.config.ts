@@ -35,6 +35,19 @@ export default defineConfig({
           exclude: common.exclude,
         },
       },
+      {
+        // Cross-feature acceptance suite (feature 014). tests/ is outside the unit project's roots, so
+        // these files are never picked up by the unit, integration or contracts projects.
+        test: {
+          name: "acceptance",
+          include: ["tests/acceptance/**/*.acc.test.ts"],
+          exclude: common.exclude,
+          setupFiles: ["tests/acceptance/support/setup.ts"],
+          sequence: { shuffle: true },
+          testTimeout: 60_000,
+          hookTimeout: 120_000,
+        },
+      },
     ],
     coverage: {
       provider: "v8",
