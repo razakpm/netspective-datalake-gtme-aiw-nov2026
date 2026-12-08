@@ -30,7 +30,7 @@ pnpm acceptance:repeat        # V12: three runs plus a reseeded run, compared te
 | V11 | A broken sample fails | add a bad sample to a copy of a corpus | The run fails and names the sample and owner |
 | V12 | Repeatable | run three times; run shuffled | Identical results |
 | V13 | No real call | the setup guard | A stray `fetch` fails the test by name |
-| V14 | Scope | `scope.acc.test.ts` | Only tests, fixtures, tools, docs, CI and config changed |
+| V14 | Scope | `scope.acc.test.ts` | Only tests, fixtures, tools, docs, CI and config changed (the diff runs in CI on `014-*` branches only, so other features' pull requests are not blocked) |
 | V15 | Coverage report | `coverage.acc.test.ts` | Lists covered and unchecked rules; no expired known failure |
 | V16 | CI | open a pull request | The `acceptance` check runs, is required, and uploads artifacts on failure |
 
