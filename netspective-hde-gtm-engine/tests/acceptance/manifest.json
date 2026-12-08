@@ -1,0 +1,186 @@
+{
+  "entries": [
+    {
+      "id": "phi.guard",
+      "owner": {
+        "feature": "001",
+        "requirement": "FR-021"
+      },
+      "kind": "corpus",
+      "checks": ["guardrails/phi-corpus", "scenarios/d-phi-boundary"],
+      "principles": ["IV"]
+    },
+    {
+      "id": "claims.linter",
+      "owner": {
+        "feature": "005",
+        "requirement": "FR-018"
+      },
+      "kind": "corpus",
+      "checks": ["guardrails/claims-corpus", "scenarios/e-claims-governance"],
+      "principles": ["V"]
+    },
+    {
+      "id": "injection.scanner",
+      "owner": {
+        "feature": "003",
+        "requirement": "FR-011"
+      },
+      "kind": "corpus",
+      "checks": ["guardrails/injection-corpus"],
+      "principles": ["X", "XI"]
+    },
+    {
+      "id": "suppression",
+      "owner": {
+        "feature": "002",
+        "requirement": "FR-044"
+      },
+      "kind": "matrix",
+      "checks": ["matrices/suppression", "scenarios/f-suppression"],
+      "principles": ["VIII", "IX", "XIV"]
+    },
+    {
+      "id": "sql.rule",
+      "owner": {
+        "feature": "008",
+        "requirement": "FR-012"
+      },
+      "kind": "matrix",
+      "checks": [
+        "matrices/sql-rule-offer1",
+        "matrices/sql-rule-offer6",
+        "matrices/sql-rule-never",
+        "scenarios/a-icp1-offer1",
+        "matrices/override"
+      ],
+      "principles": ["VI", "IX"]
+    },
+    {
+      "id": "routing",
+      "owner": {
+        "feature": "006",
+        "requirement": "FR-004"
+      },
+      "kind": "matrix",
+      "checks": ["matrices/routing", "scenarios/c-offer5-lead-magnet"],
+      "principles": ["VI", "VII", "IX", "XII"]
+    },
+    {
+      "id": "capacity",
+      "owner": {
+        "feature": "005",
+        "requirement": "FR-017"
+      },
+      "kind": "matrix",
+      "checks": [
+        "matrices/capacity-state",
+        "matrices/capacity-period",
+        "matrices/capacity-limit-history",
+        "scenarios/g-capacity"
+      ],
+      "principles": ["IX", "XII", "XIII"]
+    },
+    {
+      "id": "approval.gate",
+      "owner": {
+        "feature": "009",
+        "requirement": "FR-021"
+      },
+      "kind": "scenario",
+      "checks": ["scenarios/a-icp1-offer1", "scenarios/e-claims-governance"],
+      "principles": ["VIII"]
+    },
+    {
+      "id": "evidence.trace",
+      "owner": {
+        "feature": "003",
+        "requirement": "FR-007"
+      },
+      "kind": "scenario",
+      "checks": ["scenarios/cross-feature", "scenarios/a-icp1-offer1"],
+      "principles": ["I", "III", "XII"],
+      "note": "Principle I and III: a recommendation traces to evidence and provenance."
+    },
+    {
+      "id": "buyer.confirmed",
+      "owner": {
+        "feature": "003",
+        "requirement": "FR-009"
+      },
+      "kind": "scenario",
+      "checks": ["scenarios/b-icp2-offer6", "scenarios/a-icp1-offer1"],
+      "principles": ["II", "XVIII"],
+      "note": "Principle II: validated needs buyer-confirmed evidence; unknown stays unknown."
+    },
+    {
+      "id": "rule.override",
+      "owner": {
+        "feature": "011",
+        "requirement": "FR-009"
+      },
+      "kind": "test",
+      "checks": ["matrices/override"],
+      "principles": ["IX", "X"],
+      "note": "Principle IX: a model suggestion never overrides a deterministic rule."
+    },
+    {
+      "id": "first.party.engagement",
+      "owner": {
+        "feature": "010",
+        "requirement": "FR-011"
+      },
+      "kind": "scenario",
+      "checks": ["scenarios/c-offer5-lead-magnet"],
+      "principles": ["VII"]
+    },
+    {
+      "id": "test.isolation",
+      "owner": {
+        "feature": "014",
+        "requirement": "FR-017"
+      },
+      "kind": "test",
+      "checks": [
+        "support/setup",
+        "support/stack",
+        "guardrails/negative-control",
+        "guardrails/mutation-control"
+      ],
+      "principles": ["XV", "XVII"],
+      "note": "Principle XV and XVII: fakes only, no network, a broken sample fails the run."
+    },
+    {
+      "id": "synthetic.data",
+      "owner": {
+        "feature": "014",
+        "requirement": "FR-016"
+      },
+      "kind": "test",
+      "checks": ["synthetic"],
+      "principles": ["XIV"]
+    },
+    {
+      "id": "module.boundaries",
+      "owner": {
+        "feature": "001",
+        "requirement": "FR-046"
+      },
+      "kind": "none",
+      "checks": [],
+      "principles": ["XVI"],
+      "note": "Principle XVI: enforced by lint rules, outside this suite."
+    },
+    {
+      "id": "dependency.audit",
+      "owner": {
+        "feature": "001",
+        "requirement": "FR-046"
+      },
+      "kind": "none",
+      "checks": [],
+      "principles": ["XV"],
+      "note": "Security baseline: enforced by the dependency-audit and secret-scan CI jobs."
+    }
+  ]
+}
