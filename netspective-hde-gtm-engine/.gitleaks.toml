@@ -4,10 +4,31 @@ title = "GTM Engine gitleaks configuration"
 useDefault = true
 
 # Synthetic canary secrets and PHI-like strings that tests plant on purpose (spec FR-035).
-# Keep this list as small as possible and reviewed.
-[allowlist]
+# Keep these lists as small as possible and reviewed.
+[[allowlists]]
 description = "Synthetic test canaries"
 paths = [
   '''tests/fixtures/''',
   '''packages/domain/test-support/canaries\.ts''',
 ]
+
+# The generic rule fires on any `key: "..."` or `key = '...'`. Ours are readable identifiers, never
+# credentials: KPI, target and experiment keys (`offer1.held_to_scoping`, `offer-1-validation`) and the
+# spec folder names given to contract tests (`005-capabilities-offers-claims`). Only lowercase words
+# joined by `.`, `-` or `_` are allowed, with a letter beyond a-f in the first word (so a hex token or a
+# UUID is still reported), or a three-digit spec number followed by words.
+[[allowlists]]
+description = "Identifier slugs mistaken for generic API keys"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = [
+  '''^[a-z]*[g-z][a-z0-9]*(?:[._-][a-z0-9]+)+$''',
+  '''^[0-9]{3}-[a-z]+(?:-[a-z]+)+$''',
+]
+
+# The configuration tests use an obviously fake access key id that ends in NOTREAL.
+[[allowlists]]
+description = "Synthetic AWS access key id in configuration tests"
+targetRules = ["aws-access-token"]
+regexTarget = "secret"
+regexes = ['''^AKIA[A-Z0-9]*NOTREAL$''']
