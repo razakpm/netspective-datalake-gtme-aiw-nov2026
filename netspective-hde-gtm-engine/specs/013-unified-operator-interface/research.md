@@ -134,7 +134,7 @@ A reference that does not resolve, or whose record was purged, shows "no longer 
 
 | Tile | Right to read | Existing read | Destination |
 |---|---|---|---|
-| Next best actions | `intent.read` | `GET /next-best-actions?state=open&sort=urgency` | `/next-best-actions` |
+| Next best actions | `intent.read` | `GET /next-best-actions?state=open&sort=score` | `/next-best-actions` |
 | Campaign approvals | `campaigns.read` | `GET /campaigns?state=awaiting_approval` | `/campaigns/approvals` |
 | Claim approvals | `claims.read` | `GET /claims?status=in_review` | `/claims` |
 | Reply approvals | `replies.read` | `GET /replies` (drafts awaiting approval) | `/replies` |

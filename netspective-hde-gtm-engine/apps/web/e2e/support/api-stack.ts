@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { startDevIdp } from "./dev-idp.js";
 import { buildIdentityFixture } from "../../../api/test-support/identity-fixture.js";
 import { seedCampaign } from "../../../api/test-support/content-http-flow.js";
 import { IcpService } from "../../../api/src/modules/icp/index.js";
@@ -13,7 +14,11 @@ import { intentSeed } from "../../../api/test-support/intent-http-flow.js";
 
 const PORT = Number(process.env["E2E_API_PORT"] ?? 3999);
 
-const fx = await buildIdentityFixture();
+// DEV_IDP_PORT turns on the local sign-in provider for running the app by hand (see dev-idp.ts).
+const devIdpPort = process.env["DEV_IDP_PORT"] ? Number(process.env["DEV_IDP_PORT"]) : null;
+const fx = await buildIdentityFixture(
+  devIdpPort ? { issuer: `http://127.0.0.1:${devIdpPort}` } : {},
+);
 // Real time, so the form's minimum time to submit and the link's expiry behave as they do in use.
 Object.defineProperty(fx.clock, "now", { get: () => new Date(), configurable: true });
 
@@ -159,6 +164,24 @@ writeFileSync(
     norole: norole.token,
   }),
 );
+
+if (devIdpPort) {
+  const people = [
+    ["GTM operator", operator],
+    ["Sales service lead", lead],
+    ["Campaign approver", campaignApprover],
+    ["Read-only executive", executive],
+    ["Administrator", administrator],
+    ["Research analyst", analyst],
+  ] as const;
+  const emails = ["operator", "lead", "approver", "executive", "admin", "analyst"];
+  startDevIdp(
+    fx.issuer,
+    people.map(([label, u], i) => ({ label, email: `${emails[i]}@example.org`, sub: u.sub })),
+    devIdpPort,
+  );
+  console.log(`dev sign-in provider on ${devIdpPort}`);
+}
 
 await fx.app.listen({ port: PORT, host: "127.0.0.1" });
 console.log(`e2e API listening on ${PORT}`);
