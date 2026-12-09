@@ -27,7 +27,7 @@ export interface TileResult {
 
 /** The filter each tile counts, as values a destination screen can apply to its own list. */
 export const TILE_FILTERS = {
-  nba: { state: "open", sort: "urgency" },
+  nba: { state: "open", sort: "score" },
   campaigns: { state: "awaiting_approval" },
   claimsStatus: "in_review",
   repliesFilter: "awaiting_approval",
@@ -37,7 +37,7 @@ export const TILE_FILTERS = {
 
 /** Shared filters, so a destination screen can start from the same list a tile counts. */
 export const TILE_PATHS = {
-  nba: "/next-best-actions?state=open&sort=urgency",
+  nba: "/next-best-actions?state=open&sort=score",
   campaigns: "/campaigns?state=awaiting_approval",
   claimsInReview: "/claims?status=in_review",
   claimsNeedsReview: "/claims?status=needs_review",

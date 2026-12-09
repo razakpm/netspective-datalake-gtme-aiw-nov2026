@@ -146,7 +146,7 @@ export function PublicForm({
   }
 
   return (
-    <div>
+    <div className="public-form">
       <h1>{form.title}</h1>
       {form.kinds.length > 1 ? (
         <fieldset>

@@ -71,6 +71,8 @@ export const AUDIENCE = "gtm-engine";
 export const QUARANTINE_KEY = "quarantine-test-key-0123456789abcdef-not-real";
 
 export interface FixtureOptions {
+  /** Local demo only: the issuer URL tokens carry (default is the fake host used by the tests). */
+  issuer?: string;
   /** Feature 010: switch the Reply Agent off (it is on in the fixture by default). */
   replyAi?: boolean;
   /** Feature 011: switch the GTM Reasoning Agent on (off by default, as in production). */
@@ -138,13 +140,13 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
   const db = new SqliteDatabase();
   migrate(db);
   db.transaction((tx) => seedReference(tx));
-  const issuer = await FakeIssuer.create({ issuer: ISSUER, audience: AUDIENCE });
+  const issuer = await FakeIssuer.create({ issuer: options.issuer ?? ISSUER, audience: AUDIENCE });
   const clock = { now: new Date() };
   const idp = { available: true };
   const routes: { method: string; url: string }[] = [];
   const service = new IdentityService(db, () => clock.now);
   const verifier = new OidcVerifier({
-    issuer: ISSUER,
+    issuer: options.issuer ?? ISSUER,
     audience: AUDIENCE,
     fetchJwks: async () => {
       if (!idp.available) throw new Error("idp down");

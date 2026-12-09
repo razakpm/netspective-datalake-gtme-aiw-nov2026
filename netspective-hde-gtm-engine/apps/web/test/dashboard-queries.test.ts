@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   CAP,
+  TILE_FILTERS,
+  TILE_PATHS,
   approvalsCampaigns,
   approvalsClaims,
   approvalsReplies,
@@ -40,9 +42,9 @@ describe("nba", () => {
       action: "send_follow_up",
       urgency: "high",
     }));
-    const { get, calls } = fake({ "/next-best-actions?state=open&sort=urgency": { items } });
+    const { get, calls } = fake({ "/next-best-actions?state=open&sort=score": { items } });
     const r = await nba(get);
-    expect(calls).toEqual(["/next-best-actions?state=open&sort=urgency"]);
+    expect(calls).toEqual(["/next-best-actions?state=open&sort=score"]);
     expect(r.count).toBe(5);
     expect(r.items).toHaveLength(3);
     expect(r.items[0]!.href).toBe("/next-best-actions");
@@ -50,7 +52,7 @@ describe("nba", () => {
   });
   it("reports capped beyond the cap", async () => {
     const { get } = fake({
-      "/next-best-actions?state=open&sort=urgency": {
+      "/next-best-actions?state=open&sort=score": {
         items: many(CAP + 30, (i) => ({ id: `a${i}`, accountName: "x", action: "y" })),
       },
     });
@@ -196,7 +198,7 @@ describe("overdue", () => {
         ],
         targetBusinessDays: 5,
       },
-      "/next-best-actions?state=open&sort=urgency": {
+      "/next-best-actions?state=open&sort=score": {
         items: [
           { id: "a1", accountName: "Lakeshore", action: "x", reviewAt: "2026-12-01" },
           { id: "a2", accountName: "Helix", action: "x", reviewAt: "2026-12-20" },
@@ -279,5 +281,24 @@ describe("destination screens share the tile query", () => {
   ];
   it.each(dest)("%s imports dashboard-queries", (file) => {
     expect(readFileSync(resolve(import.meta.dirname, file), "utf8")).toContain("dashboard-queries");
+  });
+});
+
+describe("the next-best-actions tile request", () => {
+  it("only uses a sort the API accepts", () => {
+    // The API validates the list query strictly: an unknown sort is a 400, which shows as "Could not load".
+    const source = readFileSync(
+      resolve(import.meta.dirname, "../../api/src/modules/intent/actions.ts"),
+      "utf8",
+    );
+    const allowed = /sort: z\.enum\(\[([^\]]+)\]\)/
+      .exec(source)?.[1]
+      ?.match(/"([a-z_]+)"/g)
+      ?.map((v) => v.slice(1, -1));
+    expect(allowed, "the sort values found in the intent list query").toContain("score");
+    expect(allowed).toContain(TILE_FILTERS.nba.sort);
+    expect(new URL(TILE_PATHS.nba, "http://x").searchParams.get("sort")).toBe(
+      TILE_FILTERS.nba.sort,
+    );
   });
 });

@@ -25,7 +25,7 @@ The read-only executive holds the read rights above and none of the edit rights.
 
 | Tile | Right | Existing read | Filter (shared with the destination) | Destination |
 |---|---|---|---|---|
-| Next best actions | `intent.read` | `listNextBestActions` | `state=open`, `sort=urgency` | `/next-best-actions` |
+| Next best actions | `intent.read` | `listNextBestActions` | `state=open`, `sort=score` | `/next-best-actions` |
 | Campaign approvals | `campaigns.read` | `listCampaigns` | `state=awaiting_approval` | `/campaigns/approvals` |
 | Claim approvals | `claims.read` | `listClaims` | `status=in_review` (and `needs_review`) | `/claims` |
 | Reply approvals | `replies.read` | `listReplies` | drafts awaiting approval (see gap 1) | `/replies` |
