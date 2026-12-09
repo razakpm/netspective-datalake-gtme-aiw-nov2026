@@ -1156,3 +1156,20 @@ Add one story at a time; each phase ends with a checkpoint where its independent
 ## Notes
 - Task count: 126. Per phase: Setup 9, Foundational 23, US1 18, US2 11, US3 11, US4 11, US5 8, US6 4, US7 7, US8 7, US9 5, US10 3, Polish 9.
 - Spec requirements FR-001 to FR-055 map to the tasks named in "Accept" lines; the `/speckit-analyze` pass should confirm full coverage, in particular FR-050 (ADRs, T125), FR-009 (T033, T038, T045), FR-051 (T015, T016), FR-052 (T104, T107), FR-053 and SC-014 (T058, T067, T091, T108, T079, T080, T120, T121), FR-054 (T047, T050) and FR-055 (T044, T035).
+
+## Phase 14: Convergence
+
+Assessed 2026-12-09 against spec, plan, tasks and constitution (interim SQLite per ADR-015 is an accepted deviation and is not listed). Tasks already delivered by later features (webhooks by 010, provider fakes and the LLM gateway by 004, web sign-in, TLS enforcement, CI and container files) are not repeated here.
+
+- [ ] T127 Implement unauthenticated `GET /health` and `GET /ready` in `apps/api/src/http/health.ts` (readiness checks the database and required providers, reveals no secrets, user data or hostnames, responds under 1 s) with contract tests against `contracts/health.openapi.yaml`, and point the Docker Compose health checks at them per FR-044, SC-009 (missing)
+- [ ] T128 Replace the `pnpm dev` stub with a one-command local run in `scripts/dev.ts` (API, worker, web, fake OIDC sign-in, synthetic seed, no real credentials) and document it in `quickstart.md` §1 per FR-045, SC-007 (missing)
+- [ ] T129 Add the AI-invocation retention purge (12 months, `RETENTION_AI_INVOCATION_MONTHS`, audited) in `apps/api/src/modules/providers/purge.ts` with a test per FR-053, SC-014 (missing)
+- [ ] T130 Schedule the foundation retention jobs (audit whole-period removal, job details, idempotency records, quarantine, AI invocations) as recurring jobs in `apps/api/src/main.ts`, each exercised by a test that checks its audit event, per FR-053, FR-028, SC-014 (partial: the purge functions exist but only engagement and workshops retention are scheduled)
+- [ ] T131 Build the global log scan: capture all log output in every Vitest project and fail on any seeded secret or PHI-like canary (`tools/log-scan/`, `vitest.config.ts`) per FR-035, SC-006 (missing)
+- [ ] T132 Apply the no-real-network guard to the unit, integration and contract Vitest projects, not only acceptance, per FR-037, SC-010 (partial)
+- [ ] T133 Complete the provider interface set and shared contract tests: add `public-data` and `contact-enrichment` interfaces with fakes, and run the shared contract suite for email, CRM, file storage, certificates and PDF renderer as well as calendar, LLM and research source, per FR-036, FR-037, SC-010 (partial)
+- [ ] T134 Add the AI invocation read route `GET /api/v1/ai-invocations` (permission `ai_invocations.read`, no prompt or output text) per `contracts/ai-invocations.openapi.yaml` and FR-040, FR-041 (missing)
+- [ ] T135 Write `docs/runbook/container-build.md` and verify the container build from it per FR-048 (missing: only `encryption.md` exists)
+- [ ] T136 Add OpenTelemetry traces and metrics carrying the correlation ID in `apps/api/src/observability/otel.ts` per plan: primary dependencies (missing)
+- [ ] T137 Add the OpenAPI drift check comparing the served spec with `specs/*/contracts/*.yaml` in `tools/openapi-drift/check.ts` and run it in CI per plan: contracts and FR-046 (missing)
+- [ ] T138 Run the security-and-privacy checklist gate (T001) and the exit gate (T126), and tick tasks T005–T007, T016, T047, T084–T091, T096–T100, T102–T107, T110, T114 and T118 that later features delivered, recording each in the Progress notes (partial: bookkeeping)
