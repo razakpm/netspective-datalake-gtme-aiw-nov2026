@@ -365,3 +365,20 @@ description: "Task list for Feature 002 — Accounts, Contacts, Stakeholders and
 - **MVP**: Phases 1–3 (US1) give a trusted account list with safe duplicate handling; add US2 and US7 next so contacts exist only with a lawful source and suppression is honoured, then US3 and US4 for fit and exclusion, then P2 stories.
 - Stop at each checkpoint and run the full suite. Do not invent decisions: where a task needs one not in spec.md, plan.md or research.md (for example bed-band values, criteria wording for unnamed fixtures), stop and record it in `docs/context/05-open-questions.md`.
 - Everything runs on interim SQLite (ADR-015); Postgres migrations, `pg_trgm` prefiltering and row locking remain deferred with the 001 list.
+
+## Phase 13: Convergence
+
+Assessed 2026-12-09 against spec, plan, tasks and constitution. User Story 1 is complete. Pieces of later stories exist because later features needed them (contact find-or-create, `checkSuppression`, `IcpService.assess`, domain ICP evaluation and eligibility, `PUT /relationships/:id/roles`, staffed bed count edits, the stakeholders screen), but the stories' own entry points are missing.
+
+- [ ] T090 Add contact import `POST /api/v1/contacts/import` (with `?dry_run=true`, per-row report, source and permitted-use basis required, personal mailbox domains rejected, unknown accounts rejected, duplicates reported not created, PHI guard per row) per US2, FR-011–FR-015, FR-018, SC-005 (missing)
+- [ ] T091 Add suppression routes: `POST /api/v1/suppressions` (any signed-in user, contact or account scope, reason required), administrator-only lift with a reason, and a history read, per US7, FR-041, FR-045 (missing: the service has `add` and `isSuppressed` only)
+- [ ] T092 Add ICP assessment routes `POST /api/v1/icp-fit-assessments`, `GET /api/v1/icp-fit-assessments?accountId=` and `GET /api/v1/icp-fit-assessments/:id` showing met and unmet criteria, evidence, confidence and definition version, per US3, FR-019–FR-025, SC-008 (missing)
+- [ ] T093 Emit `icp.fit_assessed` from `IcpService.assess` and `contact.identified` from `ContactsService` through the outbox, with identifiers only, per FR-048 (partial: payload schemas exist, analytics consumes them, nothing emits them)
+- [ ] T094 Add the exclusion override `PUT /api/v1/accounts/{id}/exclusion-override` (administrator, written rationale, versioned) and its revocation as a further version per US4, FR-028, FR-029, SC-007 (missing: only a reader of `exclusion_override` exists)
+- [ ] T095 Add ICP definition administration `POST /api/v1/icps` (new inactive version, rejected when it cannot be evaluated) and `POST /api/v1/icps/{id}/activate` (administrator, audited, earlier assessments untouched) per US6, FR-036–FR-039, SC-010 (missing)
+- [ ] T096 Add relationship ending `POST /api/v1/relationships/{id}/end` with a date and reason, keeping history, per FR-016 (missing)
+- [ ] T097 Add contact erasure `DELETE /api/v1/contacts/{id}` (administrator, audited, personal details erased, suppression kept) per FR-049 (missing: `erased_at` column only)
+- [ ] T098 Expose the stored AI fit suggestion beside the rule result, labelled advisory, in the assessment read per FR-022 (missing)
+- [ ] T099 Add the operator screens: contact list, merge review queue (both accounts side by side), ICP assessment detail on the account page, and the administrator ICP definition view, with navigation gating, per T072–T078, SC-012 (partial: account list, detail, import and stakeholders exist)
+- [ ] T100 Complete audit coverage, contract tests and outbox event tests for every new route above per FR-046, FR-047, SC-011 (partial: US1 routes only)
+- [ ] T101 Run quickstart V1–V19 and the 500-organisation performance check, then the exit gate (T086, T087, T089) and tick the tasks later features delivered, per SC-004 (missing)
