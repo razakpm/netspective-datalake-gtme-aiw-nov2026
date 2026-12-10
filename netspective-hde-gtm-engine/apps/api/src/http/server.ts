@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import type { GuardPolicyConfig } from "@gtm/domain";
 import type { Logger } from "pino";
 import type { AppConfig } from "../config/index.js";
+import { registerTelemetry } from "../observability/otel.js";
 import { registerCorrelation } from "./correlation.js";
 import { registerErrorHandling } from "./errors.js";
 import { registerPhiGuard, type PhiGuardSink, type QuarantineHolder } from "./phi-guard.js";
@@ -12,6 +13,8 @@ export interface ServerOptions {
   phiGuardSink?: PhiGuardSink;
   quarantine?: QuarantineHolder;
   guardPolicy?: GuardPolicyConfig;
+  /** Called for every route as it is registered (used by the OpenAPI drift check, task T137). */
+  onRoute?: (method: string, url: string) => void;
   /** Feature modules register their routes here. Routes are added after the global hooks. */
   routes?: (app: FastifyInstance) => void | Promise<void>;
 }
@@ -36,6 +39,7 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   }) as unknown as FastifyInstance;
 
   registerCorrelation(app);
+  registerTelemetry(app);
   registerErrorHandling(app);
   registerPhiGuard(app, {
     maxBytes: config.limits.apiBodyBytes,
@@ -57,6 +61,11 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
     done();
   });
 
+  const onRoute = options.onRoute;
+  if (onRoute)
+    app.addHook("onRoute", (route) => {
+      for (const method of [route.method].flat()) onRoute(method, route.url);
+    });
   await options.routes?.(app);
   return app;
 }

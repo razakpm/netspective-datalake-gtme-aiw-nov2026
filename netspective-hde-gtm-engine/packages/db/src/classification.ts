@@ -14,6 +14,7 @@ export const COLUMN_CLASSIFICATION: ClassificationRegistry = {
     "id, occurred_at, actor_id, actor_type, action, entity_type, entity_id, outcome, before_summary, after_summary, correlation_id, prev_hash, row_hash",
   ),
   audit_retention_window: som("start_at, end_at"),
+  ai_invocation_retention_window: som("before_at"),
   outbox_event: som(
     "id, type, schema_version, occurred_at, actor_id, actor_type, correlation_id, causation_id, idempotency_key, payload, provenance, dispatched_at",
   ),

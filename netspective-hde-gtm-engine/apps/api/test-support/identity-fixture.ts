@@ -1,3 +1,5 @@
+import { registerAiInvocationRoutes } from "../src/modules/providers/index.js";
+import { registerHealthRoutes } from "../src/http/health.js";
 import { migrate, seedReference, SqliteDatabase } from "@gtm/db";
 import type { RoleKey } from "@gtm/domain";
 import { v7 as uuidv7 } from "uuid";
@@ -293,8 +295,10 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
       app.addHook("onRoute", (route) => {
         for (const method of [route.method].flat()) routes.push({ method, url: route.url });
       });
+      registerHealthRoutes(app, { db, keysReady: () => verifier.keysReady() });
       registerIdentityRoutes(app, { db, service, authz });
       registerAuditRoutes(app, { db, authz });
+      registerAiInvocationRoutes(app, { db, authz });
       registerQuarantineRoutes(app, { db, service: quarantine, authz });
       registerJobRoutes(app, { service: jobs, authz });
       registerAccountRoutes(app, {

@@ -212,9 +212,8 @@ jobs:
 
   openapi-drift:
     runs-on: ubuntu-latest
-    # Not yet implemented (task T123): the step fails on purpose until then, so it must not block merge.
-    # Remove continue-on-error when T123 lands.
-    continue-on-error: true
+    # Served routes against specs/*/contracts (feature 001 T137). Known gaps live in
+    # tools/openapi-drift/baseline.json with a reason; a new gap or a stale entry fails the job.
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

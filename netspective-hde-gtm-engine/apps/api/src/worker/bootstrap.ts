@@ -1,5 +1,6 @@
 import type { Logger } from "pino";
 import type { JobService } from "../modules/jobs/index.js";
+import { withSpan } from "../observability/otel.js";
 import type { HandlerRegistry } from "./registry.js";
 
 // Worker bootstrap (task T078): polls the job service and runs registered handlers. A throwing handler
@@ -32,7 +33,13 @@ export class Worker {
       handled += 1;
       const handler = registry.get(job.queue)!;
       try {
-        await handler(job);
+        await withSpan(
+          `job ${job.queue}`,
+          { "gtm.job.queue": job.queue, "gtm.job.attempt": job.attempts },
+          async () => {
+            await handler(job);
+          },
+        );
         service.complete(job.id);
       } catch (error) {
         try {

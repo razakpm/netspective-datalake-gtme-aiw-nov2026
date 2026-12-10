@@ -1,7 +1,6 @@
-# API and worker image (one codebase, HTTP and worker roles chosen at start-up).
-# Skeleton from task T005: the build and start steps become runnable once apps/api has a build
-# script and entry point (tasks T029, T077). Verified by T112 (container smoke test).
-# Build context: the project root (netspective-hde-gtm-engine).
+# API and worker image (one codebase; the HTTP and worker roles are chosen at start-up by APP_ROLE or --role).
+# Build context: the project root (netspective-hde-gtm-engine). Build and run steps: docs/runbook/container-build.md.
+# The API has no compile step: it runs its TypeScript sources through tsx (a root dev dependency).
 FROM node:26-slim AS base
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
@@ -9,24 +8,28 @@ RUN corepack enable
 WORKDIR /app
 
 FROM base AS deps
+# Every workspace manifest is copied so the frozen lockfile matches; only the API, its packages and the
+# root tooling are installed.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
+COPY apps/web/package.json apps/web/
 COPY packages/domain/package.json packages/domain/
 COPY packages/ai-contracts/package.json packages/ai-contracts/
 COPY packages/providers/package.json packages/providers/
 COPY packages/db/package.json packages/db/
-RUN pnpm install --frozen-lockfile --filter @gtm/api...
+COPY tests/acceptance/package.json tests/acceptance/
+RUN pnpm install --frozen-lockfile --filter @gtm/api... --filter netspective-hde-gtm-engine
 
-FROM deps AS build
+FROM deps AS runtime
+ENV NODE_ENV=production
+ENV GTM_SQLITE_PATH=/data/gtm.db
 COPY tsconfig.base.json ./
 COPY apps/api apps/api
 COPY packages packages
-RUN pnpm --filter @gtm/api... --if-present build
-
-FROM base AS runtime
-ENV NODE_ENV=production
-COPY --from=build /app /app
+RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 3000
-# Role selection (http | worker | both) is read from the environment by apps/api/src/main.ts.
-CMD ["node", "apps/api/dist/main.js"]
+# Readiness (FR-044): healthy only when the database, migrations, job queue and identity keys are ready.
+HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+CMD ["node_modules/.bin/tsx", "apps/api/src/main.ts"]

@@ -102,6 +102,16 @@ export class OidcVerifier {
     };
   }
 
+  /** Readiness (FR-044): whether a usable key set is held or can be fetched now. Never throws. */
+  async keysReady(): Promise<boolean> {
+    try {
+      await this.currentKeys();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   private canForceRefresh(): boolean {
     return this.now() - this.lastForcedRefresh >= this.cooldownMs;
   }
