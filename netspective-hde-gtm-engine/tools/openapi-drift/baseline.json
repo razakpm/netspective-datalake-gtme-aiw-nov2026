@@ -1,0 +1,20 @@
+{
+  "$comment": "Known drift between the served API and specs/*/contracts. Each entry needs a reason. The check fails on a new gap and on an entry that is no longer a gap.",
+  "missing": {
+    "DELETE /api/v1/contacts/{}": "Feature 002 convergence (T090-T097): built on branch 002-convergence, PR #41; remove when it merges",
+    "GET /api/v1/contacts/{}": "Feature 002 convergence (T090-T097): built on branch 002-convergence, PR #41; remove when it merges",
+    "GET /api/v1/contacts/{}/eligibility": "Feature 002 convergence (T090-T097): built on branch 002-convergence, PR #41; remove when it merges",
+    "GET /api/v1/icp-fit-assessments": "Feature 002 convergence (T090-T097): built on branch 002-convergence, PR #41; remove when it merges",
+    "GET /api/v1/icps": "Feature 002 convergence (T090-T097): built on branch 002-convergence, PR #41; remove when it merges",
+    "GET /api/v1/suppressions": "Feature 002 convergence (T090-T097): built on branch 002-convergence, PR #41; remove when it merges",
+    "POST /api/v1/contacts/import": "Feature 002 convergence (T090-T097): built on branch 002-convergence, PR #41; remove when it merges",
+    "POST /api/v1/icp-fit-assessments": "Feature 002 convergence (T090-T097): built on branch 002-convergence, PR #41; remove when it merges",
+    "POST /api/v1/icps": "Feature 002 convergence (T090-T097): built on branch 002-convergence, PR #41; remove when it merges",
+    "POST /api/v1/icps/{}/activate": "Feature 002 convergence (T090-T097): built on branch 002-convergence, PR #41; remove when it merges",
+    "POST /api/v1/relationships/{}/end": "Feature 002 convergence (T090-T097): built on branch 002-convergence, PR #41; remove when it merges",
+    "POST /api/v1/suppressions": "Feature 002 convergence (T090-T097): built on branch 002-convergence, PR #41; remove when it merges",
+    "POST /api/v1/suppressions/{}/lift": "Feature 002 convergence (T090-T097): built on branch 002-convergence, PR #41; remove when it merges",
+    "PUT /api/v1/accounts/{}/exclusion-override": "Feature 002 convergence (T090-T097): built on branch 002-convergence, PR #41; remove when it merges"
+  },
+  "undocumented": {}
+}

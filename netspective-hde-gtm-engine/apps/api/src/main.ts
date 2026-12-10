@@ -11,6 +11,7 @@ import { registerCampaignHandlers } from "./worker/campaign-handlers.js";
 import { registerEngagementHandlers } from "./worker/engagement-handlers.js";
 import { registerIntentHandlers } from "./worker/intent-handlers.js";
 import { registerPipelineHandlers } from "./worker/pipeline-handlers.js";
+import { registerRetentionHandlers, RETENTION_SCHEDULES } from "./worker/retention-handlers.js";
 import { nightlyDue } from "./modules/intent/index.js";
 
 // Entry point. One codebase runs the HTTP role, the worker role, or both: `--role http|worker|both`
@@ -64,12 +65,19 @@ async function main(): Promise<void> {
     registerEngagementHandlers(registry, { stack: services.replies });
     registerIntentHandlers(registry, { stack: services.intent });
     registerPipelineHandlers(registry, { stack: services.pipeline });
+    // Feature 001 (T130): audit periods, job details, idempotency records, quarantine content, AI invocations.
+    registerRetentionHandlers(registry, {
+      db: services.db,
+      quarantine: services.quarantine,
+      retention: config.retention,
+    });
     worker = new Worker({ service: services.jobs, registry, logger });
     worker.start();
     // Recurring jobs: the research schedule tick (hourly) and the hypothesis staleness check (daily).
     scheduleTimer = setInterval(() => {
       try {
         tickSchedules(services.jobs, [
+          ...RETENTION_SCHEDULES,
           { name: "research.schedule", queue: "research.schedule", everySeconds: 3600 },
           { name: "hypotheses.staleness", queue: "hypotheses.staleness", everySeconds: 86_400 },
           { name: "claims.staleness", queue: "claims.staleness", everySeconds: 86_400 },

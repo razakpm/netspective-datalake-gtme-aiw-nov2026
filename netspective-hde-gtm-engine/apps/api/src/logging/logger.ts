@@ -76,6 +76,10 @@ function scrub(line: string): string {
   return out;
 }
 
+/** The test log scan (tools/log-scan) watches every finished line, whatever its destination. */
+export const LOG_TAP = Symbol.for("gtm.logTap");
+const logTap = () => (globalThis as { [LOG_TAP]?: (line: string) => void })[LOG_TAP];
+
 export interface LoggerOptions {
   level?: string;
   /** Where lines go. Defaults to standard output. Tests pass a capture stream. */
@@ -98,6 +102,12 @@ export function createLogger(options: LoggerOptions = {}): Logger {
         return correlationId === undefined ? {} : { correlationId };
       },
     },
-    { write: (line: string) => sink.write(scrubPhiFromLine(scrub(line))) },
+    {
+      write: (line: string) => {
+        const out = scrubPhiFromLine(scrub(line));
+        logTap()?.(out);
+        sink.write(out);
+      },
+    },
   );
 }

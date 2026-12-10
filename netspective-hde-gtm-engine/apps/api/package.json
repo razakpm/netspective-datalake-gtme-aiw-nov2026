@@ -17,6 +17,7 @@
     "@gtm/db": "workspace:*",
     "@gtm/domain": "workspace:*",
     "@gtm/providers": "workspace:*",
+    "@opentelemetry/api": "^1.10.0",
     "fastify": "^5.12.8",
     "jose": "^6.2.18",
     "pino": "^10.4.0",

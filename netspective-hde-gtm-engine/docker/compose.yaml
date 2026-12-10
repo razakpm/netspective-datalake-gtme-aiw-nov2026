@@ -32,5 +32,30 @@ services:
       timeout: 3s
       retries: 20
 
+  # The API itself (HTTP and worker roles), started only with `--profile app`. Settings come from .env; the
+  # health check is the readiness endpoint (FR-044). See docs/runbook/container-build.md.
+  api:
+    profiles: ["app"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    env_file: ../.env
+    environment:
+      APP_ROLE: both
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - api-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 15s
+      timeout: 3s
+      retries: 5
+
 volumes:
   postgres-data:
+  api-data:

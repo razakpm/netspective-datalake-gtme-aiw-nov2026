@@ -9,14 +9,14 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "node scripts/not-implemented.mjs dev T111",
+    "dev": "tsx scripts/dev.ts",
     "db:migrate": "node scripts/not-implemented.mjs db:migrate T011",
     "db:seed:synthetic": "node scripts/not-implemented.mjs db:seed:synthetic T110",
+    "openapi:drift": "tsx tools/openapi-drift/check.ts",
     "admin:bootstrap": "tsx apps/api/src/cli/admin-bootstrap.ts",
     "audit:verify": "tsx apps/api/src/cli/audit-verify.ts",
     "audit:retention": "tsx apps/api/src/cli/audit-retention.ts",
     "webhook:source:upsert": "node scripts/not-implemented.mjs webhook:source:upsert T090",
-    "openapi:drift": "node scripts/not-implemented.mjs openapi:drift T123",
     "lint": "eslint .",
     "format": "prettier --check .",
     "format:write": "prettier --write .",

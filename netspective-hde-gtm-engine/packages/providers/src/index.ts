@@ -27,3 +27,7 @@ export * from "./fakes/certificates.js";
 export * from "./adapters/https-certificates.js";
 export * from "./interfaces/crm.js";
 export * from "./fakes/crm.js";
+export * from "./interfaces/public-data.js";
+export * from "./fakes/public-data.js";
+export * from "./interfaces/contact-enrichment.js";
+export * from "./fakes/contact-enrichment.js";

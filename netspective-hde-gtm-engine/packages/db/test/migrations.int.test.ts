@@ -60,6 +60,7 @@ describe("migrations", () => {
       "0032_replies.sql",
       "0033_intent.sql",
       "0034_pipeline_analytics.sql",
+      "0035_ai_invocation_retention.sql",
     ]);
     expect(migrate(db)).toEqual([]);
     const tables = (

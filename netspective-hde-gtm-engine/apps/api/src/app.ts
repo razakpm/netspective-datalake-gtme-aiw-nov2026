@@ -1,3 +1,5 @@
+import { registerAiInvocationRoutes } from "./modules/providers/index.js";
+import { registerHealthRoutes } from "./http/health.js";
 import { migrate, seedReference, SqliteDatabase } from "@gtm/db";
 import type { Logger } from "pino";
 import type { AppConfig } from "./config/index.js";
@@ -216,7 +218,12 @@ async function buildVerifier(config: AppConfig, logger: Logger): Promise<OidcVer
   });
 }
 
-export async function buildHttpApp(config: AppConfig, logger: Logger, services: Services) {
+export async function buildHttpApp(
+  config: AppConfig,
+  logger: Logger,
+  services: Services,
+  options: { onRoute?: (method: string, url: string) => void } = {},
+) {
   const verifier = await buildVerifier(config, logger);
   const authz = createAuthz({
     verifier,
@@ -228,9 +235,12 @@ export async function buildHttpApp(config: AppConfig, logger: Logger, services: 
     config,
     logger,
     phiGuardSink: createPhiGuardSink(services.db, services.phiNotifier),
+    ...(options.onRoute ? { onRoute: options.onRoute } : {}),
     routes: async (app) => {
+      registerHealthRoutes(app, { db: services.db, keysReady: () => verifier.keysReady() });
       registerIdentityRoutes(app, { db: services.db, service: services.identity, authz });
       registerAuditRoutes(app, { db: services.db, authz });
+      registerAiInvocationRoutes(app, { db: services.db, authz });
       registerQuarantineRoutes(app, { db: services.db, service: services.quarantine, authz });
       registerJobRoutes(app, { service: services.jobs, authz });
       registerAccountRoutes(app, {

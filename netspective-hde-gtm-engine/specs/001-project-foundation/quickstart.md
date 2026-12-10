@@ -11,12 +11,21 @@ A run-and-validate guide. It contains no implementation code. Details live in [c
 ## 1. Start locally (one command)
 
 ```text
+pnpm install
 pnpm dev
 ```
 
-Expected: Postgres and Mailpit start via Compose; migrations apply; synthetic seed data loads; the API (HTTP and worker roles) and web app start with the fake OIDC issuer and fake providers. Target: under 15 minutes from checkout excluding downloads (SC-007, hypothesis).
+This starts three processes. No Docker is needed and no real credential is used. Persistence is interim in-memory SQLite (ADR-015), so stopping with Ctrl+C discards the data.
 
-Supporting commands: `pnpm db:migrate`, `pnpm db:seed:synthetic`, `pnpm admin:bootstrap --email admin@example.org` (creates the first administrator; refuses if one exists).
+| Process | Address | What it is |
+|---|---|---|
+| API with worker loops | http://127.0.0.1:3999 | Migrations applied, reference data and the synthetic organisations, contacts and users of `docs/context/04-acceptance-scenarios.md` loaded, fake providers only |
+| Local sign-in provider | http://127.0.0.1:4010 | OpenID Connect that lists the synthetic users (operator, service lead, campaign approver, read-only executive, administrator, research analyst). It has no passwords and refuses to run in production |
+| Operator interface | http://127.0.0.1:3100 | Next.js. Choose **Sign in**, then pick a synthetic user |
+
+`pnpm dev` waits until `GET /health/ready` answers and the interface responds, then prints the addresses. The ports can be changed with `DEV_API_PORT`, `DEV_IDP_PORT` and `DEV_WEB_PORT`. The web session secret is random for each run and never written to disk. Measured on 2026-12-10 from an installed checkout with a warm Next.js build cache: ready in 6 seconds. The target is under 15 minutes from checkout excluding downloads (SC-007, hypothesis).
+
+Other commands: `pnpm admin:bootstrap --email admin@example.org` (creates the first administrator in a persistent database and refuses if one exists), `pnpm openapi:drift`. To run the API against Compose services instead, see [docs/runbook/container-build.md](../../docs/runbook/container-build.md). `pnpm db:migrate` and `pnpm db:seed:synthetic` are not implemented yet: migrations run at API start-up, and `pnpm dev` loads the synthetic data (T110).
 
 ## 2. Validation scenarios
 
@@ -33,7 +42,7 @@ Supporting commands: `pnpm db:migrate`, `pnpm db:seed:synthetic`, `pnpm admin:bo
 | V9 | PHI blocked at API | Submit each synthetic sample from `tests/fixtures` (SSN, MRN with name, DOB with name, tabular rows) | 422 for each; audit event without content; nothing stored; nothing logged | FR-017, SC-005 |
 | V10 | PHI never reaches an LLM | Call the LLM gateway with a flagged sample using the fake `LLMProvider` | Refused before the provider; `ai_invocation` row with `refused_phi`; no content stored | FR-043 |
 | V11 | Log canaries | Run the test suite; the global log scan runs afterwards | Zero occurrences of seeded secret or PHI-like canary | FR-035, SC-006 |
-| V12 | Health and readiness | `GET /health/live`, `GET /health/ready`; stop Postgres and repeat | 200 live without sign-in; ready returns 503 naming `database` when it is down | FR-044, SC-009 |
+| V12 | Health and readiness | `GET /health/live`, `GET /health/ready`; make the database unavailable and repeat | 200 live without sign-in; ready returns 503 naming `database` when it is down (`apps/api/test/contract/health.contract.test.ts`) | FR-044, SC-009 |
 | V13 | Provider contract | `pnpm test:contracts` | All eight fakes pass the shared contract suite; no real network calls | FR-037, SC-010 |
 | V14 | Audit immutability | Integration test attempts UPDATE and DELETE on `audit_event` | Both rejected | FR-012 |
 

@@ -1,0 +1,104 @@
+openapi: 3.1.0
+info:
+  title: GTM Engine API — AI invocation records
+  version: 0.1.0
+  description: |
+    Read-only list of language-model invocation records (spec FR-040, FR-041; task T134). A record holds
+    metadata only: provider, model, task, prompt and schema versions, token counts, cost, latency, validation
+    result, outcome and refusal rule ids. No prompt, data block, output or reasoning text is stored or returned.
+    Requires `ai_invocations.read`.
+servers:
+  - url: /api/v1
+security:
+  - oidcBearer: []
+paths:
+  /ai-invocations:
+    get:
+      operationId: listAiInvocations
+      summary: List AI invocation records, newest first
+      tags: [ai]
+      parameters:
+        - { in: query, name: contextType, schema: { type: string, maxLength: 64 } }
+        - { in: query, name: contextId, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: accountId, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: outcome, schema: { type: string, maxLength: 64 } }
+        - { in: query, name: correlationId, schema: { type: string, maxLength: 64 } }
+        - { in: query, name: from, description: Inclusive lower bound on occurredAt, schema: { type: string, format: date-time } }
+        - { in: query, name: to, description: Exclusive upper bound on occurredAt, schema: { type: string, format: date-time } }
+        - { in: query, name: cursor, schema: { type: string, maxLength: 32 } }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        '200':
+          description: A page of invocation records.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AiInvocation'
+                  nextCursor:
+                    type: [string, 'null']
+        '400':
+          description: Invalid filter (names fields, never values).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Missing, invalid or expired token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Caller lacks `ai_invocations.read`. An audit event with outcome `denied` is recorded.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+components:
+  securitySchemes:
+    oidcBearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        correlationId: { type: string }
+    AiInvocation:
+      type: object
+      additionalProperties: false
+      required: [id, occurredAt, provider, model, task, promptVersionId, schemaVersion, contextType, attempt,
+        inputTokens, outputTokens, costMicros, latencyMs, validationResult, outcome, refusalRuleIds, actorType]
+      properties:
+        id: { type: string }
+        occurredAt: { type: string, format: date-time }
+        provider: { type: string }
+        model: { type: string }
+        task: { type: string }
+        promptVersionId: { type: string }
+        schemaVersion: { type: string }
+        contextType: { type: string }
+        contextId: { type: [string, 'null'] }
+        accountId: { type: [string, 'null'] }
+        attempt: { type: integer, minimum: 1 }
+        inputTokens: { type: integer, minimum: 0 }
+        outputTokens: { type: integer, minimum: 0 }
+        costMicros: { type: integer, minimum: 0 }
+        latencyMs: { type: integer, minimum: 0 }
+        validationResult: { type: string, enum: [valid, invalid, not_run] }
+        outcome: { type: string }
+        refusalRuleIds: { type: array, items: { type: string } }
+        correlationId: { type: [string, 'null'] }
+        actorId: { type: [string, 'null'] }
+        actorType: { type: string, enum: [human, ai, system] }

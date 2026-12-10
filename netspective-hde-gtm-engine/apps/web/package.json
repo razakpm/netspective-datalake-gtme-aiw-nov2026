@@ -7,6 +7,8 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
+    "build": "next build",
+    "start": "next start -p 3001",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "generate:api": "node scripts/generate-api.mjs",
     "test:e2e": "playwright test"

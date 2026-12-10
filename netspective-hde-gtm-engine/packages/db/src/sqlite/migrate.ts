@@ -63,3 +63,20 @@ export function migrate(db: SqliteDatabase, dir = SQLITE_MIGRATIONS_DIR): string
 function sha256(text: string): string {
   return createHash("sha256").update(text).digest("hex");
 }
+
+/** Migration files not yet applied (readiness, spec FR-044). A missing tracking table means all are pending. */
+export function pendingMigrations(db: SqliteDatabase, dir = SQLITE_MIGRATIONS_DIR): string[] {
+  const files = readdirSync(dir)
+    .filter((f) => f.endsWith(".sql"))
+    .sort();
+  const table = db.raw
+    .prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'schema_migration'")
+    .get();
+  if (!table) return files;
+  const applied = new Set(
+    (db.raw.prepare("SELECT name FROM schema_migration").all() as { name: string }[]).map(
+      (r) => r.name,
+    ),
+  );
+  return files.filter((f) => !applied.has(f));
+}

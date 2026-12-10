@@ -8,3 +8,5 @@ export {
   type ModelInput,
 } from "./llm-gateway.js";
 export { aiCostByAccount } from "./pipeline-read.js";
+export { purgeAiInvocations, type AiInvocationPurgeOptions } from "./purge.js";
+export { registerAiInvocationRoutes } from "./invocation-routes.js";
