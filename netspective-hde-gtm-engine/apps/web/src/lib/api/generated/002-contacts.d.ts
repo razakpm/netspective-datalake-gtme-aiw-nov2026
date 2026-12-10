@@ -248,8 +248,8 @@ export interface operations {
                     "application/json": components["schemas"]["ImportRun"];
                 };
             };
-            /** @description Import queued; poll /import-runs/{id}. */
-            202: {
+            /** @description Import completed in this request; the run holds the per-row report (synchronous on the interim SQLite adapter, as for organisations). */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

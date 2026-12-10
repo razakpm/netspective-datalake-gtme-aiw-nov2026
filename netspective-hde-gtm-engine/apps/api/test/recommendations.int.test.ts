@@ -233,9 +233,14 @@ describe("recommendations", () => {
     h.hypothesis(o.id, "onboarding_friction");
     const a = await h.recommendations.recommend(op, { accountId: o.id, contactId: c.id });
     const types = () =>
-      (h.db.raw.prepare("SELECT DISTINCT type FROM outbox_event").all() as { type: string }[]).map(
-        (r) => r.type,
-      );
+      // The setup's contact and ICP fit announcements (feature 002 FR-048) are not this flow's doing.
+      (
+        h.db.raw
+          .prepare(
+            "SELECT DISTINCT type FROM outbox_event WHERE type NOT IN ('contact.identified','icp.fit_assessed')",
+          )
+          .all() as { type: string }[]
+      ).map((r) => r.type);
     expect(types()).toEqual(["offer.recommended"]);
     const accepted = h.recommendations.accept(op, a.id);
     expect(accepted).toMatchObject({ reviewState: "accepted", reviewedBy: "operator-1" });

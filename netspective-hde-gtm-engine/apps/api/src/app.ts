@@ -53,7 +53,8 @@ import {
 import { buildRepliesStack, type RepliesStack } from "./replies-stack.js";
 import { buildIntentStack, type IntentStack } from "./intent-stack.js";
 import { registerIntentRoutes } from "./modules/intent/index.js";
-import { registerContactRoutes } from "./modules/contacts/index.js";
+import { ContactConflictResolver, registerContactRoutes } from "./modules/contacts/index.js";
+import { accountViewHooks, registerIcpRoutes } from "./modules/icp/index.js";
 import { buildPipelineStack, type PipelineStack } from "./pipeline-stack.js";
 import { registerPipelineRoutes } from "./modules/opportunities/index.js";
 import { registerAnalyticsRoutes } from "./modules/analytics/index.js";
@@ -142,7 +143,7 @@ export function buildServices(config: AppConfig, db: SqliteDatabase): Services {
     db,
     phiNotifier,
     identity: new IdentityService(db),
-    accounts: new AccountService(db),
+    accounts: new AccountService(db, accountViewHooks(db)),
     signals,
     signalReviews: new ReviewService(db),
     signalSources: new SourceService(db, config.signals.excerptMaxChars),
@@ -238,6 +239,7 @@ export async function buildHttpApp(config: AppConfig, logger: Logger, services: 
         service: services.accounts,
         authz,
         limits: config.imports,
+        conflicts: new ContactConflictResolver(services.db),
       });
       registerResearchRoutes(app, {
         db: services.db,
@@ -337,7 +339,13 @@ export async function buildHttpApp(config: AppConfig, logger: Logger, services: 
         reader: services.pipeline.reader,
         authz,
       });
-      registerContactRoutes(app, { db: services.db, authz });
+      registerIcpRoutes(app, { db: services.db, authz });
+      registerContactRoutes(app, {
+        db: services.db,
+        authz,
+        hashKey: config.suppressionHashKey,
+        limits: config.imports,
+      });
       registerIntentRoutes(app, {
         db: services.db,
         actions: services.intent.actions,

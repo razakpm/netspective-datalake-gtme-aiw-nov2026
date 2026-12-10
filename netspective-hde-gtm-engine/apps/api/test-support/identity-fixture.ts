@@ -52,7 +52,8 @@ import {
 import { buildRepliesStack, type RepliesStack } from "../src/replies-stack.js";
 import { buildIntentStack, type IntentStack } from "../src/intent-stack.js";
 import { registerIntentRoutes } from "../src/modules/intent/index.js";
-import { registerContactRoutes } from "../src/modules/contacts/index.js";
+import { ContactConflictResolver, registerContactRoutes } from "../src/modules/contacts/index.js";
+import { accountViewHooks, registerIcpRoutes } from "../src/modules/icp/index.js";
 import { buildPipelineStack, type PipelineStack } from "../src/pipeline-stack.js";
 import { registerPipelineRoutes } from "../src/modules/opportunities/index.js";
 import { registerAnalyticsRoutes } from "../src/modules/analytics/index.js";
@@ -161,7 +162,7 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
   const quarantine = new QuarantineService(db, QUARANTINE_KEY);
   const notifier = new PhiNotifier(60_000);
   const jobs = new JobService(db, { now: () => clock.now });
-  const accounts = new AccountService(db);
+  const accounts = new AccountService(db, accountViewHooks(db));
   const signalSettings = { excerptMaxChars: 300, similarityThreshold: 0.85, retentionMonths: 36 };
   const signals = new SignalService(db, signalSettings);
   const signalReviews = new ReviewService(db);
@@ -302,6 +303,7 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
         service: accounts,
         authz,
         limits: { maxBytes: 5_242_880, maxRows: 5000 },
+        conflicts: new ContactConflictResolver(db, () => clock.now),
       });
       registerResearchRoutes(app, {
         db,
@@ -452,7 +454,17 @@ export async function buildIdentityFixture(options: FixtureOptions = {}): Promis
         authz,
         now: () => clock.now,
       });
-      registerContactRoutes(app, { db, authz, now: () => clock.now });
+      registerIcpRoutes(app, { db: db, authz, now: () => clock.now });
+      registerContactRoutes(app, {
+        db,
+        authz,
+        now: () => clock.now,
+        hashKey: loadConfig({
+          NODE_ENV: "test",
+          DATABASE_URL: "postgres://gtm:x@localhost:5432/gtm",
+        }).suppressionHashKey,
+        limits: { maxBytes: 5_242_880, maxRows: 5000 },
+      });
       registerIntentRoutes(app, {
         db,
         actions: intent.actions,

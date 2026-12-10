@@ -50,21 +50,28 @@ const query = (f: Record<string, string | undefined>) => {
   return q ? `?${q}` : "";
 };
 
+async function importCsvTo(kind: "accounts" | "contacts", csv: string, dryRun: boolean) {
+  const response = await fetch(`/api/v1/${kind}/import${dryRun ? "?dry_run=true" : ""}`, {
+    method: "POST",
+    headers: { "content-type": "text/csv", "idempotency-key": newKey() },
+    body: csv,
+  });
+  const body = (await response.json().catch(() => ({}))) as ImportRun & { codes?: unknown };
+  if (!response.ok) {
+    const codes = Array.isArray(body.codes)
+      ? body.codes.filter((c): c is string => typeof c === "string")
+      : [];
+    throw new CatalogueApiError(response.status, codes);
+  }
+  return body;
+}
+
 export const browserAccountsApi: AccountsApi = {
   list: (f) => call("GET", `/accounts${query({ ...f })}`),
-  async importCsv(csv, dryRun) {
-    const response = await fetch(`/api/v1/accounts/import${dryRun ? "?dry_run=true" : ""}`, {
-      method: "POST",
-      headers: { "content-type": "text/csv", "idempotency-key": newKey() },
-      body: csv,
-    });
-    const body = (await response.json().catch(() => ({}))) as ImportRun & { codes?: unknown };
-    if (!response.ok) {
-      const codes = Array.isArray(body.codes)
-        ? body.codes.filter((c): c is string => typeof c === "string")
-        : [];
-      throw new CatalogueApiError(response.status, codes);
-    }
-    return body;
-  },
+  importCsv: (csv, dryRun) => importCsvTo("accounts", csv, dryRun),
+};
+
+/** Feature 002 T099: the contact import uses the same report shape. */
+export const browserContactImportApi: Pick<AccountsApi, "importCsv"> = {
+  importCsv: (csv, dryRun) => importCsvTo("contacts", csv, dryRun),
 };

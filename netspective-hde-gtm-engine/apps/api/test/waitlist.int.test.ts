@@ -80,9 +80,15 @@ describe("the wait-list (V17)", () => {
       contactId: c.id,
     });
     expect(h.waitlist.list(lead, "offer-6").map((e) => e.id)).toEqual([e1.id, e2.id]);
-    expect(h.count("outbox_event", "type NOT IN ('account.created','contact.identified')")).toBe(0);
+    expect(
+      h.count(
+        "outbox_event",
+        "type NOT IN ('account.created','contact.identified','icp.fit_assessed')",
+      ),
+    ).toBe(0);
     expect(h.audit("offer.waitlist.add")).toHaveLength(2);
-    expect(h.anyText(/casey|riverbend|full this month/i)).toBe(false);
+    // Identifiers such as acc-riverbend may appear in events (002 FR-048); names, addresses and the reason may not.
+    expect(h.anyText(/casey|riverbend health|full this month/i)).toBe(false);
   });
 
   it("refuses a duplicate, an unknown account, contact or offer, a short or PHI-like reason", () => {

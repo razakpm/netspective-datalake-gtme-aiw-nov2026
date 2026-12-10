@@ -23,3 +23,6 @@ export {
 export { applyOptOut, optOutsOf, type OptOutInput, type OptOutResult } from "./opt-out.js";
 export { contactsOfAccount } from "./intent-read.js";
 export { registerContactRoutes, type ContactRouteDeps } from "./routes.js";
+export { ContactConflictResolver } from "./conflicts.js";
+export { contactEligibility } from "./routes-records.js";
+export { CONTACT_CSV, makeContactRowProcessor, resolveAccount } from "./import.js";

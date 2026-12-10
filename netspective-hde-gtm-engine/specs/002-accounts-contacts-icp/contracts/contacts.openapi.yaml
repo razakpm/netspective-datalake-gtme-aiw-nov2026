@@ -23,7 +23,7 @@ paths:
         content: { text/csv: { schema: { type: string, maxLength: 5242880 } } }
       responses:
         '200': { description: "Dry-run report (nothing saved).", content: { application/json: { schema: { $ref: '#/components/schemas/ImportRun' } } } }
-        '202': { description: "Import queued; poll /import-runs/{id}.", content: { application/json: { schema: { $ref: '#/components/schemas/ImportRun' } } } }
+        '201': { description: "Import completed in this request; the run holds the per-row report (synchronous on the interim SQLite adapter, as for organisations).", content: { application/json: { schema: { $ref: '#/components/schemas/ImportRun' } } } }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '413': { $ref: '#/components/responses/Problem' }

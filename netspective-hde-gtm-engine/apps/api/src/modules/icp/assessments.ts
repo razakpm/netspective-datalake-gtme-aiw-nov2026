@@ -1,8 +1,16 @@
 import { createHash } from "node:crypto";
 import type { SqliteDatabase, Tx } from "@gtm/db";
-import { bestFit, evaluateFit, parseIcpDefinition, type FitStatus, type IcpKey } from "@gtm/domain";
+import {
+  bestFit,
+  evaluateFit,
+  parseIcpDefinition,
+  toIcpFitAssessedPayload,
+  type FitStatus,
+  type IcpKey,
+} from "@gtm/domain";
 import { v7 as uuidv7 } from "uuid";
 import { currentClassification } from "../accounts/index.js";
+import { writeOutbox } from "../../platform/events/outbox.js";
 import { recordAudit } from "../audit/index.js";
 import type { WriteContext } from "../contacts/index.js";
 import {
@@ -22,16 +30,23 @@ export interface FitSummary {
   byIcp: Partial<Record<IcpKey, FitStatus>>;
 }
 
+export interface AssessResult extends FitSummary {
+  /** The assessments this call stored, one per ICP assessed. */
+  assessmentIds: string[];
+}
+
 export class IcpService {
   constructor(private readonly db: SqliteDatabase) {}
 
-  /** Assess inside the caller's transaction. */
-  assess(tx: Tx, accountId: string, ctx: WriteContext): FitSummary {
+  /** Assess inside the caller's transaction; `only` limits it to one ICP. Announces each result (FR-048). */
+  assess(tx: Tx, accountId: string, ctx: WriteContext, only?: IcpKey): AssessResult {
     const { orgType, staffedBedCount } = currentClassification(tx, accountId);
     const evidence = fitEvidenceFor(tx, accountId);
     const at = (ctx.now ?? (() => new Date()))().toISOString();
     const byIcp: Partial<Record<IcpKey, FitStatus>> = {};
+    const assessmentIds: string[] = [];
     for (const row of activeDefinitions(tx)) {
+      if (only && row.icp !== only) continue;
       const parsed = parseIcpDefinition(JSON.parse(row.rules));
       if (!parsed.ok) continue;
       const result = evaluateFit(parsed.definition, { orgType, staffedBedCount, evidence });
@@ -64,6 +79,26 @@ export class IcpService {
         assessedAt: at,
       });
       byIcp[row.icp] = result.status;
+      assessmentIds.push(id);
+      writeOutbox(
+        tx,
+        {
+          type: "icp.fit_assessed",
+          actor: { id: ctx.actorId, type: ctx.actorType },
+          correlation_id: ctx.correlationId,
+          causation_id: null,
+          idempotency_key: null,
+          payload: toIcpFitAssessedPayload({
+            assessment_id: id,
+            account_id: accountId,
+            icp: row.icp,
+            status: result.status,
+            definition_version: row.version,
+          }),
+          provenance: { source: "icp_rules" },
+        },
+        ctx.now,
+      );
       recordAudit(
         tx,
         {
@@ -79,7 +114,7 @@ export class IcpService {
         ctx.now,
       );
     }
-    return { ...bestFit(byIcp), byIcp };
+    return { ...bestFit(byIcp), byIcp, assessmentIds };
   }
 
   /** The latest stored assessment of each ICP, reduced to the account's best fit. */

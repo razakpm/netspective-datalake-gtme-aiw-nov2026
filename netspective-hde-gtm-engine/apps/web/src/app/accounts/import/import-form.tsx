@@ -5,18 +5,44 @@ import { MutatingAction } from "../../../components/shell/MutatingAction.js";
 import { PageShell } from "../../../components/shell/PageShell.js";
 import { Button } from "../../../components/ui/button.js";
 import { Label } from "../../../components/ui/label.js";
-import { browserAccountsApi, type AccountsApi, type ImportRun } from "../../../lib/accounts-api.js";
+import {
+  browserAccountsApi,
+  browserContactImportApi,
+  type AccountsApi,
+  type ImportRun,
+} from "../../../lib/accounts-api.js";
 import { describeCatalogueError } from "../../../lib/catalogue-http.js";
 
-// Account import (feature 013, FR-011): a CSV upload to POST /accounts/import. The report shows counts and, per
-// row, the outcome and reason codes. Row content is never shown (the API does not return it).
+// Account import (feature 013, FR-011) and contact import (feature 002 T099): a CSV upload to POST
+// /{accounts|contacts}/import. The report shows counts and, per row, the outcome and reason codes. Row content
+// is never shown (the API does not return it).
+const COPY = {
+  accounts: {
+    title: "Import accounts",
+    purpose: "Add organisations from a CSV file. Check it first with a trial run.",
+    action: "Import accounts",
+    permission: "accounts.import",
+  },
+  contacts: {
+    title: "Import contacts",
+    purpose:
+      "Add business contacts from a CSV file. Every row needs a source and a permitted-use basis. Check it first with a trial run.",
+    action: "Import contacts",
+    permission: "contacts.import",
+  },
+} as const;
+
 export function ImportForm({
   permissions,
-  api = browserAccountsApi,
+  api,
+  kind = "accounts",
 }: {
   permissions: readonly string[];
-  api?: AccountsApi;
+  api?: Pick<AccountsApi, "importCsv">;
+  kind?: "accounts" | "contacts";
 }) {
+  const copy = COPY[kind];
+  const importer = api ?? (kind === "contacts" ? browserContactImportApi : browserAccountsApi);
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | undefined>();
   const [run, setRun] = useState<ImportRun | null>(null);
@@ -27,7 +53,7 @@ export function ImportForm({
     setError(undefined);
     setBusy(true);
     try {
-      setRun(await api.importCsv(await file.text(), dryRun));
+      setRun(await importer.importCsv(await file.text(), dryRun));
     } catch (e) {
       setRun(null);
       setError(describeCatalogueError(e));
@@ -37,10 +63,7 @@ export function ImportForm({
   }
 
   return (
-    <PageShell
-      title="Import accounts"
-      purpose="Add organisations from a CSV file. Check it first with a trial run."
-    >
+    <PageShell title={copy.title} purpose={copy.purpose}>
       <div>
         <Label htmlFor="csv">CSV file</Label>
         <input
@@ -52,14 +75,14 @@ export function ImportForm({
         />
         <FormError fieldId="csv" message={error} />
       </div>
-      <MutatingAction permission="accounts.import" permissions={permissions}>
+      <MutatingAction permission={copy.permission} permissions={permissions}>
         <Button
           variant="primary"
           disabled={busy}
           onClick={() => void submit(false)}
           data-mutates="true"
         >
-          Import accounts
+          {copy.action}
         </Button>
       </MutatingAction>
       <Button disabled={busy} onClick={() => void submit(true)} data-mutates="true">

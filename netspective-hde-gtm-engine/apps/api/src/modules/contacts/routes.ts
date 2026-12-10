@@ -1,4 +1,4 @@
-import type { SqliteDatabase, Tx } from "@gtm/db";
+import type { SqliteDatabase } from "@gtm/db";
 import type { FastifyInstance } from "fastify";
 import { v7 as uuidv7 } from "uuid";
 import { z } from "zod";
@@ -6,6 +6,9 @@ import type { Authz } from "../../http/authz.js";
 import { HttpError, parseOrThrow } from "../../http/errors.js";
 import { readIdempotencyKey, runIdempotent } from "../../http/idempotency.js";
 import { recordAudit } from "../audit/index.js";
+import { REL_COLS, relationshipOf, type RelRow } from "./relationship-view.js";
+import { registerContactRecordRoutes } from "./routes-records.js";
+import type { ImportLimits } from "../../platform/imports/service.js";
 import { checkSuppression } from "./suppression.js";
 
 // Contact list, stakeholder roles and evidence routes (feature 002 contract contacts.openapi.yaml, served for the
@@ -15,6 +18,9 @@ import { checkSuppression } from "./suppression.js";
 export interface ContactRouteDeps {
   db: SqliteDatabase;
   authz: Authz;
+  /** Key for the keyed email hash (suppression markers and erasure). */
+  hashKey: string;
+  limits: ImportLimits;
   now?: () => Date;
 }
 
@@ -85,53 +91,19 @@ const EvidenceBody = z
   })
   .strict();
 
-interface RelRow {
-  id: string;
-  account_id: string;
-  contact_id: string;
-  title_stated: string | null;
-  department: string | null;
-  role_inferred: string | null;
-  role_confirmed: string | null;
-  authority_status: "unconfirmed" | "confirmed";
-  started_at: string;
-  ended_at: string | null;
-  end_reason: string | null;
-}
-
-function relationshipOf(tx: Tx, r: RelRow) {
-  const evidenceIds = (
-    tx
-      .prepare(
-        "SELECT evidence_id FROM relationship_evidence WHERE relationship_id = ? ORDER BY evidence_id",
-      )
-      .all(r.id) as { evidence_id: string }[]
-  ).map((e) => e.evidence_id);
-  return {
-    id: r.id,
-    accountId: r.account_id,
-    contactId: r.contact_id,
-    titleStated: r.title_stated ?? "",
-    ...(r.department ? { department: r.department } : {}),
-    roleInferred: r.role_inferred,
-    roleConfirmed: r.role_confirmed,
-    authorityStatus: r.authority_status,
-    evidenceIds,
-    startedAt: r.started_at,
-    endedAt: r.ended_at,
-    endReason: r.end_reason,
-  };
-}
-
-const REL_COLS =
-  "id, account_id, contact_id, title_stated, department, role_inferred, role_confirmed, authority_status, started_at, ended_at, end_reason";
-
 export function registerContactRoutes(app: FastifyInstance, deps: ContactRouteDeps): void {
   const { db, authz } = deps;
   const now = deps.now ?? (() => new Date());
   const read = [authz.authenticate, authz.requirePermission("contacts.read")];
   const editRoles = [authz.authenticate, authz.requirePermission("stakeholders.edit")];
   const record = [authz.authenticate, authz.requirePermission("evidence.record")];
+  registerContactRecordRoutes(app, {
+    db,
+    authz,
+    hashKey: deps.hashKey,
+    limits: deps.limits,
+    ...(deps.now ? { now: deps.now } : {}),
+  });
 
   app.get("/api/v1/contacts", { preHandler: read }, async (request) => {
     const q = parseOrThrow(ListQuery, request.query);

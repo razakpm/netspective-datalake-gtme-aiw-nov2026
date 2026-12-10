@@ -280,6 +280,7 @@ describe("Scenario C: the register download", () => {
     expect(types).toEqual(
       [
         "contact.identified",
+        "icp.fit_assessed",
         "lead_magnet.downloaded",
         "offer.recommended",
         "offer.requested",
