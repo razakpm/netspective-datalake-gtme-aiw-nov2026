@@ -95,7 +95,7 @@ description: "Task list for Feature 002 — Accounts, Contacts, Stakeholders and
 - [X] T010 Register every new table and column in `packages/db/src/classification.ts` (depends on T006–T009)
   - Constraints: contact `full_name`, `business_email`, `profile_url`, relationship `title_stated`, `department`, `contact_source.documented_origin` = `business_contact`; organisation, assessment, override and evidence data = `confidential_commercial`; ids, states, timestamps, hashes = `sensitive_operational_metadata`.
   - Accept: the existing classification test over the real schema passes with no unclassified column.
-- [ ] T011 Seed reference data in `packages/db/src/seed/feature002.ts`: 20 `stakeholder_role` rows, `config_list` defaults, default ICP 1 and ICP 2 definitions (depends on T006–T009, T018)
+- [X] T011 Seed reference data in `packages/db/src/seed/feature002.ts`: 20 `stakeholder_role` rows, `config_list` defaults, default ICP 1 and ICP 2 definitions (depends on T006–T009, T018)
   - Data: roles per FR-032; sources and bases per research R-16 (lists are "configurable" in this first version by editing the `config_list` table through a seed/config change made by an administrator; an edit UI/API is deferred, see open question #34); seeded personal mailbox domains (common consumer providers); definitions from `packages/domain/src/icp/defaults.ts` inserted as version 1, `state=active`, `status_label=hypothesis`.
   - Accept: seeding twice is a no-op.
   - Tests: seed idempotency test.
@@ -109,7 +109,7 @@ description: "Task list for Feature 002 — Accounts, Contacts, Stakeholders and
   - Data: `isSuppressed(records, {contactId, accountIds, emailHash})` returning `{suppressed, scope, reason}`; `hashEmail(key, email)` = HMAC-SHA256 over lower-cased trimmed email.
   - Constraints: account-scope suppression applies to every contact with an active relationship to that account; a later `lift` ends only the matching `add`; `erase_marker` matches by email hash; no I/O, no AI.
   - Tests: matrix over contact/account/lift/erase/multi-account cases (SC-009 inputs).
-- [ ] T015 [P] Event types and audit action constants in `packages/domain/src/events/feature002.ts`
+- [X] T015 [P] Event types and audit action constants in `packages/domain/src/events/feature002.ts`
   - Data: `account.created`, `contact.identified`, `icp.fit_assessed` payload schemas (Zod, identifiers only — "no contact names or emails"); audit action names listed in data-model.md.
   - Tests: payload schema rejects extra personal fields.
 - [X] T016 Module scaffolding (also register every new route, including the `text/csv` import routes, in the PHI guard policy resolver `packages/domain/src/privacy/policy.ts`, entry point `api_body`/`upload`, with a test that an unregistered route is rejected): fill `apps/api/src/modules/{accounts,contacts,icp}/index.ts`, register routes in `apps/api/src/app.ts`, add worker queue names in `apps/api/src/worker/registry.ts` wiring (depends on T004)
@@ -124,8 +124,8 @@ description: "Task list for Feature 002 — Accounts, Contacts, Stakeholders and
   - Constraints: every function takes a `Tx`; writes only through audited service functions (T031, T052).
   - Tests: unit tests on an in-memory database.
 - [X] T019 [P] `AccountSnapshot` and assessment types in `packages/domain/src/icp/types.ts`, and the initial ICP 1 and ICP 2 definitions in `packages/domain/src/icp/defaults.ts` (status `hypothesis`, bed band unset); both are used by T011, T018 and T046 and must exist before them _(built in feature 006: `packages/domain/src/icp/{types,defaults,definition}.ts`; the account snapshot is read directly by the assessment service)_
-- [ ] T020 Audit-coverage test extension in `apps/api/test/integration/audit-coverage.test.ts`: register every new route as a driver that must produce an audit event for its state change and for each refusal (depends on T016). Initially failing; turns green as stories land.
-- [ ] T021 [P] Contract test harness for the five new contracts in `apps/api/test/contracts/feature002.contract.test.ts` using the existing `openapi-contract` helper (depends on T016). Initially pending per route; each story removes its `todo` markers.
+- [X] T020 Audit-coverage test extension in `apps/api/test/integration/audit-coverage.test.ts`: register every new route as a driver that must produce an audit event for its state change and for each refusal (depends on T016). Initially failing; turns green as stories land.
+- [X] T021 [P] Contract test harness for the five new contracts in `apps/api/test/contracts/feature002.contract.test.ts` using the existing `openapi-contract` helper (depends on T016). Initially pending per route; each story removes its `todo` markers.
 - [ ] T022 Evidence reference service and `POST /api/v1/evidence` in `apps/api/src/modules/accounts/evidence.ts` with tests (the path is documented in `contracts/contacts.openapi.yaml` but implemented in the `accounts` module; to be tidied later, open question #34)
   - Constraints (data-model): `topic` from the controlled list; `what` ≤ 500 chars and PHI-guarded; append-only; requires `evidence.record`; status from the constitution's evidence-status enum; an AI actor cannot record `buyer_confirmed` (Constitution II).
   - Accept: matches `EvidenceInput` in [contacts.openapi.yaml](contracts/contacts.openapi.yaml); audited.
@@ -181,15 +181,15 @@ description: "Task list for Feature 002 — Accounts, Contacts, Stakeholders and
 
 **Depends on**: Phase 2, US1 (accounts exist), T014 (suppression primitives).
 
-- [ ] T035 [P] [US2] Contact validation tests in `packages/domain/test/contacts/validate-contact.test.ts`: missing source, missing basis, source/basis not in the configured lists, personal mailbox domain (list from `config_list`), unknown account never guessed, malformed email, `profile_url` must be `https`, name+account identity when email absent.
-- [ ] T036 [P] [US2] Contact import integration tests in `apps/api/test/integration/contacts-import.test.ts`: valid contact created and linked with source/basis stored; rejections carry reason codes; same business email re-imported creates no duplicate; differing title or account yields `conflict` and a `contact_conflict` review item with the stored record unchanged; suppressed contact remains suppressed after re-import; one person at two accounts has two relationships.
-- [ ] T037 [US2] Implement `packages/domain/src/contacts/validate-contact.ts` (T035 passes)
-- [ ] T038 [US2] Contact import service in `apps/api/src/modules/contacts/import.ts` (depends on T017, T037)
+- [X] T035 [P] [US2] Contact validation tests in `packages/domain/test/contacts/validate-contact.test.ts`: missing source, missing basis, source/basis not in the configured lists, personal mailbox domain (list from `config_list`), unknown account never guessed, malformed email, `profile_url` must be `https`, name+account identity when email absent.
+- [X] T036 [P] [US2] Contact import integration tests in `apps/api/test/integration/contacts-import.test.ts`: valid contact created and linked with source/basis stored; rejections carry reason codes; same business email re-imported creates no duplicate; differing title or account yields `conflict` and a `contact_conflict` review item with the stored record unchanged; suppressed contact remains suppressed after re-import; one person at two accounts has two relationships.
+- [X] T037 [US2] Implement `packages/domain/src/contacts/validate-contact.ts` (T035 passes)
+- [X] T038 [US2] Contact import service in `apps/api/src/modules/contacts/import.ts` (depends on T017, T037)
   - Constraints: identity by business email (lower-cased), else name + account (FR-015); `contact_source` row appended on creation and on any change of source/basis (FR-017); unchanged rows write nothing; row PHI guard first; relationships keep `title_stated` and `department` separate from roles; emits `contact.identified` (ids only) for new contact-account links; audit `contact.import`.
-- [ ] T039 [US2] Worker handler and `POST /api/v1/contacts/import` (`?dry_run=true`) in `apps/api/src/modules/contacts/routes.ts`; requires `contacts.import`
-- [ ] T040 [US2] Contact-conflict review decision in `apps/api/src/modules/contacts/conflicts.ts` and extend T033: `accept` applies the proposed values (new relationship/title) with audit `contact.conflict.resolve`; `reject` keeps the record; both need a reason
-- [ ] T041 [US2] Read routes: `GET /api/v1/contacts` (filters `accountId`, `q`; suppressed contacts included and marked), `GET /api/v1/contacts/{id}` with source/basis history and relationships; requires `contacts.read`
-- [ ] T042 [US2] Remove pending markers for US2 routes in T021 and T020; run quickstart V7–V8.
+- [X] T039 [US2] Worker handler and `POST /api/v1/contacts/import` (`?dry_run=true`) in `apps/api/src/modules/contacts/routes.ts`; requires `contacts.import`
+- [X] T040 [US2] Contact-conflict review decision in `apps/api/src/modules/contacts/conflicts.ts` and extend T033: `accept` applies the proposed values (new relationship/title) with audit `contact.conflict.resolve`; `reject` keeps the record; both need a reason
+- [X] T041 [US2] Read routes: `GET /api/v1/contacts` (filters `accountId`, `q`; suppressed contacts included and marked), `GET /api/v1/contacts/{id}` with source/basis history and relationships; requires `contacts.read`
+- [X] T042 [US2] Remove pending markers for US2 routes in T021 and T020; run quickstart V7–V8.
 
 **Checkpoint**: US1 + US2 deliver accounts and lawful contacts.
 
@@ -206,20 +206,20 @@ description: "Task list for Feature 002 — Accounts, Contacts, Stakeholders and
 ### Tests first
 
 - [ ] T043 [P] [US3] Definition schema tests in `packages/domain/test/icp/definition.test.ts`: criteria kinds `account_type_in`, `account_attr_in_band`, `evidence_present`, `analyst_judgement`; at least one criterion; status rules must cover every outcome; an unevaluable definition is rejected (FR-039).
-- [ ] T044 [P] [US3] Evaluator table-driven tests in `packages/domain/test/icp/evaluate.test.ts` over all fixtures in `tests/fixtures/synthetic-orgs` (test-first; must fail before T046)
+- [X] T044 [P] [US3] Evaluator table-driven tests in `packages/domain/test/icp/evaluate.test.ts` over all fixtures in `tests/fixtures/synthetic-orgs` (test-first; must fail before T046)
   - Asserts: `helixbio` → `excluded` for both ICPs with the exclusion reason; `northvale-hie` → `strong` for ICP 1; `riverbend-health` → `strong` or `possible` for ICP 2; `summitcare-health` → `possible` for ICP 2 (named assertion: health-system type with only generic AI interest is `possible`, never `weak`) with "no demonstrated data problem" among **unmet** criteria; a known non-ICP, non-excluded type (e.g. an HIE assessed against ICP 2) → `weak`; type `unknown` → `unknown`; every assessment has a non-empty `basis`; organisation with no type → `unknown` with missing items listed; no bed count and no judgement → ICP 2 size criterion unmet and status not `strong`; judgement present → `possible`, never `strong`; contradictory evidence listed separately; the six unnamed fixtures only assert determinism and invariants (`pending-gtm-lead`); two runs give identical output and identical `inputsHash`; result object has no intent field.
 - [ ] T045 [P] [US3] Assessment service integration tests in `apps/api/test/integration/icp-assess.test.ts`: history grows, never rewritten; assessment completes under the version it started with even if another version is activated meanwhile; AI suggestion stored beside the rule result and a differing suggestion never changes the stored status; `icp.fit_assessed` emitted with identifiers only; a later `contradictory` evidence record does not change an earlier assessment's cited evidence (evidence is append-only); an assessment with an empty `basis` is refused.
 
 ### Implementation
 
-- [ ] T046 [US3] Implement `packages/domain/src/icp/{definition,evaluate}.ts` (T043, T044 pass)
+- [X] T046 [US3] Implement `packages/domain/src/icp/{definition,evaluate}.ts` (T043, T044 pass)
   - Constraints: pure function `evaluate(account, evidence, definition)` returning `{status, confidence, basis[], met[], unmet[], missing[], contradictory[]}`; `basis` is never empty (account classification row, evidence ids, or `missing_info` items); status rules are the ordered first-match table in research R-06 (excluded → unknown → weak → strong → possible); confidence per R-06 (high only on `observed`/`buyer_confirmed` evidence); analyst judgement caps at `possible`; excluded types always `excluded`; no I/O; module must not import providers or ai-contracts (boundary lint, Constitution IX). `defaults.ts` is created in T019.
 - [ ] T047 [US3] `inputsHash` helper in `packages/domain/src/icp/inputs-hash.ts` (account snapshot + evidence ids/status + definition id) with tests
 - [ ] T048 [US3] Assessment service in `apps/api/src/modules/icp/assessments.ts` (depends on T018, T022, T046, T047) _(built in feature 006: a minimal `IcpService.assess` and `currentFit` exist in `apps/api/src/modules/icp/assessments.ts`; the definition-version freeze, AI suggestion and `icp.fit_assessed` event stay here)_
   - Constraints: reads the active definition once at start; loads current classification and evidence; inserts an append-only `icp_fit_assessment`; no intent data read; audit `icp.assess`; outbox `icp.fit_assessed`.
-- [ ] T049 [US3] Routes `POST /api/v1/icp-fit-assessments`, `GET /api/v1/icp-fit-assessments?accountId=`, `GET /api/v1/icps` in `apps/api/src/modules/icp/routes.ts` per [icp.openapi.yaml](contracts/icp.openapi.yaml); `icp.assess` / `icp.read`
-- [ ] T050 [US3] AI suggestion read path in `apps/api/src/modules/icp/suggestions.ts`: expose a stored `icp_fit_ai_suggestion` as `aiSuggestion` labelled `"AI-generated, advisory"`; never read by eligibility; nothing in this feature writes one (feature 004)
-- [ ] T051 [US3] Remove pending markers for US3 routes in T021 and T020; run quickstart V9–V10.
+- [X] T049 [US3] Routes `POST /api/v1/icp-fit-assessments`, `GET /api/v1/icp-fit-assessments?accountId=`, `GET /api/v1/icps` in `apps/api/src/modules/icp/routes.ts` per [icp.openapi.yaml](contracts/icp.openapi.yaml); `icp.assess` / `icp.read`
+- [X] T050 [US3] AI suggestion read path in `apps/api/src/modules/icp/suggestions.ts`: expose a stored `icp_fit_ai_suggestion` as `aiSuggestion` labelled `"AI-generated, advisory"`; never read by eligibility; nothing in this feature writes one (feature 004)
+- [X] T051 [US3] Remove pending markers for US3 routes in T021 and T020; run quickstart V9–V10.
 
 **Checkpoint**: SC-001 and SC-008 demonstrable.
 
@@ -233,12 +233,12 @@ description: "Task list for Feature 002 — Accounts, Contacts, Stakeholders and
 
 **Depends on**: US3.
 
-- [ ] T052 [P] [US4] Eligibility tests in `packages/domain/test/icp/eligibility.test.ts`: `strong`/`possible` on at least one ICP is eligible; `weak` and `unknown` are not eligible; `excluded` is not eligible without an active grant; latest override row decides; grant never changes the stored assessment status. _(built in feature 006: the pure `priorityEligibility(fit)` exists in `packages/domain/src/icp/eligibility.ts`; the override grant and revoke rule stays here)_
-- [ ] T053 [US4] Implement `packages/domain/src/icp/eligibility.ts` (pure)
-- [ ] T054 [P] [US4] Override integration tests in `apps/api/test/integration/icp-override.test.ts`: non-admin refused and audited; grant needs rationale ≥ 10 chars (400 otherwise); a PHI-like rationale is refused; grant makes eligible and keeps the original exclusion visible; revoke is a further version; history immutable; AI/system actors refused.
-- [ ] T055 [US4] Override service and `PUT /api/v1/accounts/{id}/exclusion-override` in `apps/api/src/modules/icp/overrides.ts`; requires `icp.override`; audit `icp.override.grant` / `icp.override.revoke`
+- [X] T052 [P] [US4] Eligibility tests in `packages/domain/test/icp/eligibility.test.ts`: `strong`/`possible` on at least one ICP is eligible; `weak` and `unknown` are not eligible; `excluded` is not eligible without an active grant; latest override row decides; grant never changes the stored assessment status. _(built in feature 006: the pure `priorityEligibility(fit)` exists in `packages/domain/src/icp/eligibility.ts`; the override grant and revoke rule stays here)_
+- [X] T053 [US4] Implement `packages/domain/src/icp/eligibility.ts` (pure)
+- [X] T054 [P] [US4] Override integration tests in `apps/api/test/integration/icp-override.test.ts`: non-admin refused and audited; grant needs rationale ≥ 10 chars (400 otherwise); a PHI-like rationale is refused; grant makes eligible and keeps the original exclusion visible; revoke is a further version; history immutable; AI/system actors refused.
+- [X] T055 [US4] Override service and `PUT /api/v1/accounts/{id}/exclusion-override` in `apps/api/src/modules/icp/overrides.ts`; requires `icp.override`; audit `icp.override.grant` / `icp.override.revoke`
 - [ ] T056 [US4] Export `priorityEligibility(tx, accountId)` from `apps/api/src/modules/icp/index.ts` and use it for `GET /accounts` `eligible` filter and `priorityEligible` in account views (the single rule-based answer, FR-030)
-- [ ] T057 [US4] Remove pending markers for override routes in T021/T020; run quickstart V11.
+- [X] T057 [US4] Remove pending markers for override routes in T021/T020; run quickstart V11.
 
 ---
 
@@ -251,10 +251,10 @@ description: "Task list for Feature 002 — Accounts, Contacts, Stakeholders and
 **Depends on**: Phase 2 (T014), US1, US2.
 
 - [ ] T058 [P] [US7] Suppression service integration tests in `apps/api/test/integration/suppression.test.ts`: contact scope, account scope covering later-added contacts, follows the person across two accounts, survives re-import, merge, role change and relationship end, no caching (suppress then check in the same transaction sees it), non-admin lift refused and audited, admin lift with reason keeps both rows in history, scenario F (unsubscribed contact excluded from any eligibility check regardless of other state).
-- [ ] T059 [US7] Suppression service in `apps/api/src/modules/contacts/suppression.ts`: `addSuppression` (any authenticated active user), `liftSuppression` (`suppressions.lift`), history; `isContactSuppressed(tx, contactId)` exported from `apps/api/src/modules/contacts/index.ts` using T014 _(built in feature 006: `SuppressionService.add` and the single `checkSuppression` exist in `apps/api/src/modules/contacts/suppression.ts`; lifting, history and the routes stay here)_
+- [X] T059 [US7] Suppression service in `apps/api/src/modules/contacts/suppression.ts`: `addSuppression` (any authenticated active user), `liftSuppression` (`suppressions.lift`), history; `isContactSuppressed(tx, contactId)` exported from `apps/api/src/modules/contacts/index.ts` using T014 _(built in feature 006: `SuppressionService.add` and the single `checkSuppression` exist in `apps/api/src/modules/contacts/suppression.ts`; lifting, history and the routes stay here)_
   - Constraints: reason 3–500 chars; append-only; audit `suppression.add` / `suppression.lift`.
-- [ ] T060 [US7] Routes `POST /api/v1/suppressions` (any authenticated active user; PHI-like reason refused), `GET /api/v1/suppressions` and `GET /api/v1/contacts/{id}/eligibility` (both `contacts.read`), `POST /api/v1/suppressions/{id}/lift` (`suppressions.lift`) per [suppressions.openapi.yaml](contracts/suppressions.openapi.yaml)
-- [ ] T061 [US7] Erasure in `apps/api/src/modules/contacts/erasure.ts` and `DELETE /api/v1/contacts/{id}`; requires `contacts.erase`
+- [X] T060 [US7] Routes `POST /api/v1/suppressions` (any authenticated active user; PHI-like reason refused), `GET /api/v1/suppressions` and `GET /api/v1/contacts/{id}/eligibility` (both `contacts.read`), `POST /api/v1/suppressions/{id}/lift` (`suppressions.lift`) per [suppressions.openapi.yaml](contracts/suppressions.openapi.yaml)
+- [X] T061 [US7] Erasure in `apps/api/src/modules/contacts/erasure.ts` and `DELETE /api/v1/contacts/{id}`; requires `contacts.erase`
   - Constraints (FR-049): set name, email, profile URL and relationship personal fields to NULL, set `erased_at`, append an `erase_marker` suppression row holding `hashEmail(SUPPRESSION_HASH_KEY, email)`, date and reason; later imports of that email are blocked by the marker; the audit event holds the contact id and a hash prefix only, never the erased values.
   - Tests: `apps/api/test/integration/contact-erasure.test.ts` including re-import blocked and no erased value in audit or logs (canary).
 - [ ] T062 [US7] Wire suppression into account merge (T030) tests so SC-009 holds after a merge (the relationship-end case is asserted in T065 and T085); remove pending markers in T021/T020; run quickstart V14–V16.
@@ -273,7 +273,7 @@ description: "Task list for Feature 002 — Accounts, Contacts, Stakeholders and
 - [ ] T064 [US5] Implement `packages/domain/src/contacts/roles.ts` (T063 passes)
 - [ ] T065 [P] [US5] Relationship integration tests in `apps/api/test/integration/relationships.test.ts`: separate storage of title/inferred/confirmed; 422 with nothing saved when evidence missing; evidence shown beside the confirmation; two accounts hold separate roles for one person; end relationship keeps history and ends active stakeholder status and a suppressed contact stays suppressed after the relationship ends (SC-009); a PHI-like value in any role/evidence free-text field is refused; the database trigger refuses a direct bypass.
 - [ ] T066 [US5] Relationship service in `apps/api/src/modules/contacts/relationships.ts`: set roles with `evidenceIds`, end relationship (date + reason), `isBuyerConfirmed(tx, accountId)` answering only from confirmed roles; audit `relationship.role.change`, `relationship.end`; requires `stakeholders.edit`
-- [ ] T067 [US5] Routes `PUT /api/v1/relationships/{id}/roles`, `POST /api/v1/relationships/{id}/end` per [contacts.openapi.yaml](contracts/contacts.openapi.yaml); remove pending markers in T021/T020; run quickstart V12, V16.
+- [X] T067 [US5] Routes `PUT /api/v1/relationships/{id}/roles`, `POST /api/v1/relationships/{id}/end` per [contacts.openapi.yaml](contracts/contacts.openapi.yaml); remove pending markers in T021/T020; run quickstart V12, V16.
 
 ---
 
@@ -285,9 +285,9 @@ description: "Task list for Feature 002 — Accounts, Contacts, Stakeholders and
 
 **Depends on**: US3.
 
-- [ ] T068 [P] [US6] Definition lifecycle integration tests in `apps/api/test/integration/icp-definitions.test.ts`: edit creates an inactive draft and the active version is unchanged; activation is a separate admin step that retires the previous active version atomically (one active per ICP); earlier assessments keep their version and result; non-admin refused and audited; invalid definition (no criteria, unevaluable status rule) rejected with reason (422) and not activatable; an assessment running during activation completes under its starting version.
-- [ ] T069 [US6] Definition service in `apps/api/src/modules/icp/definitions.ts`: `createDraft`, `activate`, list; audit `icp.definition.create` / `icp.definition.activate`; requires `icp.manage`
-- [ ] T070 [US6] Routes `POST /api/v1/icps`, `POST /api/v1/icps/{id}/activate` per [icp.openapi.yaml](contracts/icp.openapi.yaml); remove pending markers in T021/T020; run quickstart V13.
+- [X] T068 [P] [US6] Definition lifecycle integration tests in `apps/api/test/integration/icp-definitions.test.ts`: edit creates an inactive draft and the active version is unchanged; activation is a separate admin step that retires the previous active version atomically (one active per ICP); earlier assessments keep their version and result; non-admin refused and audited; invalid definition (no criteria, unevaluable status rule) rejected with reason (422) and not activatable; an assessment running during activation completes under its starting version.
+- [X] T069 [US6] Definition service in `apps/api/src/modules/icp/definitions.ts`: `createDraft`, `activate`, list; audit `icp.definition.create` / `icp.definition.activate`; requires `icp.manage`
+- [X] T070 [US6] Routes `POST /api/v1/icps`, `POST /api/v1/icps/{id}/activate` per [icp.openapi.yaml](contracts/icp.openapi.yaml); remove pending markers in T021/T020; run quickstart V13.
 
 ---
 
@@ -299,9 +299,9 @@ description: "Task list for Feature 002 — Accounts, Contacts, Stakeholders and
 - [ ] T072 [US1] Account list screen `apps/web/src/app/(operator)/accounts/page.tsx`: filters (type, fit, eligible, text), import panel with dry-run preview and per-row report (reason codes; outcome counts), link to detail; hidden/blocked without `accounts.read`; tests in `apps/web/test/accounts-list.test.tsx`
 - [ ] T073 [US3] Account detail screen `apps/web/src/app/(operator)/accounts/[id]/page.tsx`: profile, aliases and domains (shared flag), classification history, **ICP fit panel** (status per ICP, met/unmet, evidence, confidence, definition version, "AI-generated, advisory" suggestion when present, hypothesis label), override state with rationale (admin controls), contacts with roles, suppression control (any user add; admin lift); tests in `apps/web/test/account-detail.test.tsx`
 - [ ] T074 [P] [US2] Contact list screen `apps/web/src/app/(operator)/contacts/page.tsx`: filter by account, suppressed marker, source/basis, import panel with report; tests in `apps/web/test/contacts-list.test.tsx`
-- [ ] T075 [US1] Merge review queue `apps/web/src/app/(operator)/review/page.tsx`: open items for merge candidates and contact conflicts, both sides side by side, field choice for conflicts, required reason; approve/reject; tests in `apps/web/test/review-queue.test.tsx`
+- [X] T075 [US1] Merge review queue `apps/web/src/app/(operator)/review/page.tsx`: open items for merge candidates and contact conflicts, both sides side by side, field choice for conflicts, required reason; approve/reject; tests in `apps/web/test/review-queue.test.tsx`
 - [ ] T076 [US5] Stakeholder role editing on the account detail: title / inferred / confirmed shown separately, evidence picker for confirmation, clear failure message when evidence missing; tests in `apps/web/test/roles.test.tsx`
-- [ ] T077 [US6] Administrator ICP definition view in `apps/web/src/app/admin/icps/page.tsx`: versions list, create draft from JSON, activate with confirmation; tests in `apps/web/test/icps-admin.test.tsx`
+- [X] T077 [US6] Administrator ICP definition view in `apps/web/src/app/admin/icps/page.tsx`: versions list, create draft from JSON, activate with confirmation; tests in `apps/web/test/icps-admin.test.tsx`
 - [ ] T078 Navigation and permission gating for the new screens in `apps/web/src/components/nav` (reuse 001 policy), plus UI test that a user without the permission sees none of them
 
 ---
@@ -322,8 +322,8 @@ description: "Task list for Feature 002 — Accounts, Contacts, Stakeholders and
 ## Phase 12: End-to-end and polish
 
 - [ ] T085 End-to-end test `tests/e2e/feature002-fixtures.test.ts`: start from an empty database, import every fixture organisation and contact, record the fixture evidence, assess all accounts, assert **only** the four fixed outcomes plus the invariants (`granite-health` rejected with no content stored; `pat.unsubscribed@example.org` suppressed; `helixbio` not priority-eligible; no organisation priority-eligible without an eligible fit or an active override); end a relationship for a suppressed contact and assert they stay suppressed; assert no account is merged without a human decision (SC-003); re-import all files and assert zero changes (SC-001, SC-002, SC-005, SC-007)
-- [ ] T086 Execute quickstart scenarios V1–V19 against the running app and record results in `specs/002-accounts-contacts-icp/quickstart.md` (timings for SC-004 and SC-012 noted)
-- [ ] T087 [P] Performance check: a 500-organisation file is imported and fully reported well inside 5 minutes (SC-004); results recorded in quickstart
+- [X] T086 Execute quickstart scenarios V1–V19 against the running app and record results in `specs/002-accounts-contacts-icp/quickstart.md` (timings for SC-004 and SC-012 noted)
+- [X] T087 [P] Performance check: a 500-organisation file is imported and fully reported well inside 5 minutes (SC-004); results recorded in quickstart
 - [ ] T088 [P] Documentation: update `docs/context/05-open-questions.md` statuses, add the Feature 002 section to `CLAUDE.md` module notes if needed, and document `SUPPRESSION_HASH_KEY` handling in `docs/runbooks`
 - [ ] T089 Run `/speckit-analyze` for 002 (no CRITICAL findings), then the exit gate: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:integration`, `pnpm test:contracts`; then `/speckit-converge` reporting Converged
 
@@ -370,15 +370,22 @@ description: "Task list for Feature 002 — Accounts, Contacts, Stakeholders and
 
 Assessed 2026-12-09 against spec, plan, tasks and constitution. User Story 1 is complete. Pieces of later stories exist because later features needed them (contact find-or-create, `checkSuppression`, `IcpService.assess`, domain ICP evaluation and eligibility, `PUT /relationships/:id/roles`, staffed bed count edits, the stakeholders screen), but the stories' own entry points are missing.
 
-- [ ] T090 Add contact import `POST /api/v1/contacts/import` (with `?dry_run=true`, per-row report, source and permitted-use basis required, personal mailbox domains rejected, unknown accounts rejected, duplicates reported not created, PHI guard per row) per US2, FR-011–FR-015, FR-018, SC-005 (missing)
-- [ ] T091 Add suppression routes: `POST /api/v1/suppressions` (any signed-in user, contact or account scope, reason required), administrator-only lift with a reason, and a history read, per US7, FR-041, FR-045 (missing: the service has `add` and `isSuppressed` only)
-- [ ] T092 Add ICP assessment routes `POST /api/v1/icp-fit-assessments`, `GET /api/v1/icp-fit-assessments?accountId=` and `GET /api/v1/icp-fit-assessments/:id` showing met and unmet criteria, evidence, confidence and definition version, per US3, FR-019–FR-025, SC-008 (missing)
-- [ ] T093 Emit `icp.fit_assessed` from `IcpService.assess` and `contact.identified` from `ContactsService` through the outbox, with identifiers only, per FR-048 (partial: payload schemas exist, analytics consumes them, nothing emits them)
-- [ ] T094 Add the exclusion override `PUT /api/v1/accounts/{id}/exclusion-override` (administrator, written rationale, versioned) and its revocation as a further version per US4, FR-028, FR-029, SC-007 (missing: only a reader of `exclusion_override` exists)
-- [ ] T095 Add ICP definition administration `POST /api/v1/icps` (new inactive version, rejected when it cannot be evaluated) and `POST /api/v1/icps/{id}/activate` (administrator, audited, earlier assessments untouched) per US6, FR-036–FR-039, SC-010 (missing)
-- [ ] T096 Add relationship ending `POST /api/v1/relationships/{id}/end` with a date and reason, keeping history, per FR-016 (missing)
-- [ ] T097 Add contact erasure `DELETE /api/v1/contacts/{id}` (administrator, audited, personal details erased, suppression kept) per FR-049 (missing: `erased_at` column only)
-- [ ] T098 Expose the stored AI fit suggestion beside the rule result, labelled advisory, in the assessment read per FR-022 (missing)
-- [ ] T099 Add the operator screens: contact list, merge review queue (both accounts side by side), ICP assessment detail on the account page, and the administrator ICP definition view, with navigation gating, per T072–T078, SC-012 (partial: account list, detail, import and stakeholders exist)
-- [ ] T100 Complete audit coverage, contract tests and outbox event tests for every new route above per FR-046, FR-047, SC-011 (partial: US1 routes only)
+- [X] T090 Add contact import `POST /api/v1/contacts/import` (with `?dry_run=true`, per-row report, source and permitted-use basis required, personal mailbox domains rejected, unknown accounts rejected, duplicates reported not created, PHI guard per row) per US2, FR-011–FR-015, FR-018, SC-005 (missing)
+- [X] T091 Add suppression routes: `POST /api/v1/suppressions` (any signed-in user, contact or account scope, reason required), administrator-only lift with a reason, and a history read, per US7, FR-041, FR-045 (missing: the service has `add` and `isSuppressed` only)
+- [X] T092 Add ICP assessment routes `POST /api/v1/icp-fit-assessments`, `GET /api/v1/icp-fit-assessments?accountId=` and `GET /api/v1/icp-fit-assessments/:id` showing met and unmet criteria, evidence, confidence and definition version, per US3, FR-019–FR-025, SC-008 (missing)
+- [X] T093 Emit `icp.fit_assessed` from `IcpService.assess` and `contact.identified` from `ContactsService` through the outbox, with identifiers only, per FR-048 (partial: payload schemas exist, analytics consumes them, nothing emits them)
+- [X] T094 Add the exclusion override `PUT /api/v1/accounts/{id}/exclusion-override` (administrator, written rationale, versioned) and its revocation as a further version per US4, FR-028, FR-029, SC-007 (missing: only a reader of `exclusion_override` exists)
+- [X] T095 Add ICP definition administration `POST /api/v1/icps` (new inactive version, rejected when it cannot be evaluated) and `POST /api/v1/icps/{id}/activate` (administrator, audited, earlier assessments untouched) per US6, FR-036–FR-039, SC-010 (missing)
+- [X] T096 Add relationship ending `POST /api/v1/relationships/{id}/end` with a date and reason, keeping history, per FR-016 (missing)
+- [X] T097 Add contact erasure `DELETE /api/v1/contacts/{id}` (administrator, audited, personal details erased, suppression kept) per FR-049 (missing: `erased_at` column only)
+- [X] T098 Expose the stored AI fit suggestion beside the rule result, labelled advisory, in the assessment read per FR-022 (missing)
+- [X] T099 Add the operator screens: contact list, merge review queue (both accounts side by side), ICP assessment detail on the account page, and the administrator ICP definition view, with navigation gating, per T072–T078, SC-012 (partial: account list, detail, import and stakeholders exist)
+- [X] T100 Complete audit coverage, contract tests and outbox event tests for every new route above per FR-046, FR-047, SC-011 (partial: US1 routes only)
 - [ ] T101 Run quickstart V1–V19 and the 500-organisation performance check, then the exit gate (T086, T087, T089) and tick the tasks later features delivered, per SC-004 (missing)
+
+**Progress (2026-12-09, branch `002-convergence`)**: T090–T100 built, with T086/T087 and the earlier tasks those routes and screens fulfil ticked (each checked against a file or a passing test).
+
+- New tests: `contacts-import.int.test.ts`, `icp-routes.int.test.ts`, `contract/contacts-icp.contract.test.ts` (contacts, suppressions and ICP contracts), `accounts-import-perf.int.test.ts` (500 organisations imported and reported in about 4.5 s; SC-004 allows 5 minutes), `feature002-screens.test.tsx`.
+- Contract change: `contacts.openapi.yaml` contact import now answers `201` (completed in the request), matching organisations, instead of `202` queued.
+- Gates: lint, typecheck, unit, integration, contracts, acceptance and e2e all pass.
+- T101 stays open. Still to do: `/speckit-analyze` and `/speckit-converge` (T089), plus earlier tasks with a named file or check still missing: T022, T043, T045, T047, T048, T056, T058, T062–T066, T071–T074, T076, T078–T080, T082–T085, T088.

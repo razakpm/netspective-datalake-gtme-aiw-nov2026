@@ -1,6 +1,12 @@
 import type { SqliteDatabase, Tx } from "@gtm/db";
-import { keyedEmailHash, validateContact, type ActorType } from "@gtm/domain";
+import {
+  keyedEmailHash,
+  toContactIdentifiedPayload,
+  validateContact,
+  type ActorType,
+} from "@gtm/domain";
 import { v7 as uuidv7 } from "uuid";
+import { writeOutbox } from "../../platform/events/outbox.js";
 import { recordAudit } from "../audit/index.js";
 import {
   activeConfigValues,
@@ -109,6 +115,24 @@ export class ContactsService {
         outcome: "success",
         after: { source: input.source, basis: input.basis },
         correlationId: ctx.correlationId,
+      },
+      ctx.now,
+    );
+    // Announce the new contact with identifiers only (FR-048).
+    writeOutbox(
+      tx,
+      {
+        type: "contact.identified",
+        actor: { id: ctx.actorId, type: ctx.actorType },
+        correlation_id: ctx.correlationId,
+        causation_id: null,
+        idempotency_key: null,
+        payload: toContactIdentifiedPayload({
+          contact_id: id,
+          account_id: input.accountId,
+          source: input.source,
+        }),
+        provenance: { source: input.source },
       },
       ctx.now,
     );

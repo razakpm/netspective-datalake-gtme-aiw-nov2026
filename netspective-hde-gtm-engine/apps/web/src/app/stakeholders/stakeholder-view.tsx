@@ -38,6 +38,25 @@ interface Row {
   suppressed: boolean;
 }
 
+type RecordAction = "suppress" | "end" | "erase";
+const ACTION_COPY: Record<RecordAction, { title: string; button: string; hint: string }> = {
+  suppress: {
+    title: "Do not contact",
+    button: "Record suppression",
+    hint: "Takes effect at once for every feature. Only an administrator can lift it.",
+  },
+  end: {
+    title: "End relationship",
+    button: "End relationship",
+    hint: "Records that this person left the organisation. The history is kept.",
+  },
+  erase: {
+    title: "Erase contact",
+    button: "Erase personal details",
+    hint: "Removes name, title, email and profile. A marker blocks any later import of the same email.",
+  },
+};
+
 export function StakeholderView({
   accountId,
   permissions,
@@ -51,6 +70,7 @@ export function StakeholderView({
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Row | null>(null);
   const [recording, setRecording] = useState<Row | null>(null);
+  const [recordAction, setRecordAction] = useState<{ row: Row; kind: RecordAction } | null>(null);
   const [message, setMessage] = useState<string | undefined>();
 
   const load = useCallback(() => {
@@ -77,6 +97,10 @@ export function StakeholderView({
 
   const canEdit = permissions.includes("stakeholders.edit");
   const canRecord = permissions.includes("evidence.record");
+  // FR-041 lets any signed-in person suppress; the screen offers it to people who work with contacts.
+  const canSuppress = canEdit || permissions.includes("contacts.edit");
+  const canEnd = permissions.includes("contacts.edit");
+  const canErase = permissions.includes("contacts.erase");
   const columns: DataColumn<Row>[] = [
     {
       id: "person",
@@ -108,7 +132,7 @@ export function StakeholderView({
       accessor: (r) => r.rel.authorityStatus,
       cell: (r) => <EvidenceBadge display={roleDisplay(r.rel)} />,
     },
-    ...(canEdit || canRecord
+    ...(canEdit || canRecord || canSuppress || canEnd || canErase
       ? [
           {
             id: "actions",
@@ -134,6 +158,33 @@ export function StakeholderView({
                     Record evidence
                   </Button>
                 </MutatingAction>
+                {canSuppress && !r.suppressed ? (
+                  <Button
+                    aria-label={`Do not contact ${r.person}`}
+                    onClick={() => setRecordAction({ row: r, kind: "suppress" })}
+                    data-mutates="true"
+                  >
+                    Do not contact
+                  </Button>
+                ) : null}
+                <MutatingAction permission="contacts.edit" permissions={permissions}>
+                  <Button
+                    aria-label={`End relationship for ${r.person}`}
+                    onClick={() => setRecordAction({ row: r, kind: "end" })}
+                    data-mutates="true"
+                  >
+                    End relationship
+                  </Button>
+                </MutatingAction>
+                <MutatingAction permission="contacts.erase" permissions={permissions}>
+                  <Button
+                    aria-label={`Erase ${r.person}`}
+                    onClick={() => setRecordAction({ row: r, kind: "erase" })}
+                    data-mutates="true"
+                  >
+                    Erase
+                  </Button>
+                </MutatingAction>
               </span>
             ),
           } satisfies DataColumn<Row>,
@@ -147,6 +198,13 @@ export function StakeholderView({
       purpose="Who the people are, what role we think they have, and what is confirmed."
     >
       {message ? <p role="status">{message}</p> : null}
+      {!accountId && permissions.includes("contacts.import") ? (
+        <p>
+          <a href="/contacts/import" className="underline">
+            Import contacts
+          </a>
+        </p>
+      ) : null}
       {error ? (
         <DataTable
           caption="Stakeholders"
@@ -177,6 +235,19 @@ export function StakeholderView({
             load();
           }}
           onCancel={() => setEditing(null)}
+        />
+      ) : null}
+      {recordAction ? (
+        <ReasonAction
+          row={recordAction.row}
+          kind={recordAction.kind}
+          api={api}
+          onDone={(m) => {
+            setRecordAction(null);
+            setMessage(m);
+            load();
+          }}
+          onCancel={() => setRecordAction(null)}
         />
       ) : null}
       {recording ? (
@@ -338,6 +409,64 @@ function RecordEvidence({
       <FormError fieldId="ev-what" message={error} />
       <Button variant="primary" onClick={() => void save()} data-mutates="true">
         Save evidence
+      </Button>
+      <Button onClick={onCancel}>Cancel</Button>
+    </section>
+  );
+}
+
+function ReasonAction({
+  row,
+  kind,
+  api,
+  onDone,
+  onCancel,
+}: {
+  row: Row;
+  kind: RecordAction;
+  api: StakeholdersApi;
+  onDone: (m: string) => void;
+  onCancel: () => void;
+}) {
+  const copy = ACTION_COPY[kind];
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string | undefined>();
+  async function save() {
+    if (reason.trim().length < 3) return setError("Give a reason of at least 3 characters.");
+    try {
+      if (kind === "suppress") await api.suppress?.(row.rel.contactId, reason.trim());
+      if (kind === "end")
+        await api.endRelationship?.(
+          row.rel.id,
+          new Date().toISOString().slice(0, 10),
+          reason.trim(),
+        );
+      if (kind === "erase") await api.erase?.(row.rel.contactId, reason.trim());
+      onDone(`${copy.title}: recorded.`);
+    } catch (e) {
+      setError(describeCatalogueError(e));
+    }
+  }
+  return (
+    <section
+      aria-label={`${copy.title} for ${row.person}`}
+      className="rounded border border-border p-3"
+    >
+      <h2 className="font-semibold">
+        {copy.title}: {row.person}
+      </h2>
+      <p className="text-sm text-text-muted">{copy.hint}</p>
+      <Label htmlFor="action-reason">Reason</Label>
+      <Input
+        id="action-reason"
+        {...errorProps("action-reason", error)}
+        value={reason}
+        maxLength={500}
+        onChange={(e) => setReason(e.target.value)}
+      />
+      <FormError fieldId="action-reason" message={error} />
+      <Button variant="primary" onClick={() => void save()} data-mutates="true">
+        {copy.button}
       </Button>
       <Button onClick={onCancel}>Cancel</Button>
     </section>

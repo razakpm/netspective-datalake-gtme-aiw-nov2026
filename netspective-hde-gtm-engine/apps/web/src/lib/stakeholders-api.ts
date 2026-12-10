@@ -78,6 +78,10 @@ export interface StakeholdersApi {
   list(accountId?: string): Promise<{ items: Contact[] }>;
   setRoles(relationshipId: string, body: RolesUpdate): Promise<Relationship>;
   recordEvidence(body: EvidenceInput): Promise<{ id: string }>;
+  /** Feature 002 T099: suppression, relationship end and erasure on request. */
+  suppress?(contactId: string, reason: string): Promise<{ id: string }>;
+  endRelationship?(relationshipId: string, endedAt: string, reason: string): Promise<unknown>;
+  erase?(contactId: string, reason: string): Promise<void>;
 }
 
 export const browserStakeholdersApi: StakeholdersApi = {
@@ -86,4 +90,10 @@ export const browserStakeholdersApi: StakeholdersApi = {
   setRoles: (id, body) =>
     call("PUT", `/relationships/${encodeURIComponent(id)}/roles`, newKey(), body),
   recordEvidence: (body) => call("POST", "/evidence", newKey(), body),
+  suppress: (contactId, reason) =>
+    call("POST", "/suppressions", newKey(), { scope: "contact", contactId, reason }),
+  endRelationship: (id, endedAt, reason) =>
+    call("POST", `/relationships/${encodeURIComponent(id)}/end`, newKey(), { endedAt, reason }),
+  erase: (contactId, reason) =>
+    call("DELETE", `/contacts/${encodeURIComponent(contactId)}`, undefined, { reason }),
 };

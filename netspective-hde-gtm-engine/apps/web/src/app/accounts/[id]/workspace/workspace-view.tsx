@@ -27,6 +27,8 @@ import { browserSignalsApi, type SignalSummary } from "../../../../lib/signals-a
 import type { RecommendationsApi } from "../../../../lib/recommendations-api.js";
 import type { EngagementApi } from "../../../../lib/engagement-api.js";
 import { EngagementPanel } from "./engagement-panel.js";
+import type { IcpApi } from "../../../../lib/icp-api.js";
+import { IcpPanel } from "./icp-panel.js";
 import { IntentPanel } from "./intent-panel.js";
 import type { IntentApi } from "../../../../lib/intent-api.js";
 import { RecommendationPanel } from "./recommendation-panel.js";
@@ -82,6 +84,7 @@ export function WorkspaceView({
   recommendationsApi,
   engagementApi,
   intentApi,
+  icpApi,
 }: {
   accountId: string;
   permissions: readonly string[];
@@ -89,6 +92,7 @@ export function WorkspaceView({
   recommendationsApi?: RecommendationsApi;
   engagementApi?: EngagementApi;
   intentApi?: IntentApi;
+  icpApi?: IcpApi;
 }) {
   const can = (p: string) => permissions.includes(p);
   const [profile, setProfile] = useState<AccountProfile | null>(null);
@@ -318,6 +322,13 @@ export function WorkspaceView({
           ))}
         </ul>
       </section>
+      {can("icp.read") ? (
+        <IcpPanel
+          accountId={accountId}
+          permissions={permissions}
+          {...(icpApi ? { api: icpApi } : {})}
+        />
+      ) : null}
       {can("offers.read") ? (
         <RecommendationPanel
           accountId={accountId}

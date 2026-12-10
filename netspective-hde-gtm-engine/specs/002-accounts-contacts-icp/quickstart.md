@@ -62,3 +62,23 @@ The end-to-end integration test imports every fixture and asserts the ICP outcom
 ## 4. Known limits (carried from ADR-015)
 
 Runs on interim SQLite. Postgres migrations, `pg_trgm` prefiltering and row-level locking are deferred; the import worker is single-process.
+
+## 5. Results (2026-12-09, tasks T086, T087)
+
+All scenarios ran as automated tests against the API on interim SQLite (not by hand on a running app). Every test listed passes.
+
+| # | Covered by | Result |
+|---|------------|--------|
+| V1–V6 | `apps/api/test/accounts-import.int.test.ts` | Pass |
+| V7, V8 | `apps/api/test/contacts-import.int.test.ts` | Pass |
+| V9–V11, V13 | `apps/api/test/icp-routes.int.test.ts` | Pass |
+| V12 | `apps/api/test/contacts-routes.int.test.ts` | Pass |
+| V14 | `contacts-import.int.test.ts` (contact and account scope, survives re-import, administrator-only lift, history) | Pass. Suppression after a merge is not yet asserted (T062). |
+| V15, V16 | `contacts-import.int.test.ts` | Pass |
+| V17 | `contacts-import.int.test.ts`, `icp-routes.int.test.ts`, `accounts-import.int.test.ts` (identifier-only payloads) | Pass |
+| V18 | `audit-coverage.int.test.ts` and the classification tests | Pass |
+| V19 | `apps/web/test/feature002-screens.test.tsx`; e2e `rbac`, `a11y` and `tablet` specs on `/review`, `/admin/icps`, `/contacts/import` | Pass |
+
+**SC-004 performance** (`apps/api/test/accounts-import-perf.int.test.ts`): 500 synthetic organisations, 10 of them invalid, were imported and fully reported in about 4.5 s on a developer laptop (WSL2). The budget is 5 minutes. Every rejected row carries a reason code.
+
+The contract tests (`apps/api/test/contract/accounts.contract.test.ts` and `contacts-icp.contract.test.ts`) check real responses against all five contracts. Not covered yet: `POST /evidence` and `PUT /relationships/{id}/roles`.

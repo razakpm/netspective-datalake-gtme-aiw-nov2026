@@ -50,11 +50,12 @@ export const WORKSPACES: readonly Workspace[] = [
     routes: [
       r("/accounts", "Accounts", "accounts.read", ["accounts.edit"]),
       r("/accounts/import", "Import accounts", "accounts.import", ["accounts.import"], false),
+      r("/review", "Review queue", "accounts.read", ["review.decide"]),
       r(
         "/accounts/[id]/workspace",
         "Account workspace",
         "accounts.read",
-        ["accounts.edit", "hypotheses.edit", "icp.assess", "intent.decide"],
+        ["accounts.edit", "hypotheses.edit", "icp.assess", "icp.override", "intent.decide"],
         false,
       ),
     ],
@@ -94,7 +95,9 @@ export const WORKSPACES: readonly Workspace[] = [
         "stakeholders.edit",
         "evidence.record",
         "contacts.edit",
+        "contacts.erase",
       ]),
+      r("/contacts/import", "Import contacts", "contacts.import", ["contacts.import"], false),
       r(
         "/accounts/[id]/stakeholders",
         "Account stakeholders",
@@ -178,6 +181,7 @@ export const WORKSPACES: readonly Workspace[] = [
       r("/admin/jobs", "Jobs", "jobs.read"),
       r("/admin/webhooks", "Webhooks", "webhooks.read"),
       r("/admin/quarantine", "Quarantine", "quarantine.review"),
+      r("/admin/icps", "ICP definitions", "icp.read", ["icp.manage"]),
       r("/ai-invocations", "AI invocations", "ai_invocations.read"),
       r("/providers", "Providers", "providers.manage"),
       r("/settings/email", "Email settings", "email.settings.manage"),

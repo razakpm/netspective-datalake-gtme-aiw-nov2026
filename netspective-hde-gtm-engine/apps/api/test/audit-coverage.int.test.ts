@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { DEFAULT_PHRASE_RULES, FOUNDATION_ROLE_PERMISSIONS, RULE_SET_V1 } from "@gtm/domain";
+import {
+  DEFAULT_ICP_DEFINITIONS,
+  DEFAULT_PHRASE_RULES,
+  FOUNDATION_ROLE_PERMISSIONS,
+  RULE_SET_V1,
+} from "@gtm/domain";
 import { buildIdentityFixture, type IdentityFixture } from "../test-support/identity-fixture.js";
 import { seedLinkedIntake } from "../test-support/workshop-seed.js";
 import { offer1Findings } from "../test-support/workshop-findings.js";
@@ -1517,6 +1522,70 @@ DRIVERS["POST /api/v1/evidence"] = async (f) => {
   };
 };
 
+// Feature 002 convergence (T090 to T097): contact import, relationship end, erasure, suppression lift, ICP
+// assessments, definitions and the exclusion override.
+DRIVERS["POST /api/v1/contacts/import"] = async () => ({
+  // One rejected row: the run summary is the one audit event.
+  url: "/api/v1/contacts/import",
+  contentType: "text/csv",
+  payload: "business_email,account,source,basis\nnot-an-email,,,\n",
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/relationships/:id/end"] = async (f) => {
+  contactRelationship(f);
+  return {
+    url: "/api/v1/relationships/r-contacts-cov/end",
+    payload: { endedAt: "2026-06-01", reason: "Left the organisation" },
+    forbiddenRole: "read_only_executive",
+  };
+};
+DRIVERS["DELETE /api/v1/contacts/:id"] = async (f) => {
+  f.db.raw
+    .prepare(
+      "INSERT INTO contact (id, full_name, business_email, email_hash, created_at, updated_at) VALUES ('c-erase-cov','Sam Example','sam@coverage.example','h-erase','2026-01-01','2026-01-01')",
+    )
+    .run();
+  return { url: "/api/v1/contacts/c-erase-cov", payload: { reason: "Erasure request" } };
+};
+DRIVERS["POST /api/v1/suppressions/:id/lift"] = async (f) => {
+  contactRelationship(f);
+  f.db.raw
+    .prepare(
+      "INSERT INTO suppression_record (id, scope, contact_id, action, reason, recorded_by, recorded_at) VALUES ('sup-cov','contact','c-contacts-cov','add','Asked not to be contacted','system','2026-01-02')",
+    )
+    .run();
+  return { url: "/api/v1/suppressions/sup-cov/lift", payload: { reason: "Recorded in error" } };
+};
+DRIVERS["POST /api/v1/icp-fit-assessments"] = async (f) => ({
+  url: "/api/v1/icp-fit-assessments",
+  payload: { accountId: makeAccount(f), icp: "icp1" },
+  forbiddenRole: "read_only_executive",
+});
+DRIVERS["POST /api/v1/icps"] = async () => ({
+  url: "/api/v1/icps",
+  payload: { icp: "icp2", rules: DEFAULT_ICP_DEFINITIONS.icp2 },
+});
+DRIVERS["POST /api/v1/icps/:id/activate"] = async (f) => {
+  f.db.raw
+    .prepare(
+      "INSERT INTO icp_definition (id, icp, version, state, rules, created_at) VALUES ('icp-cov','icp1',99,'draft',?,'2026-01-01')",
+    )
+    .run(JSON.stringify(DEFAULT_ICP_DEFINITIONS.icp1));
+  return { url: "/api/v1/icps/icp-cov/activate" };
+};
+DRIVERS["PUT /api/v1/accounts/:id/exclusion-override"] = async (f) => {
+  const id = makeAccount(f);
+  f.db.raw
+    .prepare(
+      "INSERT INTO account_classification (id, account_id, org_type, recorded_at) VALUES (?,?,'biotech','2999-01-01T00:00:00.000Z')",
+    )
+    .run(`cls-ex-${id}`, id);
+  return {
+    url: `/api/v1/accounts/${id}/exclusion-override`,
+    payload: { action: "grant", rationale: "Approved exception for coverage" },
+  };
+};
+
 // Feature 012: the pipeline's manual writes. Each success writes one audit record; a refusal writes one.
 let pipelineSeq = 0;
 const pipelineAccount = (f: IdentityFixture) => {
@@ -1695,6 +1764,9 @@ DRIVERS["POST /api/v1/experiments/:id/decisions"] = async (f) => {
 };
 
 const EXEMPT: Record<string, string> = {
+  // Feature 002 FR-041: any signed-in person may record a suppression, so no role is refused; its success audit
+  // record is asserted in contacts-import.int.test.ts.
+  "POST /api/v1/suppressions": "any signed-in user may suppress (FR-041)",
   // Feature 012: needs only analytics.read, which every reader role holds, so no role is refused; its success audit
   // record is asserted in analytics-ingest.int.test.ts (V32).
   "POST /api/v1/analytics/refresh": "needs only the read right every reader holds",
@@ -1743,7 +1815,7 @@ describe("audit coverage of every state-changing route", () => {
     const admin = await fx.makeUser("admin@example.org", ["administrator"]);
     const operator = await fx.makeUser("operator@example.org", ["gtm_operator"]);
     const reader = await fx.makeUser("reader@example.org", ["read_only_executive"]);
-    const method = (route: string) => route.split(" ")[0] as "POST" | "PUT" | "PATCH";
+    const method = (route: string) => route.split(" ")[0] as "POST" | "PUT" | "PATCH" | "DELETE";
 
     for (const route of stateChangingRoutes(fx).filter((r) => r in DRIVERS)) {
       const call = await DRIVERS[route]!(fx);
